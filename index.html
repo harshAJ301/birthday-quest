@@ -18,6 +18,8 @@ button { display:block; width:100%; text-align:left; background:#fff7df; border:
 button:hover,button:focus-visible { background:#ffe3a5; }
 #receipt { margin-top:22px; padding-top:8px; border-top:2px dashed #b49a7d; }
 h2 { font-family:Georgia,serif; }
+#case.certificate { margin-top: 20px; border: 4px double #946530; padding: clamp(14px,4vw,26px); background: #fff6dc; }
+.certificate ul { padding-left: 1.25rem; line-height: 1.6; }
 </style>
 </head>
 <body>
@@ -121,12 +123,39 @@ function accuse() {
     showScene('Happy 19th!', 'The goose pulls a string. A curtain drops, the cake rolls out, and nineteen candles light up. It stole the cake to give YOU a dramatic entrance. Unfortunately, it also hired itself as lead singer.');
     option('Let the goose sing', () => {
       showScene('Honk. Honk. Hooonk.', 'The first eighteen candles go out. The nineteenth survives the solo. Make a wish and give it one last puff.');
-      option('Blow out candle 19', () => {
-        showScene('Wish on its way.', 'One birthday wish, one enormous slice, one goose banned from karaoke. Happy 19th. The corner piece with extra icing is yours.');
-        option('Visit Table 19 again', () => location.reload());
-      });
+      option('Blow out candle 19', awardCertificate);
     });
   });
+}
+function awardCertificate() {
+  showScene('Level 19 unlocked', 'The Birthday Diner hereby awards you an honorary degree in Suspicious Cake Recovery, with the following distinctions.');
+  scene.classList.add('certificate');
+  const achievements = document.createElement('ul');
+  for (const achievement of ['Detective of the Year — identified a goose wearing a hat as a goose.', 'Outstanding Diplomacy — cleared a toaster of all charges.', 'Fire Safety Award — personally extinguished candle nineteen.']) {
+    const item = document.createElement('li');
+    item.textContent = achievement;
+    achievements.append(item);
+  }
+  choices.append(achievements);
+  const wish = document.createElement('p');
+  wish.textContent = 'Happy 19th! Here’s to a year full of the kind of laughter that makes you forget what the joke was.';
+  choices.append(wish);
+  option('Give the final verdict →', finalVerdict);
+}
+function finalVerdict() {
+  scene.classList.remove('certificate');
+  showScene('Final verdict', 'How much brain damage did this website cause?');
+  const verdicts = [
+    ['Surprisingly entertaining', 'The chef is framing this review. The word “surprisingly” will be carefully cropped out.'],
+    ['Certified nonsense', 'The goose stamps your verdict with one webbed foot. Finally, a professional opinion.'],
+    ['I want my two minutes back', 'Refund approved. The waiter brings you two tiny mints. He may have misheard.']
+  ];
+  for (const [label, reply] of verdicts) {
+    option(label, () => {
+      showScene(label, reply);
+      option('Visit Table 19 again', () => location.reload());
+    });
+  }
 }
 </script>
 </body>
