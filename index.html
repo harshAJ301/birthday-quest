@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Birthday Quest · Table 19</title>
 <style>
+[hidden] { display: none !important; }
 * { box-sizing: border-box; }
 body { margin: 0; min-height: 100svh; display: grid; place-items: center; padding: 24px; color: #472b21; background-color: #fff0d2; background-image: repeating-linear-gradient(90deg, transparent 0 22px, #dc793d29 22px 44px), repeating-linear-gradient(0deg, transparent 0 22px, #dc793d29 22px 44px); font-family: 'DM Sans', system-ui, sans-serif; }
 main { width: min(100%, 480px); padding: clamp(24px,6vw,48px); background: #fffbef; box-shadow: 4px 8px 0 #58231230; border-top: 8px solid #9f3525; }
@@ -29,7 +30,8 @@ h2 { font-family:Georgia,serif; }
 <button data-reply="Approved. We cut the cake into two pieces. One is yours. The other is also yours.">The bigger slice</button>
 <button data-reply="One dramatic entrance, coming up. The waiter has a torch and someone is humming your theme tune.">My own entrance music</button>
 </fieldset>
-<section id="receipt" hidden><h2 tabindex="-1">Wish served!</h2><p id="reply"></p><button id="again">Order another wish ↺</button></section>
+<section id="receipt" hidden><h2 tabindex="-1">Wish served!</h2><p id="reply"></p><button id="investigate">Hang on. Where’s the cake? →</button><button id="again">Order another wish ↺</button></section>
+<section id="case" hidden><h1 tabindex="-1"></h1><p id="story"></p><div id="choices"></div><p role="status" id="feedback"></p></section>
 </main>
 <script>
 const menu = document.querySelector('#menu');
@@ -49,6 +51,83 @@ document.querySelector('#again').addEventListener('click', () => {
   menu.hidden = false;
   lastChoice.focus();
 });
+const scene = document.querySelector('#case');
+const title = scene.querySelector('h1');
+const story = document.querySelector('#story');
+const choices = document.querySelector('#choices');
+const feedback = document.querySelector('#feedback');
+function showScene(name, text) {
+  title.textContent = name;
+  story.textContent = text;
+  choices.replaceChildren();
+  feedback.textContent = '';
+  title.focus();
+}
+function option(label, action) {
+  const button = document.createElement('button');
+  button.textContent = label;
+  button.onclick = () => action(button);
+  choices.append(button);
+}
+const witnesses = [
+  ['The waiter', '“I carried nineteen plates in one trip. If I had a free hand for stealing cake, do you really think I’d still have frosting in my eyebrow?” He hands you the bill. Someone signed it with three tiny claw marks.'],
+  ['The DJ', '“I saw a party hat glide past my booth. About ankle height. Terrible rhythm.” She lifts her headphones. From somewhere in the kitchen comes a tiny, unmistakable HONK.'],
+  ['The chef', '“The last time I saw that cake, it was rolling towards the service lift. I followed the crumbs until they stopped at this feather.” He holds it up with salad tongs. “Evidence. Also, these are my only clean tongs.”']
+];
+document.querySelector('#investigate').onclick = () => {
+  for (const child of scene.parentElement.children) child.hidden = child !== scene && child.tagName !== 'HEADER';
+  scene.hidden = false;
+  showScene('One cake short.', 'The waiter lifts the silver lid. A single crumb. A receipt reads “Borrowed for birthday business.” Question the three witnesses at Table 19.');
+  let heard = 0;
+  for (const [name, clue] of witnesses) option(name, button => {
+    feedback.textContent = clue;
+    if (!button.dataset.heard) {
+      button.dataset.heard = 'yes';
+      button.textContent = name + ' ✓';
+      if (++heard === witnesses.length) option('Follow the crumbs →', backstage);
+    }
+  });
+};
+function backstage() {
+  showScene('The secret soundcheck', 'Behind the service lift, someone has built a stage out of bread baskets. A note on the door says “Birthday band only.” Play the kitchen’s three little riffs to get in.');
+  const notes = ['Clink', 'Ding', 'Pop'];
+  const riffs = [[0,1,2],[2,0,1,1],[1,2,0,2,1]];
+  let round = 0, beat = 0, audio;
+  const prompt = () => 'Riff ' + (round + 1) + ' of 3 · ' + riffs[round].map(i => notes[i]).join(' → ');
+  feedback.textContent = prompt();
+  notes.forEach((note, index) => option(note, () => {
+    try {
+      audio ??= new AudioContext();
+      const tone = audio.createOscillator(), gain = audio.createGain();
+      tone.frequency.value = [392,523,659][index];
+      gain.gain.setValueAtTime(.08,audio.currentTime);
+      gain.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.18);
+      tone.connect(gain).connect(audio.destination);
+      tone.start(); tone.stop(audio.currentTime+.19);
+    } catch {}
+    if (index !== riffs[round][beat]) { beat = 0; feedback.textContent = 'The toaster winces. Try again! ' + prompt(); return; }
+    beat++;
+    if (beat === riffs[round].length) { round++; beat = 0; }
+    if (round === riffs.length) return accuse();
+    feedback.textContent = prompt() + ' · ' + beat + ' played';
+  }));
+  option('Use the staff entrance instead', accuse);
+}
+function accuse() {
+  showScene('Who moved the cake?', 'Beyond the door sit three suspects. Remember the signature, the feather and that noise by the DJ booth. Who gets the first question?');
+  option('The waiter', () => feedback.textContent = 'He shows you both shoes. No claws. He would like his tip reconsidered.');
+  option('The toaster', () => feedback.textContent = 'It produces two slices of toast and an excellent alibi. Try someone with feathers.');
+  option('The goose in the party hat', () => {
+    showScene('Happy 19th!', 'The goose pulls a string. A curtain drops, the cake rolls out, and nineteen candles light up. It stole the cake to give YOU a dramatic entrance. Unfortunately, it also hired itself as lead singer.');
+    option('Let the goose sing', () => {
+      showScene('Honk. Honk. Hooonk.', 'The first eighteen candles go out. The nineteenth survives the solo. Make a wish and give it one last puff.');
+      option('Blow out candle 19', () => {
+        showScene('Wish on its way.', 'One birthday wish, one enormous slice, one goose banned from karaoke. Happy 19th. The corner piece with extra icing is yours.');
+        option('Visit Table 19 again', () => location.reload());
+      });
+    });
+  });
+}
 </script>
 </body>
 </html>
