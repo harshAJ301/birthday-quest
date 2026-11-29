@@ -1,162 +1,207 @@
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Birthday Quest · Table 19</title>
-<style>
-[hidden] { display: none !important; }
-* { box-sizing: border-box; }
-body { margin: 0; min-height: 100svh; display: grid; place-items: center; padding: 24px; color: #472b21; background-color: #fff0d2; background-image: repeating-linear-gradient(90deg, transparent 0 22px, #dc793d29 22px 44px), repeating-linear-gradient(0deg, transparent 0 22px, #dc793d29 22px 44px); font-family: 'DM Sans', system-ui, sans-serif; }
-main { width: min(100%, 480px); padding: clamp(24px,6vw,48px); background: #fffbef; box-shadow: 4px 8px 0 #58231230; border-top: 8px solid #9f3525; }
-header { display:flex; justify-content:space-between; padding-bottom:12px; border-bottom: 2px dashed #b49a7d; font: bold .86rem monospace; letter-spacing:.07em; }
-h1 { font: bold clamp(2.6rem,7vw,4rem)/.98 Georgia,serif; letter-spacing:-.055em; margin:24px 0 16px; color:#8d3022; }
-p { line-height:1.5; }
-fieldset { border:0; margin:22px 0 0; padding:0; }
-legend { font-weight:700; margin-bottom:8px; }
-button { display:block; width:100%; text-align:left; background:#fff7df; border:1px solid #967459; color:inherit; font:inherit; padding:14px; margin:8px 0; cursor:pointer; border-radius:5px; }
-button:hover,button:focus-visible { background:#ffe3a5; }
-#receipt { margin-top:22px; padding-top:8px; border-top:2px dashed #b49a7d; }
-h2 { font-family:Georgia,serif; }
-#case.certificate { margin-top: 20px; border: 4px double #946530; padding: clamp(14px,4vw,26px); background: #fff6dc; }
-.certificate ul { padding-left: 1.25rem; line-height: 1.6; }
-</style>
-</head>
-<body>
-<main>
-<header><span>BIRTHDAY DINER</span><span>TABLE 19</span></header>
-<h1>Your cake has a question.</h1>
-<p>“Happy 19th! Made a wish yet? Take your time. I’m only holding nineteen tiny fires.”</p>
-<fieldset id="menu"><legend>Place your birthday wish</legend>
-<button data-reply="Granted. Breakfast is now at 2 pm. The pancakes have been informed.">Five more minutes of sleep</button>
-<button data-reply="Approved. We cut the cake into two pieces. One is yours. The other is also yours.">The bigger slice</button>
-<button data-reply="One dramatic entrance, coming up. The waiter has a torch and someone is humming your theme tune.">My own entrance music</button>
-</fieldset>
-<section id="receipt" hidden><h2 tabindex="-1">Wish served!</h2><p id="reply"></p><button id="investigate">Hang on. Where’s the cake? →</button><button id="again">Order another wish ↺</button></section>
-<section id="case" hidden><h1 tabindex="-1"></h1><p id="story"></p><div id="choices"></div><p role="status" id="feedback"></p></section>
-</main>
-<script>
-const menu = document.querySelector('#menu');
-const receipt = document.querySelector('#receipt');
-let lastChoice;
-for (const choice of menu.querySelectorAll('button')) {
-  choice.addEventListener('click', () => {
-    lastChoice = choice;
-    document.querySelector('#reply').textContent = choice.dataset.reply;
-    menu.hidden = true;
-    receipt.hidden = false;
-    receipt.querySelector('h2').focus();
-  });
-}
-document.querySelector('#again').addEventListener('click', () => {
-  receipt.hidden = true;
-  menu.hidden = false;
-  lastChoice.focus();
-});
-const scene = document.querySelector('#case');
-const title = scene.querySelector('h1');
-const story = document.querySelector('#story');
-const choices = document.querySelector('#choices');
-const feedback = document.querySelector('#feedback');
-function showScene(name, text) {
-  title.textContent = name;
-  story.textContent = text;
-  choices.replaceChildren();
-  feedback.textContent = '';
-  title.focus();
-}
-function option(label, action) {
-  const button = document.createElement('button');
-  button.textContent = label;
-  button.onclick = () => action(button);
-  choices.append(button);
-}
-const witnesses = [
-  ['The waiter', '“I carried nineteen plates in one trip. If I had a free hand for stealing cake, do you really think I’d still have frosting in my eyebrow?” He hands you the bill. Someone signed it with three tiny claw marks.'],
-  ['The DJ', '“I saw a party hat glide past my booth. About ankle height. Terrible rhythm.” She lifts her headphones. From somewhere in the kitchen comes a tiny, unmistakable HONK.'],
-  ['The chef', '“The last time I saw that cake, it was rolling towards the service lift. I followed the crumbs until they stopped at this feather.” He holds it up with salad tongs. “Evidence. Also, these are my only clean tongs.”']
-];
-document.querySelector('#investigate').onclick = () => {
-  for (const child of scene.parentElement.children) child.hidden = child !== scene && child.tagName !== 'HEADER';
-  scene.hidden = false;
-  showScene('One cake short.', 'The waiter lifts the silver lid. A single crumb. A receipt reads “Borrowed for birthday business.” Question the three witnesses at Table 19.');
-  let heard = 0;
-  for (const [name, clue] of witnesses) option(name, button => {
-    feedback.textContent = clue;
-    if (!button.dataset.heard) {
-      button.dataset.heard = 'yes';
-      button.textContent = name + ' ✓';
-      if (++heard === witnesses.length) option('Follow the crumbs →', backstage);
-    }
-  });
-};
-function backstage() {
-  showScene('The secret soundcheck', 'Behind the service lift, someone has built a stage out of bread baskets. A note on the door says “Birthday band only.” Play the kitchen’s three little riffs to get in.');
-  const notes = ['Clink', 'Ding', 'Pop'];
-  const riffs = [[0,1,2],[2,0,1,1],[1,2,0,2,1]];
-  let round = 0, beat = 0, audio;
-  const prompt = () => 'Riff ' + (round + 1) + ' of 3 · ' + riffs[round].map(i => notes[i]).join(' → ');
-  feedback.textContent = prompt();
-  notes.forEach((note, index) => option(note, () => {
-    try {
-      audio ??= new AudioContext();
-      const tone = audio.createOscillator(), gain = audio.createGain();
-      tone.frequency.value = [392,523,659][index];
-      gain.gain.setValueAtTime(.08,audio.currentTime);
-      gain.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.18);
-      tone.connect(gain).connect(audio.destination);
-      tone.start(); tone.stop(audio.currentTime+.19);
-    } catch {}
-    if (index !== riffs[round][beat]) { beat = 0; feedback.textContent = 'The toaster winces. Try again! ' + prompt(); return; }
-    beat++;
-    if (beat === riffs[round].length) { round++; beat = 0; }
-    if (round === riffs.length) return accuse();
-    feedback.textContent = prompt() + ' · ' + beat + ' played';
-  }));
-  option('Use the staff entrance instead', accuse);
-}
-function accuse() {
-  showScene('Who moved the cake?', 'Beyond the door sit three suspects. Remember the signature, the feather and that noise by the DJ booth. Who gets the first question?');
-  option('The waiter', () => feedback.textContent = 'He shows you both shoes. No claws. He would like his tip reconsidered.');
-  option('The toaster', () => feedback.textContent = 'It produces two slices of toast and an excellent alibi. Try someone with feathers.');
-  option('The goose in the party hat', () => {
-    showScene('Happy 19th!', 'The goose pulls a string. A curtain drops, the cake rolls out, and nineteen candles light up. It stole the cake to give YOU a dramatic entrance. Unfortunately, it also hired itself as lead singer.');
-    option('Let the goose sing', () => {
-      showScene('Honk. Honk. Hooonk.', 'The first eighteen candles go out. The nineteenth survives the solo. Make a wish and give it one last puff.');
-      option('Blow out candle 19', awardCertificate);
-    });
-  });
-}
-function awardCertificate() {
-  showScene('Level 19 unlocked', 'The Birthday Diner hereby awards you an honorary degree in Suspicious Cake Recovery, with the following distinctions.');
-  scene.classList.add('certificate');
-  const achievements = document.createElement('ul');
-  for (const achievement of ['Detective of the Year — identified a goose wearing a hat as a goose.', 'Outstanding Diplomacy — cleared a toaster of all charges.', 'Fire Safety Award — personally extinguished candle nineteen.']) {
-    const item = document.createElement('li');
-    item.textContent = achievement;
-    achievements.append(item);
-  }
-  choices.append(achievements);
-  const wish = document.createElement('p');
-  wish.textContent = 'Happy 19th! Here’s to a year full of the kind of laughter that makes you forget what the joke was.';
-  choices.append(wish);
-  option('Give the final verdict →', finalVerdict);
-}
-function finalVerdict() {
-  scene.classList.remove('certificate');
-  showScene('Final verdict', 'How much brain damage did this website cause?');
-  const verdicts = [
-    ['Surprisingly entertaining', 'The chef is framing this review. The word “surprisingly” will be carefully cropped out.'],
-    ['Certified nonsense', 'The goose stamps your verdict with one webbed foot. Finally, a professional opinion.'],
-    ['I want my two minutes back', 'Refund approved. The waiter brings you two tiny mints. He may have misheard.']
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#27234d"><title>Case 19 · The Missing Birthday Cake</title><style>
+*{box-sizing:border-box}html{color-scheme:light}body{margin:0;background:#eae4fb;color:#27234d;font:17px/1.45 "Trebuchet MS",system-ui,sans-serif;background-image:radial-gradient(#aaa0c6 1px,transparent 1px);background-size:13px 13px}header{background:#27234d;color:#fff4ce;display:flex;align-items:center;justify-content:space-between;padding:12px max(5vw,18px);font:800 14px/1.2 ui-monospace,monospace;letter-spacing:.11em}.mark{background:#ffda65;color:#27234d;padding:5px 8px;display:inline-block;transform:rotate(-4deg);margin-right:8px}main{max-width:960px;margin:auto;padding:clamp(18px,4vw,48px) 16px 35px}h1,h2,h3,p{margin:0 0 .6em}h1,h2{font-family:"Trebuchet MS",system-ui,sans-serif;line-height:.98;letter-spacing:-.055em}h1{font-size:clamp(42px,7vw,80px)}button{font:inherit;font-weight:800;color:#27234d;background:#fff8e6;border:2px solid #27234d;border-radius:9px;padding:10px 15px;cursor:pointer;box-shadow:2px 3px #27234d}button:focus-visible,input:focus-visible{outline:4px solid #de2884;outline-offset:3px}button:active{transform:translateY(2px);box-shadow:1px 1px #27234d}.pin{background:#fff8e6;border:3px solid #27234d;border-radius:20px;box-shadow:6px 7px #27234d;display:grid;grid-template-columns:1fr 1fr;overflow:hidden}.art{position:relative;min-width:0;background:repeating-conic-gradient(from 6deg at 50% 80%,#ffdc79 0deg 9deg,#ffcc65 9deg 18deg);display:flex;align-items:end;justify-content:center;overflow:hidden}.art svg{width:100%;height:auto;max-height:480px}.keypanel{align-self:center;padding:clamp(16px,4vw,40px);text-align:center}.keypanel h2{font-size:28px}.dial{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;max-width:290px;margin:auto}.dial button{padding:7px;font-size:21px;background:white}.dots{font:24px monospace;letter-spacing:8px;margin:9px}.reply{font-size:15px;min-height:2.9em}.intro{margin-bottom:22px}.intro em{color:#a02a69;font-style:normal}.finish{background:#fff8e6;border:3px solid;border-radius:16px;padding:clamp(22px,5vw,54px);box-shadow:6px 7px #27234d}.finish h2{font-size:clamp(38px,7vw,66px)}.finish button{margin:4px}.tag{font:800 14px monospace;letter-spacing:.09em;color:#83325e}.seal{font-size:48px}.primary{background:#ffda65}
+@media(max-width:620px){main{padding-top:17px}.intro{margin-bottom:13px}.pin{grid-template-columns:1fr}.art{height:165px;align-items:center;border-bottom:2px solid}.art svg{height:190px;width:auto}.keypanel{padding:14px}.dial{max-width:280px}.reply{min-height:1.45em}header{font-size:12px}.dots{margin:5px}}
+</style></head><body><header><span><b class="mark">19</b> BIRTHDAY BUREAU</span><span id="section">CASE ACCESS</span></header><main id="app"></main>
+<template id="entry"><div class="intro"><h1>The missing<br><em>birthday cake.</em></h1></div><div class="pin"><div class="art"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 276" role="img" aria-label="Shizuka holding the birthday case file" style="display:block;width:100%;max-height:100%;overflow:visible">
+<defs>
+<linearGradient id="sqHair" x2=".8" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#494055"/><stop offset=".64" stop-color="#262237"/><stop offset="1" stop-color="#1a192a"/></linearGradient>
+<linearGradient id="sqShirt" x1="0" y1="0" x2="0.9" y2="1"><stop stop-color="#ffb1c6"/><stop offset="1" stop-color="#f477a5"/></linearGradient>
+<pattern id="sqDots" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#a44859"/></pattern>
+</defs>
+<g stroke="#332a3c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+<!-- Swinging bunches, tied just below the ears. -->
+<path fill="url(#sqHair)" d="M99 87Q75 67 66 87Q61 101 68 116Q71 130 53 143Q77 150 90 134Q101 122 99 87ZM219 86Q236 65 247 79Q258 91 253 104Q247 121 265 124Q248 141 233 130Q213 116 219 86Z"/>
+<path fill="#ffbd55" d="M89 85q7-5 12 4l-4 11q-8 4-13-3zm130-4q7-5 13 3l3 8q-6 8-13 4z"/>
+<!-- Back hair, ears and face. -->
+<path fill="url(#sqHair)" d="M90 86Q84 56 105 33Q123 9 162 10Q202 8 222 36Q237 55 229 86L224 115Q212 138 184 147L125 143Q97 132 90 108Z"/>
+<path fill="#ffd8bd" d="M101 98q-13-11-17 0q-3 14 12 19l9-1m111-23q12-11 17-1q5 12-10 22l-8-1"/>
+<path d="M90 101q6 0 7 8m129-10q-5 0-6 8" fill="none" stroke="#c47c73" stroke-width="2"/>
+<path fill="#ffd8bd" d="M99 79Q104 45 155 42Q202 39 222 72L221 101Q219 129 189 145Q170 158 151 151Q111 144 102 122Q96 109 99 79Z"/>
+<path fill="#ffc6ad" stroke="none" d="M108 117Q122 141 157 146Q186 153 212 122Q204 143 174 152Q137 160 112 136Z"/>
+<!-- Side-swept pointed fringe. -->
+<path fill="url(#sqHair)" d="M95 92Q84 58 106 34Q133 8 169 13Q224 13 227 66L224 92Q214 83 210 61L202 76Q190 66 185 44Q169 68 146 76Q154 66 156 55Q141 73 122 81L126 67Q115 82 103 86L100 102Z"/>
+<path fill="none" stroke="#746273" stroke-width="2.2" d="M111 48q15-24 46-25m35 4q14 6 22 22"/>
+<path fill="none" stroke-width="2.5" d="M117 89q7-6 15-4m46-5q9-4 17 1"/>
+<!-- Inked eyes and reflections. -->
+<path fill="#fff7e9" d="M121 107q0-15 8-16q8 0 7 15q-1 12-8 12q-7-1-7-11zm59-5q0-16 8-17q9 0 8 15q-1 13-9 13q-7 0-7-11z"/>
+<ellipse cx="130" cy="105" rx="4.8" ry="9.8" fill="#302838" stroke="none"/><ellipse cx="189" cy="100" rx="5.1" ry="10.1" fill="#302838" stroke="none"/>
+<g fill="white" stroke="none"><circle cx="131" cy="100" r="2.3"/><circle cx="190" cy="95" r="2.3"/></g>
+<g fill="#f39499" opacity=".63" stroke="none"><ellipse cx="115" cy="119" rx="8" ry="4"/><ellipse cx="204" cy="113" rx="9" ry="4"/></g>
+<path d="M154 110q-3 6 2 6" fill="none" stroke="#bc7e72" stroke-width="1.9"/>
+<path fill="#994760" d="M146 125q13 4 28-4q-3 15-15 16q-9 0-13-12z"/><path fill="#ff9eab" stroke="none" d="M151 132q6-5 17-3q-3 6-10 6q-4 0-7-3z"/>
+<!-- Peter Pan collar and pink blouse. -->
+<path fill="#ffd5b5" d="M144 149l-2 13l-14 6l29 20l35-17l-15-12l-2-12q-14 7-31 2z"/>
+<path fill="url(#sqShirt)" d="M131 161q-24 3-39 20q-11 15-20 47l27 11l14-21l-5 49h102l-1-52l13 21l25-14q-11-42-31-54q-15-10-34-11l-21 14z"/>
+<path fill="#fff6df" d="M141 157q6 7 21 14q-1 16-14 13q-15-4-20-21zm22 14q11-5 17-15l14 5q-6 18-19 21q-10 2-12-11z"/>
+<circle cx="163" cy="191" r="2" fill="#fff1df" stroke-width="1"/>
+<path d="M90 220l10-18m113-14l8 17" fill="none" stroke="#ca6388" stroke-width="2"/>
+<!-- Manila dossier held against the chest. -->
+<g transform="rotate(-10 172 223)">
+<path fill="#df9a40" d="M116 202v-13q0-4 4-4h27l9 9h58q4 0 4 5v60H116z"/>
+<path fill="#ffe09e" d="M112 200h109l-4 64H116z"/>
+<path fill="url(#sqDots)" stroke="none" opacity=".28" d="M207 201h13l-4 61h-14z"/>
+<rect x="131" y="217" width="63" height="27" rx="2" fill="#fff2d9" stroke="#a74d51" stroke-width="1.7"/>
+<text x="162.5" y="235.7" text-anchor="middle" fill="#8c3947" stroke="none" font-family="monospace" font-size="13" font-weight="bold">CASE 19</text>
+</g>
+<path fill="#ffd8bd" d="M76 230q-6 17 3 24q8 7 25-1l20-13q8 1 14-4q4-3 1-6q4-4 1-7q-3-2-7 1q1-6-4-6q-6 0-13 12l-17 7z"/>
+<path fill="#ffd8bd" d="M240 225q9 15 1 23q-7 8-22 2l-13-8q-9 2-16-3q-4-3-2-6q-4-4-1-7q3-3 8-1q-2-5 2-7q6-1 14 10l10 4z"/>
+<g fill="none" stroke="#ca8877" stroke-width="1.6"><path d="M128 231l8-4m-9 9l10-5m63-1l-9-3m10 9l-11-4"/></g>
+</g></svg>
+</div><section class="keypanel"><h2>Shizuka’s case file</h2><div class="dots" aria-label="PIN digits entered"></div><p class="reply" aria-live="polite">“Enter the PIN. There’s been a cake incident.”</p><div class="dial" aria-label="PIN keypad"></div></section></div></template>
+<script>window.startStory = function startStory(root, onCamera) {
+  const scenes = [
+    ['The evening bulletin','The cake has left the building.','Scrub the replay. Tap the evidence when you find it.'],
+    ['Inside the bakery','Follow the frosting.','Search the counter for something that explains the getaway.'],
+    ['Witness interview','The cupcake saw everything.','Question the only witness who was on the counter.'],
+    ['Museum of ordinary things','The labels fell off.','Choose an exhibit, then match its plaque to put the gallery back in order.'],
+    ['Museum security','Rewind the escape.','The camera clock broke. Tap the three stills in the order they happened.'],
+    ['Behind the museum','Someone’s still on duty.','Use the last security still to find the right door.']
   ];
-  for (const [label, reply] of verdicts) {
-    option(label, () => {
-      showScene(label, reply);
-      option('Visit Table 19 again', () => location.reload());
-    });
+  const evidence = [];
+  let current = 0;
+  const style = document.createElement('style');
+  style.textContent = `
+    .qs{font:400 16px/1.45 system-ui,sans-serif;color:#1d262a;width:min(100%,760px);margin:auto;text-align:left;background:#fff9e8;border:2px solid #252a2d;border-radius:18px;box-shadow:5px 6px 0 #252a2d;overflow:hidden}
+    .qs *{box-sizing:border-box}.qs header{display:flex;align-items:center;justify-content:space-between;padding:12px 20px;background:#202a34;color:#ffedb2;letter-spacing:.08em;text-transform:uppercase;font:bold 13px/1.4 monospace;position:static}
+    .qs article{padding:clamp(16px,4vw,32px)}.qs h2{color:#172b3c;margin:0 0 6px;font:900 clamp(30px,6vw,52px)/1.02 Georgia,serif;letter-spacing:-.045em}.qs p{margin:.65em 0}
+    .qs .qsboard{margin:18px 0 12px;padding:16px;border:2px solid #202a34;border-radius:12px;background:#dcebdc;position:relative;overflow:hidden}.qs .qsrow{display:flex;flex-wrap:wrap;gap:9px;align-items:stretch}
+    .qs button{position:static;transform:none;cursor:pointer;min-height:44px;margin:0;padding:9px 13px;border:2px solid #202a34;border-radius:8px;background:#fff9e8;color:#17212a;font:700 15px/1.3 system-ui,sans-serif;box-shadow:0 2px 0 #202a34}
+    .qs button:focus-visible,.qs input:focus-visible{outline:3px solid #ae4400;outline-offset:3px}.qs button:disabled{opacity:.5;cursor:default}.qs button[aria-pressed=true]{background:#ffc947}
+    .qs .qstile{flex:1 1 90px;text-align:center;display:grid;justify-items:center;align-content:center;gap:5px}.qs .qsicon{display:block;font-size:clamp(31px,7vw,53px);line-height:1.2}.qs .qsnext{background:#ffd05d}
+    .qs .qslive{min-height:1.45em;font-weight:600}.qs .qsstrip{font:600 13px/1.45 monospace;color:#334853;border-top:1px dashed #677879;padding:10px 20px;margin:0}.qs .qstv{position:relative;overflow:hidden;height:126px;background:repeating-linear-gradient(0deg,#355265 0 2px,#3c596a 2px 4px);border-radius:8px;border:3px solid #202a34;color:white}.qs .qstv small{position:absolute;left:8px;top:5px;font-family:monospace}.qs .qstv b{position:absolute;bottom:12px;font-size:52px;transform:translateX(-50%)}.qs input[type=range]{width:100%;accent-color:#b04c19;margin:15px 0;display:block}.qs .qswitness{text-align:center;font-size:70px}.qs .qsbubble{background:white;border:2px solid #242a2e;border-radius:16px;padding:12px;text-align:center;color:#17212a}.qs .qslabels{margin-top:14px!important}
+  `;
+  function button(label, action, parent, css='') {
+    const b=document.createElement('button'); b.type='button'; b.className=css; b.textContent=label; b.onclick=action; parent.append(b); return b;
   }
-}
-</script>
-</body>
-</html>
+  function tile(icon,label,action,parent) {
+    const b=button('',action,parent,'qstile');
+    const mark=document.createElement('span'); mark.className='qsicon'; mark.setAttribute('aria-hidden','true'); mark.textContent=icon;
+    b.append(mark,document.createTextNode(label));return b;
+  }
+  function draw() {
+    root.replaceChildren(style);
+    const page=document.createElement('section'); page.className='qs';
+    const [kicker,title,desc]=scenes[current];
+    page.innerHTML='<header><span>'+kicker+'</span><span>Case 19</span></header><article><h2>'+title+'</h2><p>'+desc+'</p><div class="qsboard"></div><p class="qslive" role="status"></p><div class="qsactions qsrow"></div></article><p class="qsstrip"></p>';
+    root.append(page);
+    const board=page.querySelector('.qsboard'), live=page.querySelector('.qslive'), actions=page.querySelector('.qsactions'), strip=page.querySelector('.qsstrip');
+    const note=()=>strip.textContent='Case notes · '+(evidence.join(' / ')||'Awaiting first clue');
+    note();
+    const say=s=>live.textContent=s;
+    function advance(label,clue){
+      if(actions.childElementCount)return;
+      if(clue&&!evidence.includes(clue))evidence.push(clue);
+      note();
+      const b=button(label,()=>{if(current===5)onCamera();else{current++;draw();}},actions,'qsnext');
+      b.scrollIntoView?.({block:'nearest'});
+    }
+    const row=(holder=board)=>{const r=document.createElement('div');r.className='qsrow';holder.append(r);return r;};
+    if(current===0) {
+      board.innerHTML='<div class="qstv"><small>BAKERY CAM · REPLAY</small><b></b></div><label>Replay position<input type="range" min="0" max="4" value="0" step="1"></label><p class="framecaption"></p>';
+      const range=board.querySelector('input'),caption=board.querySelector('.framecaption'),actor=board.querySelector('b');
+      const frames=[['🎤','The reporter blocks the shot.'],['🛒','A cart rolls in through the side door.'],['🛒🧁','Pink frosting on the cart wheel!'],['🚪','The exit door swings shut.'],['🎤','The reporter finally turns around.']];
+      const inspect=button('Tag evidence',()=>{if(+range.value!==2){say('Look for the moment something links the cart to the cake.');return;}say('Evidence saved. That frosting came from the bakery.');advance('Visit the bakery','Frosted wheel');},board);
+      function frame(){const n=+range.value;actor.textContent=frames[n][0];actor.style.left=(20+n*14)+'%';caption.textContent=frames[n][1];range.setAttribute('aria-valuetext',frames[n][1]);if(!actions.childElementCount)say('');}
+      range.oninput=frame;frame();
+    } else if(current===1) {
+      const r=row();
+      tile('🥣','Mixing bowl',()=>say('Spotless. Suspiciously spotless. Also empty.'),r);
+      tile('🍰','Cake stand',()=>{say('Under the stand: “You’ll never take me alive.” A torn delivery slip reads “…Museum.”');advance('Interview the witness','Museum slip');},r);
+      tile('🧤','Oven mitt',()=>say('An oven mitt full of crumbs. It declines to comment.'),r);
+    } else if(current===2) {
+      board.innerHTML='<div class="qswitness" aria-hidden="true">🧁</div><p class="qsbubble">“The cart was empty. Empty carts are my specialty.”</p>';
+      const r=row(),speak=t=>board.querySelector('.qsbubble').textContent=t;
+      button('Ask about the cake',()=>speak('“I am a cupcake. We work in different departments.”'),r);
+      button('Show the frosted wheel',()=>{speak('“Okay! The cart went to the museum. Ask for the chair exhibit. Can we keep this off the record?”');advance('Enter the museum','Chair exhibit');},r);
+    } else if(current===3) {
+      const items=[['🪑','Chair','Where clothes go to retire'],['🥄','Spoon','The tiny soup shovel'],['🧦','Sock','Survivor of the spin cycle']];
+      const r=row(),p=row();p.classList.add('qslabels');const solved=new Set(), target=[],labels=[];let selected=null;
+      items.forEach(([icon,name],i)=>target[i]=tile(icon,name,()=>{selected=i;target.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));say('Choose the plaque for the '+name.toLowerCase()+'.');},r));
+      [2,0,1].forEach(i=>labels[i]=button(items[i][2],()=>{if(selected===null){say('Tap an exhibit first.');return;}if(i!==selected){say('That plaque belongs to another exhibit. Try again.');return;}solved.add(i);target[i].disabled=true;labels[i].disabled=true;target[i].removeAttribute('aria-pressed');selected=null;say('Filed correctly.');if(solved.size===3){say('With the chair back in place, you spot sprinkles leading straight to the security booth.');advance('Check the security tapes','Sprinkle trail');}},p));
+    } else if(current===4) {
+      const r=row();let pos=0;
+      const frames=[['🛒','Cart arrives'],['🐾','Paws unload the cake'],['⚓','Tail slips through the anchor door']];
+      const tiles=[];
+      [2,0,1].forEach(i=>tiles[i]=tile(...frames[i],()=>{if(i!==pos){pos=0;tiles.forEach(b=>b.disabled=false);say('The sequence rewound. Start where the cart first appears.');return;}tiles[i].disabled=true;pos++;say('Still '+pos+' placed.');if(pos===3){say('The tail went through a door marked with an anchor.');advance('Follow the tail','Anchor door');}},r));
+    } else {
+      const r=row();tile('🧹','Broom closet',()=>say('One broom. Zero suspicious tails.'),r);
+      tile('⚓','Loading dock',()=>{say('A tiger in an upside-down security badge freezes beside the cake. “I have a permit.”');advance('Enter Camera Magic','Tiger spotted');},r);
+      tile('☕','Staff lounge',()=>say('The coffee machine requests a lawyer.'),r);
+    }
+  }
+  draw();
+};
+</script><script>(() => {
+  const base = 'https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/';
+  let modelScript;
+  function loadHands() {
+    if (window.Hands) return Promise.resolve();
+    if (!modelScript) modelScript = new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = base + 'hands.js';
+      script.onload = resolve;
+      script.onerror = () => { modelScript = null; script.remove(); reject(Error('Tracking unavailable')); };
+      document.head.append(script);
+    });
+    return modelScript;
+  }
+
+  window.startTigerGame = function(root, onWin) {
+    root.innerHTML = `<style>
+    .tg{max-width:740px;margin:auto;color:#f8f4df;background:#152c2b;border:2px solid #112726;border-radius:18px;overflow:hidden;text-align:left;font:500 16px/1.35 system-ui,sans-serif}
+    .tg .tg-scene{position:relative;overflow:hidden;isolation:isolate;height:clamp(240px,47svh,430px);background:radial-gradient(ellipse at 50% 94%,#d6af60 0%,#826c45 22%,transparent 58%),repeating-linear-gradient(90deg,#314b48 0 48px,#2a423e 49px 51px);touch-action:manipulation}
+    .tg [hidden]{display:none!important}.tg video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);opacity:.85}
+    .tg .tg-hints{position:absolute;inset:12px 10px auto;display:flex;align-items:start;justify-content:space-between;pointer-events:none}.tg-hints span{font:700 .78rem/1.35 system-ui;background:#102421e8;color:#fff8e4;border-radius:8px;padding:6px 9px;max-width:48%}
+    .tg .tg-crate{position:absolute;bottom:0;font-size:clamp(45px,12vw,90px);opacity:.9;pointer-events:none}.tg .tg-actor{position:absolute;left:50%;top:58%;transform:translate(-50%,-50%);line-height:1;font-size:clamp(44px,10vw,70px);padding:6px;color:white;min-width:0;box-shadow:none;border:0;background:none;cursor:pointer}.tg .tg-bubble{border:3px solid #a8fbfc;background:radial-gradient(circle at 28% 18%,#fffe,#bfebff45 22%,#79e3f333 54%,#acabf9bb);border-radius:50%;box-shadow:0 0 23px #b3f9ff}
+    .tg .tg-paw{position:absolute;transform:translate(-50%,-50%);pointer-events:none;font-size:33px;filter:drop-shadow(0 0 6px #fff);z-index:2}
+    .tg .tg-baits{position:absolute;inset:40% 3% auto;display:flex;justify-content:space-around;gap:6px}.tg .tg-baits button{flex:1;max-width:120px;min-width:0;display:grid;gap:3px;place-items:center;padding:10px 3px;background:#fff6df;border:2px solid #392c20;border-radius:13px;color:#292820;font:700 .86rem system-ui;cursor:pointer}.tg-baits b{font-size:2rem}
+    .tg .tg-bottom{padding:14px;display:grid;gap:10px}.tg .tg-bottom p{font:600 1rem/1.4 system-ui;color:inherit;margin:0}.tg .tg-buttons{display:flex;flex-wrap:wrap;gap:8px}.tg .tg-buttons button{padding:10px 15px;min-height:44px;min-width:0;border:1px solid #e8dfbc;border-radius:9px;color:#162b27;background:#fff3c2;font:700 .95rem system-ui;cursor:pointer}.tg .tg-candles{position:absolute;inset:23% 7% auto;display:flex;justify-content:center;flex-wrap:wrap;font-size:clamp(17px,4vw,28px)}.tg .tg-lit{animation:tg-light .45s both}.tg .tg-status{font-size:.84rem;opacity:.9}
+    @keyframes tg-light{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}@media(prefers-reduced-motion:reduce){.tg *{animation-duration:.001s!important;animation-delay:0s!important}}
+    </style><section class="tg"><div class="tg-scene"><video muted playsinline hidden></video><span class="tg-crate" style="left:1%">📦</span><span class="tg-crate" style="right:3%">📦</span><div class="tg-hints"><span>Loading dock</span><span>Security camera 19</span></div><div class="tg-candles"></div><button class="tg-actor" aria-label="Tiger" disabled>🐯</button><div class="tg-baits" hidden></div><span class="tg-paw" hidden>🐾</span></div><div class="tg-bottom"><p aria-live="polite"></p><div class="tg-status" role="status"></div><div class="tg-buttons"></div></div></section>`;
+    const $ = s => root.querySelector(s);
+    const scene = $('.tg-scene'), video = $('video'), actor = $('.tg-actor'), paw = $('.tg-paw'), baits = $('.tg-baits'), buttons = $('.tg-buttons'), msg = $('.tg-bottom p'), status = $('.tg-status');
+    const hints = (l,r) => {const s = root.querySelectorAll('.tg-hints span'); s[0].textContent=l; s[1].textContent=r;};
+    let phase='intro', mode='touch', ended=false, attempt=0, stream, hands, job, timer, frame, busy=false, lastState='', streak=0, stable='', held='', since=0, liftedFrom=null, start=0, ax=.5, ay=.58, decoy=false, armed=false;
+    const control=(label,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=fn;buttons.append(b);};
+    const stopCamera=()=>{attempt++;cancelAnimationFrame(job);stream?.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null;video.hidden=true;paw.hidden=true;const old=hands;hands=null;if(old&&!busy)Promise.resolve(old.close()).catch(()=>{});};
+    function finish(){if(ended)return;cleanup();onWin();}
+    function cleanup(){if(ended)return;ended=true;clearTimeout(timer);cancelAnimationFrame(frame);stopCamera();}
+    function touch(){stopCamera();mode='touch';status.textContent='Touch controls active.';chooseBait();}
+    function chooseBait(){phase='bait';buttons.replaceChildren();baits.replaceChildren();baits.hidden=false;actor.hidden=true;held='';hints(mode==='camera'?'Move your open palm':'Pick a lure',mode==='camera'?'Hover over a lure':'Tap a lure');msg.textContent='Our suspect is behind those crates. What might get his attention?';
+      for(const [icon,label] of [['🐭','Toy mouse'],['🥩','Steak'],['🧁','Cupcake']]){const b=document.createElement('button');b.innerHTML='<b>'+icon+'</b>'+label;b.onclick=()=>bait(label);baits.append(b);}
+      if(mode==='camera')control('Use touch controls',touch);
+    }
+    function bait(label){if(phase!=='bait')return;if(label!=='Cupcake'){msg.textContent=label==='Steak'?'The tiger points at a tiny sign. “On my cake break.”':'The mouse squeaks. The tiger squeaks back. Try the bakery bait.';return;}
+      phase='hunt';start=performance.now();armed=stable==='open';baits.hidden=true;actor.hidden=false;actor.disabled=false;msg.textContent='Squeak! There he is. Catch the tiger in a bubble. Watch for the traffic cone.';hints(mode==='camera'?'Open palm to aim':'Track the tiger',mode==='camera'?'Close fist to catch':'Tap tiger to catch');buttons.replaceChildren();if(mode==='camera')control('Use touch controls',touch);ride();
+    }
+    function ride(){if(ended||phase!=='hunt')return;const s=(performance.now()-start)/1000;ax=.5+.31*Math.sin(s*1.12);ay=.56+.09*Math.sin(s*1.65);decoy=s%5.2>3.65;actor.textContent=decoy?'🚧':'🐯';actor.setAttribute('aria-label',decoy?'Traffic cone':'Catch tiger');actor.style.left=ax*100+'%';actor.style.top=ay*100+'%';frame=requestAnimationFrame(ride);}
+    function catchIt(x,y){if(phase!=='hunt')return;if(decoy||Math.abs(ax-x)>.17||Math.abs(ay-y)>.24){msg.textContent=decoy?'We have detained a traffic cone. The tiger is still at large.':'A bubble full of air. Open your hand and try again.';return;}phase='lift';cancelAnimationFrame(frame);actor.classList.add('tg-bubble');actor.textContent='🐯';actor.disabled=true;actor.style.left='50%';actor.style.top='64%';liftedFrom=null;msg.textContent='Caught! Open your palm under the bubble, then lift it to light the birthday candles.';hints('Open your palm','Lift the bubble');buttons.replaceChildren();control('Lift the bubble',magic);}
+    function magic(){if(phase!=='lift')return;phase='reveal';actor.classList.remove('tg-bubble');actor.textContent='🎂';actor.style.top='66%';const candles=$('.tg-candles');for(let i=0;i<19;i++){const c=document.createElement('span');c.className='tg-lit';c.style.animationDelay=(i*.06)+'s';c.textContent='🕯️';candles.append(c);}candles.setAttribute('aria-label','19 lit birthday candles');stopCamera();status.textContent='';hints('Cake recovered','19 candles lit');msg.textContent='The tiger straightens his upside-down badge. “I was hired for this.”';buttons.replaceChildren();control('Open birthday reveal',finish);}
+    actor.onclick=()=>catchIt(ax,ay);
+    function results(r){if(ended||mode!=='camera')return;const p=r.multiHandLandmarks?.[0];paw.hidden=!p;if(!p){held='';stable='';lastState='';streak=0;return;}
+      const scale=Math.max(scene.clientWidth/video.videoWidth,scene.clientHeight/video.videoHeight),w=video.videoWidth*scale/scene.clientWidth,h=video.videoHeight*scale/scene.clientHeight;
+      const x=.5+(.5-p[9].x)*w,y=.5+(p[9].y-.5)*h;paw.style.left=(x*100)+'%';paw.style.top=(y*100)+'%';
+      const d=(i,j)=>Math.hypot((p[i].x-p[j].x)*video.videoWidth,(p[i].y-p[j].y)*video.videoHeight);
+      const out=[8,12,16,20].filter(i=>d(i,0)>1.15*d(i-2,0)).length;
+      const state=out>=3?'open':out<=1?'closed':'mid';streak=state===lastState?streak+1:1;lastState=state;if(streak<2)return;stable=state;
+      if(phase==='bait'){const box=scene.getBoundingClientRect();const target=document.elementFromPoint(box.left+x*box.width,box.top+y*box.height)?.closest('.tg-baits button');if(state!=='open'||!target){held='';return;}if(held!==target){held=target;since=performance.now();}else if(performance.now()-since>550){target.click();since=Infinity;}}
+      else if(phase==='hunt'){if(state==='open')armed=true;if(state==='closed'&&armed){armed=false;catchIt(x,y);}}
+      else if(phase==='lift'&&state==='open'){liftedFrom=Math.max(liftedFrom??y,y);actor.style.top=Math.max(25,64-(liftedFrom-y)*100)+'%';if(liftedFrom-y>.13)magic();}
+    }
+    async function camera(){stopCamera();const id=attempt;mode='camera';buttons.replaceChildren();control('Use touch instead',touch);status.textContent='Starting camera and hand tracking…';const active=()=>!ended&&id===attempt;let local;
+      try{const media=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640},height:{ideal:480}},audio:false});if(!active()){media.getTracks().forEach(t=>t.stop());return;}stream=media;video.srcObject=media;await video.play();await loadHands();if(!active())return;local=new window.Hands({locateFile:f=>base+f});hands=local;local.setOptions({maxNumHands:1,modelComplexity:0,minDetectionConfidence:.6,minTrackingConfidence:.55});local.onResults(results);video.hidden=false;status.textContent='Loading gesture recognition…';
+      const tick=async()=>{if(!active())return;try{busy=true;await local.send({image:video});busy=false;if(!active()){await local.close();return;}if(phase==='intro'){status.textContent='Hand tracking active.';chooseBait();}job=requestAnimationFrame(tick);}catch{busy=false;if(active())fallback();}};tick();
+      }catch{if(active())fallback();}
+    }
+    function fallback(){touch();status.textContent='Camera or tracking unavailable. Tap the objects to play.';}
+    msg.textContent='A striped tail sticks out behind a crate. Use your hand to lure the cake thief into a bubble.';status.textContent='Camera frames stay on your device.';control('Start camera magic',camera);control('Play by touch',touch);
+    return cleanup;
+  };
+})();
+</script><script>
+const app=document.querySelector('#app'),label=document.querySelector('#section');let cleanup;
+function pinScreen(){label.textContent='CASE ACCESS';app.replaceChildren(document.querySelector('#entry').content.cloneNode(true));let code='';const dial=app.querySelector('.dial'),dots=app.querySelector('.dots'),reply=app.querySelector('.reply');function paint(){dots.textContent='●'.repeat(code.length)+'○'.repeat(4-code.length);dots.setAttribute('aria-label',code.length+' of four digits entered')}function enter(k){if(k==='⌫')code=code.slice(0,-1);else code+=k;paint();if(code.length===4){if(code==='1234'){document.removeEventListener('keydown',keyboard);label.textContent='INVESTIGATION';startStory(app,game)}else{code='';paint();reply.textContent='“Nice try. The cake already tried that one.”'}}}function keyboard(e){if(e.repeat||e.altKey||e.ctrlKey||e.metaKey)return;if(/^\d$/.test(e.key)||e.key==='Backspace'){e.preventDefault();enter(e.key==='Backspace'?'⌫':e.key)}}document.addEventListener('keydown',keyboard);for(const k of '123456789 0⌫'){const el=document.createElement(k===' '?'span':'button');el.textContent=k;if(k!==' ')el.onclick=()=>enter(k);if(k==='⌫')el.setAttribute('aria-label','Delete last digit');dial.append(el)}paint()}
+function game(){label.textContent='CAMERA MAGIC';window.scrollTo(0,0);cleanup=startTigerGame(app,certificate)}
+function certificate(){if(typeof cleanup==='function')cleanup();label.textContent='CASE CLOSED';window.scrollTo(0,0);app.innerHTML='<section class="finish"><div class="seal">🎂</div><p class="tag">BIRTHDAY BUREAU · CERTIFICATE OF ACHIEVEMENT</p><h2>Level 19 unlocked.</h2><p>Awarded for recovering a missing cake, questioning a cupcake under pressure, and catching a tiger with extremely questionable credentials.</p><p><strong>Happy 19th birthday!</strong> Hope this year brings you good surprises, great company, and cake that stays where you put it.</p><button class="primary">Give your final verdict</button></section>';app.querySelector('button').onclick=verdict}
+function verdict(){label.textContent='FINAL VERDICT';app.innerHTML='<section class="finish"><p class="tag">FINAL VERDICT</p><h2>How much brain damage did this website cause?</h2><div id="choices"></div><p role="status"></p></section>';const replies=['The tiger has requested a five-star review.','The bureau accepts this diagnosis.','Your refund of two imaginary minutes has been approved.'];['Surprisingly entertaining','Certified nonsense','I want my two minutes back'].forEach((s,i)=>{const b=document.createElement('button');b.textContent=s;b.onclick=()=>{app.querySelector('#choices').replaceChildren();app.querySelector('[role=status]').textContent=replies[i];const again=document.createElement('button');again.textContent='Replay the mystery';again.onclick=pinScreen;app.querySelector('section').append(again)};app.querySelector('#choices').append(b)})}pinScreen();
+</script></body></html>
