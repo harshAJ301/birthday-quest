@@ -51,11 +51,7 @@
 <script>window.startStory = function startStory(root, onCamera) {
   const scenes = [
     ['The evening bulletin','The cake has left the building.','Scrub the replay. Tap the evidence when you find it.'],
-    ['Inside the bakery','Follow the frosting.','Search the counter for something that explains the getaway.'],
-    ['Witness interview','The cupcake saw everything.','Question the only witness who was on the counter.'],
-    ['Museum of ordinary things','The labels fell off.','Choose an exhibit, then match its plaque to put the gallery back in order.'],
-    ['Museum security','Rewind the escape.','The camera clock broke. Tap the three stills in the order they happened.'],
-    ['Behind the museum','Someone’s still on duty.','Use the last security still to find the right door.']
+    ['Behind the museum','Someone’s still on duty.','Use the anchor on the delivery cart to find the right door.']
   ];
   const evidence = [];
   let current = 0;
@@ -68,7 +64,7 @@
     .qs button{position:static;transform:none;cursor:pointer;min-height:44px;margin:0;padding:9px 13px;border:2px solid #202a34;border-radius:8px;background:#fff9e8;color:#17212a;font:700 15px/1.3 system-ui,sans-serif;box-shadow:0 2px 0 #202a34}
     .qs button:focus-visible,.qs input:focus-visible{outline:3px solid #ae4400;outline-offset:3px}.qs button:disabled{opacity:.5;cursor:default}.qs button[aria-pressed=true]{background:#ffc947}
     .qs .qstile{flex:1 1 90px;text-align:center;display:grid;justify-items:center;align-content:center;gap:5px}.qs .qsicon{display:block;font-size:clamp(31px,7vw,53px);line-height:1.2}.qs .qsnext{background:#ffd05d}
-    .qs .qslive{min-height:1.45em;font-weight:600}.qs .qsstrip{font:600 13px/1.45 monospace;color:#334853;border-top:1px dashed #677879;padding:10px 20px;margin:0}.qs .qstv{position:relative;overflow:hidden;height:126px;background:repeating-linear-gradient(0deg,#355265 0 2px,#3c596a 2px 4px);border-radius:8px;border:3px solid #202a34;color:white}.qs .qstv small{position:absolute;left:8px;top:5px;font-family:monospace}.qs .qstv b{position:absolute;bottom:12px;font-size:52px;transform:translateX(-50%)}.qs input[type=range]{width:100%;accent-color:#b04c19;margin:15px 0;display:block}.qs .qswitness{text-align:center;font-size:70px}.qs .qsbubble{background:white;border:2px solid #242a2e;border-radius:16px;padding:12px;text-align:center;color:#17212a}.qs .qslabels{margin-top:14px!important}
+    .qs .qslive{min-height:1.45em;font-weight:600}.qs .qsstrip{font:600 13px/1.45 monospace;color:#334853;border-top:1px dashed #677879;padding:10px 20px;margin:0}.qs .qstv{position:relative;overflow:hidden;height:126px;background:repeating-linear-gradient(0deg,#355265 0 2px,#3c596a 2px 4px);border-radius:8px;border:3px solid #202a34;color:white}.qs .qstv small{position:absolute;left:8px;top:5px;font-family:monospace}.qs .qstv b{position:absolute;bottom:12px;font-size:52px;transform:translateX(-50%)}.qs input[type=range]{width:100%;accent-color:#b04c19;margin:15px 0;display:block}
   `;
   function button(label, action, parent, css='') {
     const b=document.createElement('button'); b.type='button'; b.className=css; b.textContent=label; b.onclick=action; parent.append(b); return b;
@@ -92,37 +88,17 @@
       if(actions.childElementCount)return;
       if(clue&&!evidence.includes(clue))evidence.push(clue);
       note();
-      const b=button(label,()=>{if(current===5)onCamera();else{current++;draw();}},actions,'qsnext');
+      const b=button(label,()=>{if(current===1)onCamera();else{current++;draw();}},actions,'qsnext');
       b.scrollIntoView?.({block:'nearest'});
     }
     const row=(holder=board)=>{const r=document.createElement('div');r.className='qsrow';holder.append(r);return r;};
     if(current===0) {
       board.innerHTML='<div class="qstv"><small>BAKERY CAM · REPLAY</small><b></b></div><label>Replay position<input type="range" min="0" max="4" value="0" step="1"></label><p class="framecaption"></p>';
       const range=board.querySelector('input'),caption=board.querySelector('.framecaption'),actor=board.querySelector('b');
-      const frames=[['🎤','The reporter blocks the shot.'],['🛒','A cart rolls in through the side door.'],['🛒🧁','Pink frosting on the cart wheel!'],['🚪','The exit door swings shut.'],['🎤','The reporter finally turns around.']];
-      const inspect=button('Tag evidence',()=>{if(+range.value!==2){say('Look for the moment something links the cart to the cake.');return;}say('Evidence saved. That frosting came from the bakery.');advance('Visit the bakery','Frosted wheel');},board);
+      const frames=[['🎤','The reporter blocks the shot.'],['🛒','A cart rolls in through the side door.'],['🛒🧁','Pink frosting on the wheel. The cart’s delivery tag shows a museum and an anchor.'],['🚪','The exit door swings shut.'],['🎤','The reporter finally turns around.']];
+      button('Tag evidence',()=>{if(+range.value!==2){say('Look for the moment something links the cart to the cake.');return;}say('Evidence saved. The cart was headed to the museum’s anchor door.');advance('Follow the cart','Museum · anchor door');},board);
       function frame(){const n=+range.value;actor.textContent=frames[n][0];actor.style.left=(20+n*14)+'%';caption.textContent=frames[n][1];range.setAttribute('aria-valuetext',frames[n][1]);if(!actions.childElementCount)say('');}
       range.oninput=frame;frame();
-    } else if(current===1) {
-      const r=row();
-      tile('🥣','Mixing bowl',()=>say('Spotless. Suspiciously spotless. Also empty.'),r);
-      tile('🍰','Cake stand',()=>{say('Under the stand: “You’ll never take me alive.” A torn delivery slip reads “…Museum.”');advance('Interview the witness','Museum slip');},r);
-      tile('🧤','Oven mitt',()=>say('An oven mitt full of crumbs. It declines to comment.'),r);
-    } else if(current===2) {
-      board.innerHTML='<div class="qswitness" aria-hidden="true">🧁</div><p class="qsbubble">“The cart was empty. Empty carts are my specialty.”</p>';
-      const r=row(),speak=t=>board.querySelector('.qsbubble').textContent=t;
-      button('Ask about the cake',()=>speak('“I am a cupcake. We work in different departments.”'),r);
-      button('Show the frosted wheel',()=>{speak('“Okay! The cart went to the museum. Ask for the chair exhibit. Can we keep this off the record?”');advance('Enter the museum','Chair exhibit');},r);
-    } else if(current===3) {
-      const items=[['🪑','Chair','Where clothes go to retire'],['🥄','Spoon','The tiny soup shovel'],['🧦','Sock','Survivor of the spin cycle']];
-      const r=row(),p=row();p.classList.add('qslabels');const solved=new Set(), target=[],labels=[];let selected=null;
-      items.forEach(([icon,name],i)=>target[i]=tile(icon,name,()=>{selected=i;target.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));say('Choose the plaque for the '+name.toLowerCase()+'.');},r));
-      [2,0,1].forEach(i=>labels[i]=button(items[i][2],()=>{if(selected===null){say('Tap an exhibit first.');return;}if(i!==selected){say('That plaque belongs to another exhibit. Try again.');return;}solved.add(i);target[i].disabled=true;labels[i].disabled=true;target[i].removeAttribute('aria-pressed');selected=null;say('Filed correctly.');if(solved.size===3){say('With the chair back in place, you spot sprinkles leading straight to the security booth.');advance('Check the security tapes','Sprinkle trail');}},p));
-    } else if(current===4) {
-      const r=row();let pos=0;
-      const frames=[['🛒','Cart arrives'],['🐾','Paws unload the cake'],['⚓','Tail slips through the anchor door']];
-      const tiles=[];
-      [2,0,1].forEach(i=>tiles[i]=tile(...frames[i],()=>{if(i!==pos){pos=0;tiles.forEach(b=>b.disabled=false);say('The sequence rewound. Start where the cart first appears.');return;}tiles[i].disabled=true;pos++;say('Still '+pos+' placed.');if(pos===3){say('The tail went through a door marked with an anchor.');advance('Follow the tail','Anchor door');}},r));
     } else {
       const r=row();tile('🧹','Broom closet',()=>say('One broom. Zero suspicious tails.'),r);
       tile('⚓','Loading dock',()=>{say('A tiger in an upside-down security badge freezes beside the cake. “I have a permit.”');advance('Enter Camera Magic','Tiger spotted');},r);
@@ -176,7 +152,7 @@
     }
     function ride(){if(ended||phase!=='hunt')return;const s=(performance.now()-start)/1000;ax=.5+.31*Math.sin(s*1.12);ay=.56+.09*Math.sin(s*1.65);decoy=s%5.2>3.65;actor.textContent=decoy?'🚧':'🐯';actor.setAttribute('aria-label',decoy?'Traffic cone':'Catch tiger');actor.style.left=ax*100+'%';actor.style.top=ay*100+'%';frame=requestAnimationFrame(ride);}
     function catchIt(x,y){if(phase!=='hunt')return;if(decoy||Math.abs(ax-x)>.17||Math.abs(ay-y)>.24){msg.textContent=decoy?'We have detained a traffic cone. The tiger is still at large.':'A bubble full of air. Open your hand and try again.';return;}phase='lift';cancelAnimationFrame(frame);actor.classList.add('tg-bubble');actor.textContent='🐯';actor.disabled=true;actor.style.left='50%';actor.style.top='64%';liftedFrom=null;msg.textContent='Caught! Open your palm under the bubble, then lift it to light the birthday candles.';hints('Open your palm','Lift the bubble');buttons.replaceChildren();control('Lift the bubble',magic);}
-    function magic(){if(phase!=='lift')return;phase='reveal';actor.classList.remove('tg-bubble');actor.textContent='🎂';actor.style.top='66%';const candles=$('.tg-candles');for(let i=0;i<19;i++){const c=document.createElement('span');c.className='tg-lit';c.style.animationDelay=(i*.06)+'s';c.textContent='🕯️';candles.append(c);}candles.setAttribute('aria-label','19 lit birthday candles');stopCamera();status.textContent='';hints('Cake recovered','19 candles lit');msg.textContent='The tiger straightens his upside-down badge. “I was hired for this.”';buttons.replaceChildren();control('Open birthday reveal',finish);}
+    function magic(){if(phase!=='lift')return;phase='reveal';actor.classList.remove('tg-bubble');actor.textContent='🎂';actor.style.top='66%';const candles=$('.tg-candles');for(let i=0;i<19;i++){const c=document.createElement('span');c.className='tg-lit';c.style.animationDelay=(i*.06)+'s';c.textContent='🕯️';candles.append(c);}candles.setAttribute('aria-label','19 lit birthday candles');stopCamera();status.textContent='';hints('Cake recovered','19 candles lit');msg.textContent='The tiger straightens his upside-down badge. “I was hired for this.”';buttons.replaceChildren();control('Give your final verdict',finish);}
     actor.onclick=()=>catchIt(ax,ay);
     function results(r){if(ended||mode!=='camera')return;const p=r.multiHandLandmarks?.[0];paw.hidden=!p;if(!p){held='';stable='';lastState='';streak=0;return;}
       const scale=Math.max(scene.clientWidth/video.videoWidth,scene.clientHeight/video.videoHeight),w=video.videoWidth*scale/scene.clientWidth,h=video.videoHeight*scale/scene.clientHeight;
@@ -199,9 +175,8 @@
   };
 })();
 </script><script>
-const app=document.querySelector('#app'),label=document.querySelector('#section');let cleanup;
+const app=document.querySelector('#app'),label=document.querySelector('#section');
 function pinScreen(){label.textContent='CASE ACCESS';app.replaceChildren(document.querySelector('#entry').content.cloneNode(true));let code='';const dial=app.querySelector('.dial'),dots=app.querySelector('.dots'),reply=app.querySelector('.reply');function paint(){dots.textContent='●'.repeat(code.length)+'○'.repeat(4-code.length);dots.setAttribute('aria-label',code.length+' of four digits entered')}function enter(k){if(k==='⌫')code=code.slice(0,-1);else code+=k;paint();if(code.length===4){if(code==='1234'){document.removeEventListener('keydown',keyboard);label.textContent='INVESTIGATION';startStory(app,game)}else{code='';paint();reply.textContent='“Nice try. The cake already tried that one.”'}}}function keyboard(e){if(e.repeat||e.altKey||e.ctrlKey||e.metaKey)return;if(/^\d$/.test(e.key)||e.key==='Backspace'){e.preventDefault();enter(e.key==='Backspace'?'⌫':e.key)}}document.addEventListener('keydown',keyboard);for(const k of '123456789 0⌫'){const el=document.createElement(k===' '?'span':'button');el.textContent=k;if(k!==' ')el.onclick=()=>enter(k);if(k==='⌫')el.setAttribute('aria-label','Delete last digit');dial.append(el)}paint()}
-function game(){label.textContent='CAMERA MAGIC';window.scrollTo(0,0);cleanup=startTigerGame(app,certificate)}
-function certificate(){if(typeof cleanup==='function')cleanup();label.textContent='CASE CLOSED';window.scrollTo(0,0);app.innerHTML='<section class="finish"><div class="seal">🎂</div><p class="tag">BIRTHDAY BUREAU · CERTIFICATE OF ACHIEVEMENT</p><h2>Level 19 unlocked.</h2><p>Awarded for recovering a missing cake, questioning a cupcake under pressure, and catching a tiger with extremely questionable credentials.</p><p><strong>Happy 19th birthday!</strong> Hope this year brings you good surprises, great company, and cake that stays where you put it.</p><button class="primary">Give your final verdict</button></section>';app.querySelector('button').onclick=verdict}
-function verdict(){label.textContent='FINAL VERDICT';app.innerHTML='<section class="finish"><p class="tag">FINAL VERDICT</p><h2>How much brain damage did this website cause?</h2><div id="choices"></div><p role="status"></p></section>';const replies=['The tiger has requested a five-star review.','The bureau accepts this diagnosis.','Your refund of two imaginary minutes has been approved.'];['Surprisingly entertaining','Certified nonsense','I want my two minutes back'].forEach((s,i)=>{const b=document.createElement('button');b.textContent=s;b.onclick=()=>{app.querySelector('#choices').replaceChildren();app.querySelector('[role=status]').textContent=replies[i];const again=document.createElement('button');again.textContent='Replay the mystery';again.onclick=pinScreen;app.querySelector('section').append(again)};app.querySelector('#choices').append(b)})}pinScreen();
+function game(){label.textContent='CAMERA MAGIC';window.scrollTo(0,0);startTigerGame(app,verdict)}
+function verdict(){window.scrollTo(0,0);label.textContent='FINAL VERDICT';app.innerHTML='<section class="finish"><p class="tag">FINAL VERDICT</p><h2>How much brain damage did this website cause?</h2><div id="choices"></div><p role="status"></p></section>';const replies=['The tiger has requested a five-star review.','The bureau accepts this diagnosis.','Your refund of two imaginary minutes has been approved.'];['Surprisingly entertaining','Certified nonsense','I want my two minutes back'].forEach((s,i)=>{const b=document.createElement('button');b.textContent=s;b.onclick=()=>{app.querySelector('#choices').replaceChildren();app.querySelector('[role=status]').textContent=replies[i];const again=document.createElement('button');again.textContent='Replay the mystery';again.onclick=pinScreen;app.querySelector('section').append(again)};app.querySelector('#choices').append(b)})}pinScreen();
 </script></body></html>
