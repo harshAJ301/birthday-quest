@@ -25,6 +25,8 @@ body.factory>header{display:none}main.factory-main{max-width:1780px;margin:auto;
 @media(prefers-reduced-motion:reduce){.factory-hand img,.factory-banner{animation:none}}
 .counter{position:absolute;inset:0;pointer-events:none;background-position:center;background-size:cover;clip-path:inset(83% 0 0 0)}
 .factory-hand .second-hand{display:none}.factory-hand[data-mode="4"]{display:flex;justify-content:center}.factory-hand[data-mode="4"] img{width:50%;animation:clap-left 1.5s ease-in-out infinite}.factory-hand[data-mode="4"] .second-hand{display:block;animation:clap-right 1.5s ease-in-out infinite}@keyframes clap-left{0%,80%,100%{transform:translateX(-9%) rotate(-16deg)}45%,55%{transform:translateX(21%) rotate(9deg)}}@keyframes clap-right{0%,80%,100%{transform:translateX(9%) scaleX(-1) rotate(-16deg)}45%,55%{transform:translateX(-21%) scaleX(-1) rotate(9deg)}}@media(prefers-reduced-motion:reduce){.factory-hand[data-mode="4"] img{animation:none}}
+
+.factory-hand{display:flex;align-items:center;justify-content:center;overflow:hidden}.factory-hand img{height:85%;width:auto;max-width:78%;min-height:0}.factory-play canvas{object-fit:fill}
 </style><script defer src="https://cdn.jsdelivr.net/npm/pixi.js-legacy@7.4.3/dist/pixi-legacy.min.js"></script></head><body><header><span><b class="mark">19</b> BIRTHDAY BUREAU</span><span id="section">CASE ACCESS</span></header><main id="app"></main>
 <template id="entry"><div class="intro"><h1>The Birthday<br><em>Cake Factory.</em></h1></div><div class="pin"><div class="art"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 276" role="img" aria-label="Shizuka holding the birthday case file" style="display:block;width:100%;max-height:100%;overflow:visible">
 <defs>
