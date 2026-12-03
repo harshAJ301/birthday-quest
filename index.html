@@ -31,7 +31,8 @@ body.factory>header{display:none}main.factory-main{max-width:1780px;margin:auto;
 .factory-main .front{background:linear-gradient(105deg,#2c161d83,#38261a55 48%,#28191de3),var(--bakery) center/cover}.front article{outline:1px solid #fbe3a6;outline-offset:-12px}.factory-main[data-state="celebration"] .factory-play:before,.factory-main[data-stage="3"][data-state="complete"] .factory-play:before{content:'';position:absolute;inset:0;background:linear-gradient(#2a192960,#431a2519);z-index:1;pointer-events:none}.factory-main[data-state="celebration"] .factory-banner{z-index:3}
 .top-tools{display:flex;gap:6px}.book-tools button{background:#f6e0b9;border:1px solid #ad895b;color:#563e2c;border-radius:4px;padding:5px 8px;font-size:13px}.tally{animation:tally .7s ease-out}@keyframes tally{from{background:#f4c775}}@media(max-width:800px) and (orientation:portrait){.book-tools{grid-column:2}.book-tools button{font-size:11px;padding:1px 5px}.top-tools button{font-size:11px;padding:5px}.factory-head h1{font-size:clamp(18px,5vw,26px)}}@media(prefers-reduced-motion:reduce){.tally{animation:none}}
 .factory-play canvas.hand-light{pointer-events:none;position:absolute;inset:0;width:100%;height:100%}.top-tools button[hidden]{display:none}
-</style><script defer src="https://cdn.jsdelivr.net/npm/pixi.js-legacy@7.4.3/dist/pixi-legacy.min.js"></script></head><body><header><span><b class="mark">19</b> BIRTHDAY BUREAU</span><span id="section">CASE ACCESS</span></header><main id="app"></main>
+.factory-play .pastry-plane,.factory-play .looking-glass{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.looking-glass{display:none;z-index:4}.factory-play.uses-camera video{inset:0;width:100%;height:100%;clip-path:inset(4% 4% 10% round 18px)}.factory-play.uses-camera .counter{clip-path:inset(90% 0 0 0)}.room-name{position:absolute;bottom:1%;left:2%;background:#392823de;color:#fff1c7;border:1px solid #be9662;padding:3px 9px;font:italic 14px Georgia;pointer-events:none}.confectioner{position:absolute;z-index:5;top:1%;left:3%;width:94%;color:#543d2a;background:#f9eacfef;border:3px double #ab8251;border-radius:7px;box-shadow:0 3px 12px #281a1940;padding:3px}.confectioner[hidden]{display:none}.confectioner nav,.confectioner .options{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:3px}.confectioner nav{margin:0 0 2px}.confectioner button{font:600 clamp(11px,1vw,14px)/1.2 Georgia;color:#513829;border:1px solid #be9c71;background:#fff5df;padding:4px 7px;border-radius:3px}.confectioner button[aria-pressed=true]{background:#753e45;color:#fff6db}.confectioner button img{width:clamp(18px,2.1vw,34px);height:clamp(18px,2.1vw,34px);pointer-events:none}.confectioner button[data-topping]{padding:1px 3px;touch-action:none}.confectioner button:disabled{opacity:.42}.factory-main[data-stage="2"][data-state="active"] .factory-feedback{top:30%}.mirror-controls{position:absolute;left:50%;transform:translateX(-50%);bottom:8%;z-index:6;display:flex;gap:5px}.mirror-controls button{border:1px solid #c6a06b;background:#fff0ce;color:#573c2d;border-radius:5px;padding:7px 10px}.factory-main[data-state="calibration"] .factory-feedback{top:12%}.factory-play canvas{touch-action:none}.top-tools{flex-wrap:wrap;justify-content:flex-end}.factory-main[data-state="calibration"] .factory-hand{opacity:.85}@media(max-width:610px){.confectioner button{padding:3px 4px}.top-tools{gap:2px}.room-name{font-size:11px}.mirror-controls{width:94%;justify-content:center}.mirror-controls button{font-size:11px;padding:5px}.confectioner button img{width:20px;height:21px}}
+</style><script src="patisserie-rooms.js"></script><script defer src="https://cdn.jsdelivr.net/npm/pixi.js-legacy@7.4.3/dist/pixi-legacy.min.js"></script></head><body><header><span><b class="mark">19</b> BIRTHDAY BUREAU</span><span id="section">CASE ACCESS</span></header><main id="app"></main>
 <template id="entry"><div class="intro"><h1>The Birthday<br><em>Cake Factory.</em></h1></div><div class="pin"><div class="art"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 276" role="img" aria-label="Shizuka holding the birthday case file" style="display:block;width:100%;max-height:100%;overflow:visible">
 <defs>
 <linearGradient id="sqHair" x2=".8" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#494055"/><stop offset=".64" stop-color="#262237"/><stop offset="1" stop-color="#1a192a"/></linearGradient>
@@ -425,6 +426,18 @@ window.openFactory = async function openFactory(root) {
   effectArt.point=svg('<path d="M41 103q-3-9-13-26-9-13-2-18 5-4 13 5l8 10-1-52q0-13 8-13 8 0 8 12l1 35q7-12 16-1 8-8 15 4 12-4 15 12 1 24-17 42l-5 9-42-2Z" fill="#e9b28e" stroke="#946752" stroke-width="3"/><path d="M52 18v27m-8 35q13-5 24 6" fill="none" stroke="#f8d9b9" stroke-width="4"/>');
   effectArt.pinch=svg('<path d="M32 105Q16 90 21 65l9-23 22-19q8-6 13 0 4 6-4 13L45 50l-3 13 16-6 15-18q7-8 13-2 5 4-1 14L72 68q10-7 18-3 7 4 3 11 12-2 13 8-6 20-23 30l-4 7-40-4Z" fill="#edbd98" stroke="#976b57" stroke-width="3"/><path d="m37 48 17-16m-11 58q14-3 23-12" fill="none" stroke="#ffe1c2" stroke-width="4"/>');
 
+  function jewel(name,colors,body){
+    const id='glaze-'+name;effectArt[name]='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><radialGradient id="'+id+'" cx=".32" cy=".22" r=".82">'+colors.map((c,i)=>'<stop offset="'+i/(colors.length-1)+'" stop-color="'+c+'"/>').join('')+'</radialGradient></defs>'+body.replaceAll('GLAZE','url(#'+id+')')+'</svg>';
+  }
+  jewel('blueberry',['#b6c9ed','#797faa','#464967','#26273d'],'<circle cx="45" cy="54" r="31" fill="GLAZE"/><circle cx="67" cy="60" r="23" fill="GLAZE"/><path d="m39 33 6 3 6-5 1 7 6 2-7 3-4 6-3-7-7-2 5-3zm23 13 4 3 5-2-2 5 3 4-5-1-5 3 1-5-4-2z" fill="#464461"/><path d="M22 49q3-12 13-15" fill="none" stroke="#c8d2e2" stroke-width="3" opacity=".7"/>');
+  jewel('curl',['#d39870','#a46649','#653a31','#412828'],'<path d="M18 63Q5 40 36 33l35-13q17-5 19 12t-12 25L45 74q-21 12-27-11Z" fill="GLAZE" stroke="#603725" stroke-width="2"/><ellipse cx="32" cy="56" rx="14" ry="18" fill="#502e29" transform="rotate(-25 32 56)"/><path d="M21 52q0-12 10-13t14 12q6 19-9 25M39 38l35-14M43 46l34-15" stroke="#e4ae82" stroke-width="2" fill="none"/>');
+  jewel('macaron',['#ffe7d8','#f1a4b1','#c57a84','#aa5d68'],'<ellipse cx="50" cy="61" rx="39" ry="18" fill="GLAZE"/><path d="M12 51q38 16 76-2v9q-36 17-76 0Z" fill="#f8deab" stroke="#c39972"/><path d="M11 47q3-28 39-27 33-2 39 26v8q-33 19-78 0Z" fill="GLAZE"/><path d="M19 48q29 16 62 0" stroke="#b5777c" stroke-width="4" stroke-dasharray="1 3" fill="none"/><path d="M29 31q9-5 19-5" stroke="#ffe5db" stroke-width="3" fill="none"/>');
+  jewel('pearls',['#fffef4','#f5e4cc','#d3bfa9','#ad8e77'],[[29,56,17],[54,43,18],[67,65,15],[45,69,12]].map(([x,y,r])=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="GLAZE"/><circle cx="'+(x-4)+'" cy="'+(y-6)+'" r="2.5" fill="#fff"/>').join(''));
+  jewel('wafer',['#ffe7b6','#dca569','#ac7048'],'<g transform="rotate(31 50 50)"><rect x="38" y="7" width="23" height="85" rx="8" fill="GLAZE" stroke="#b78052"/><path d="m38 17 23 11v8L38 25zm0 19 23 11v8L38 44zm0 19 23 11v8L38 63zm0 18 23 11-3 7-20-10z" fill="#80513c"/><ellipse cx="50" cy="10" rx="11" ry="4" fill="#ebc798"/><ellipse cx="50" cy="10" rx="6" ry="2" fill="#9d714d"/></g>');
+  jewel('flower',['#fff2e9','#f5baca','#b96f95'],[0,60,120,180,240,300].map(a=>'<path transform="rotate('+a+' 50 50)" d="M50 52Q25 32 35 18q16-16 25 1 6 13-10 33" fill="GLAZE" stroke="#c696ab" stroke-width="1"/>').join('')+'<circle cx="50" cy="50" r="10" fill="#d6a64e"/><circle cx="47" cy="47" r="3" fill="#ffeead"/>');
+  for(const [key,label] of [['digitOne','1'],['digitNine','9'],['digitStar','★']])jewel(key,['#fff2b2','#e6b258','#b97836'],'<path d="M50 17q-2-7 1-12" stroke="#5b4539" stroke-width="3" fill="none"/><text x="50" y="86" text-anchor="middle" font-family="Georgia,serif" font-weight="bold" font-size="95" fill="GLAZE" stroke="#875534" stroke-width="1.4">'+label+'</text>');
+  effectArt.goldCandle=window.factoryArt.candle.replaceAll('#fa-candle-blue','#fa-candle-gold');
+
   const entries=Object.entries({...window.factoryArt,...effectArt});
   function loadImage(src){return new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=reject;img.src=src;});}
   try {
@@ -470,7 +483,7 @@ window.openFactory = async function openFactory(root) {
   const sweet=['strawberry','cherry','chocolate'],tray=['creamvanilla','creamstrawberry','creamchocolate',...sweet,'sprinkles','star'],labels=['Vanilla','Berry cream','Cocoa cream','Strawberry','Cherries','Chocolate','Sprinkles','Gold star'];
   const wicks=[{x:.433,y:.485},{x:.50,y:.47},{x:.567,y:.485}],start={x:.5,y:.58},ends=[{x:.45,y:.845},{x:.59,y:.84}],handle={x:.20,y:.65};
   const range=(n,l=0,h=1)=>Math.min(h,Math.max(l,n)),distance=(a,b)=>Math.hypot(a.x-b.x,(a.y-b.y)*.70),reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
-  function fresh(){return {counts:[0,0,0],decor:[],flavor:'vanilla',lit:[false,false,false],blown:false,cuts:0,cut:0}}
+  function fresh(){return {counts:[0,0,0],decor:[],shape:'Round',tiers:2,sponge:'Vanilla',icings:['Vanilla','Vanilla','Vanilla'],ribbons:['None','None','None'],candle:'Classic',flavor:'vanilla',lit:[false,false,false],blown:false,cuts:0,cut:0}}
   let saved=fresh(),model=saved,stage=0,state='',age=0,time=0,prev=0,raf=0,mode='pointer',tracker=null,mic=null,level=0,hand=null,face=null,lastSeen=-1,heldTime=0,low=1,high=0,calTime=0,successAt=0,restore=null,recal=false;
   let aim={x:.5,y:.65,active:false,pressed:false},basket=.5,drops=[],flights=[],sparks=[],spawn=0,serial=0,miss=0,held=null,wasPressed=false,aligned=false,dwell=0,wick=-1,practiceLeft=false,practiceRight=false,wave=[],openTime=0,splitTime=0,noticeUntil=0,nextHud=0,readyBtn=null,micBtn=null,fireAt=0,ended=false,pointer=null,lastList='',slow=false,micText='';
   const color=['#e1a447','#a63b51','#70a69e','#f6d98f','#df99ac'];
@@ -519,7 +532,7 @@ window.openFactory = async function openFactory(root) {
       for(const [i,j] of bones){light.moveTo(p[i].x*w,p[i].y*h);light.lineTo(p[j].x*w,p[j].y*h)}
       light.lineWidth=(t.open?3:2.6)*unit;light.strokeStyle='rgba(255,207,126,.22)';light.stroke();
       light.lineWidth=1.15*unit;light.strokeStyle=t.open?'#ffe6b2':'#e7cb98';light.stroke();
-      for(let i=0;i<21;i++){const v=p[i];if(!slow)halo(v,4.4,'255,213,143');light.fillStyle='#fff0cf';light.beginPath();light.arc(v.x*w,v.y*h,1.6*unit,0,Math.PI*2);light.fill()}
+      for(let i=0;i<21;i++){const v=p[i];if(!slow&&detail()>0)halo(v,4.4,'255,213,143');light.fillStyle='#fff0cf';light.beginPath();light.arc(v.x*w,v.y*h,1.6*unit,0,Math.PI*2);light.fill()}
       if(t.open)halo(t.palm,9,'255,220,150');
       if(t.pinch){
         halo(p[4],9,'121,245,180');halo(p[8],9,'121,245,180');const q=t.pinchCenter;light.strokeStyle='#90f3b9';light.lineWidth=1.5*unit;
@@ -533,7 +546,157 @@ window.openFactory = async function openFactory(root) {
   const glowButton=btn(toolsTop,'Hand glow on',()=>{showHands=!showHands;txt(glowButton,showHands?'Hand glow on':'Hand glow off');glowButton.setAttribute('aria-pressed',String(showHands));clearLight()});
   glowButton.setAttribute('aria-pressed','true');glowButton.hidden=true;
 
+  const mirrorFrame=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  mirrorFrame.setAttribute('viewBox','0 0 1000 640');mirrorFrame.setAttribute('preserveAspectRatio','none');mirrorFrame.classList.add('looking-glass');
+  const twig='<path d="M4 112Q12 31 105 8M13 65Q39 58 50 31M41 27Q54 34 77 20" fill="none" stroke="url(#ormolu)" stroke-width="3"/>'+[[12,74,-20],[23,46,15],[46,27,60],[66,16,65],[32,51,50],[54,29,65]].map(([x,y,r])=>'<path transform="translate('+x+' '+y+') rotate('+r+')" d="M0 0Q-12-12-4-25Q9-15 0 0" fill="url(#ormolu)"/>').join('');
+  mirrorFrame.innerHTML='<defs><linearGradient id="ormolu" x2="1" y2=".4"><stop stop-color="#895327"/><stop offset=".35" stop-color="#ffe6a2"/><stop offset=".64" stop-color="#b38140"/><stop offset="1" stop-color="#f2d79b"/></linearGradient></defs><rect x="6" y="6" width="988" height="628" rx="35" stroke="url(#ormolu)" stroke-width="10" fill="none"/><rect x="15" y="15" width="970" height="610" rx="29" stroke="#eccd85" fill="none"/>'+['','translate(1000 0) scale(-1 1)','translate(0 640) scale(1 -1)','translate(1000 640) scale(-1 -1)'].map(t=>'<g transform="'+t+'">'+twig+'</g>').join('');
+  play.append(mirrorFrame);
+  const mirrorHands=new Map();
+  let magic,enterMirror;
+  function resetMirror(){mirrorHands.clear();magic={x0:1,x1:0,y0:1,y1:0,open:false,pinched:false,released:false,detected:false,ready:false};successAt=0}
+  function mirrorResults(f,now){
+    for(const t of f.hands){
+      let v=mirrorHands.get(t.id);if(!v||now-v.seen>650){v={seen:now,trail:[],open:false,pinch:false};mirrorHands.set(t.id,v)}
+      const p=t.points[8],q=t.pinchCenter,last=v.trail.at(-1);v.seen=now;
+      if(!last||Math.hypot(p.x-last.x,p.y-last.y)>.004){v.trail.push({x:p.x,y:p.y,t:now});if(v.trail.length>22)v.trail.shift()}
+      if(t.open&&!v.open){burst(t.palm.x,t.palm.y,9);magic.open=true}
+      if(t.pinch){v.star={...q};magic.pinched=true}
+      if(v.pinch&&!t.pinch){burst(v.star.x,v.star.y,13);tone(870,.13);v.star=null;magic.released=true}
+      v.open=t.open;v.pinch=t.pinch;
+      if(t.id===f.hands[0].id){magic.x0=Math.min(magic.x0,p.x);magic.x1=Math.max(magic.x1,p.x);magic.y0=Math.min(magic.y0,p.y);magic.y1=Math.max(magic.y1,p.y);magic.detected=true}
+    }
+    if(f.clap&&f.hands.length===2){const [a,b]=f.hands;burst((a.x+b.x)/2,(a.y+b.y)/2,24);tone(990,.22)}
+  }
+  function leaveMirror(){if(restore){recal=false;resume()}else enter('watch')}
+  function mirrorUpdate(dt,now){
+    if(hand&&now-lastSeen<500)calTime+=dt;else calTime=0;
+    const movedX=magic.x1-magic.x0>.14,movedY=magic.y1-magic.y0>.09;
+    if(!magic.ready&&calTime>.55&&movedX&&movedY&&magic.open&&magic.released){magic.ready=true;tone(784);stageControls()}
+    cue(magic.ready?'Your magic is ready!':age<1.2?'Welcome, Birthday Chef.':!hand?'Raise your hand to discover your magic.':!movedX||!movedY?'Paint with light · across and up.':!magic.open?'Open your palm for a little flour magic.':!magic.pinched?'Pinch your fingers to create a star.':'Open your fingers to release the star.');
+    txt(hint,magic.ready?'Try bringing both hands together, or enter the kitchen.':'Follow the fingertip glow. You can enter early with Skip.');
+  }
+  function mirrorDraw(now){
+    for(const [id,v] of mirrorHands){if(now-v.seen>650){mirrorHands.delete(id);continue}
+      if(!reduced&&detail()>0){ink.save();ink.lineCap='round';for(let i=1;i<v.trail.length;i++){const a=v.trail[i-1],b=v.trail[i],alpha=range(1-(now-b.t)/440);if(!alpha)continue;ink.globalAlpha=alpha*.8;ink.strokeStyle='#ffe2a0';ink.lineWidth=1.5+2*alpha;ink.beginPath();ink.moveTo(a.x*W,a.y*H);ink.lineTo(b.x*W,b.y*H);ink.stroke()}ink.restore()}
+      if(v.star&&now-v.seen<320)draw('star',v.star.x,v.star.y,.049,undefined,Math.sin(time*2)*.15)
+    }
+  }
+
+  const mirrorControls=document.createElement('div');mirrorControls.className='mirror-controls';play.append(mirrorControls);
+  const roomNames=['The Larder','The Icing Atelier','The Candle Chamber','The Wish Conservatory','The Silver Counter','The Birthday Ballroom','The Magic Mirror'];
+  const roomImages=window.patisserieRooms||[],roomPreload=roomImages.map(src=>{const img=new Image();img.decoding='async';img.src=src;return img});
+  const roomLabel=document.createElement('span');roomLabel.className='room-name';play.append(roomLabel);
+  const qualityButton=document.createElement('button');qualityButton.type='button';toolsTop.append(qualityButton);
+  const qualityNames=['Performance','Balanced','High'];let quality=1,pressure=0,autoLow=false,room=-1,roomBorn=0,lastAmbient=0,ambientClock=0;
+  function detail(){return reduced||autoLow?0:quality}
+  function qualityText(){txt(qualityButton,autoLow?'Quality · Auto low':'Quality · '+qualityNames[quality]);qualityButton.title='Change visual quality. Camera tracking is independent.'}
+  qualityButton.onclick=()=>{quality=(quality+1)%3;pressure=0;autoLow=false;qualityText()};qualityText();
+  function changeRoom(){
+    const n=['permission','calibration','welcome','choice','error'].includes(state)?6:stage;
+    if(n!==room){room=n;roomBorn=time;roomLabel.textContent=roomNames[n];play.dataset.room=n;
+      const img=roomImages[n];if(img){play.style.backgroundImage='url('+img+')';find('.counter').style.backgroundImage=play.style.backgroundImage}
+      if(!reduced&&play.animate)play.animate(n%2?[{opacity:.35,transform:'translateY(3px)'},{opacity:1,transform:'none'}]:[{opacity:.28},{opacity:1}],{duration:550,easing:'ease-out'})}
+    play.classList.toggle('uses-camera',mode==='camera'&&!!tracker);mirrorFrame.style.display=state==='calibration'?'block':'none';roomLabel.hidden=state==='celebration';
+  }
+  function ambient(dt,now){
+    if(dt>.040)pressure=Math.min(4,pressure+dt);else pressure=Math.max(0,pressure-dt*.35);
+    if(pressure>2.4&&!autoLow&&quality>0){autoLow=true;qualityText()}
+    const q=detail();if(play.dataset.detail!==String(q))play.dataset.detail=q;
+    if(['paused','lost','welcome','choice','finished','certificate'].includes(state))return;
+    // Small decorations share the existing animation clock. The painted rooms stay cached.
+    const c=pastry;c.save();const t=time,night=room===2||room===3;
+    if(night){const light=model.lit.filter(Boolean).length,glow=c.createRadialGradient(500,340,15,500,360,390);glow.addColorStop(0,'rgba(249,159,67,'+(light*.035)+')');glow.addColorStop(1,'transparent');c.fillStyle=glow;c.fillRect(100,140,800,460)}
+    c.lineCap='round';
+    if(q&&room===0){
+      c.save();c.translate(158,0);c.rotate(Math.sin(t*.9)*.032);c.strokeStyle='#5e4537';c.lineWidth=3;c.beginPath();c.moveTo(0,0);c.lineTo(0,38);c.stroke();const metal=c.createLinearGradient(-28,35,29,60);metal.addColorStop(0,'#845430');metal.addColorStop(.42,'#eed29a');metal.addColorStop(1,'#70462e');c.fillStyle=metal;c.beginPath();c.moveTo(-29,58);c.quadraticCurveTo(-19,31,0,35);c.quadraticCurveTo(20,31,29,58);c.closePath();c.fill();c.fillStyle='#ffe2a4';c.beginPath();c.ellipse(0,58,28,4,0,0,6.29);c.fill();c.restore();
+      c.save();c.translate(850,88);c.rotate(t*.70);for(let i=0;i<5;i++){c.rotate(Math.PI*.4);c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(22,-20,31,-9);c.quadraticCurveTo(30,7,0,0);c.fillStyle='#846749c9';c.fill()}c.restore();
+      c.strokeStyle='#ffe7a587';c.lineWidth=2;for(let i=0;i<25;i++){const x=(i*43+t*33)%1030;c.beginPath();c.moveTo(x,604);c.lineTo(x-8,614);c.stroke()}
+    }
+    if(q&&(room===1||room===3)){c.strokeStyle=room===1?'#fff5e276':'#d0e7ee55';c.lineWidth=2;for(let j=0;j<3;j++){const k=(t*.25+j*.33)%1,x=room===1?115:855;c.globalAlpha=Math.sin(k*Math.PI);c.beginPath();c.moveTo(x+j*7,350-k*62);c.bezierCurveTo(x-17,335-k*62,x+22,319-k*62,x+6,296-k*62);c.stroke()}c.globalAlpha=1}
+    if(q&&room===1){c.globalAlpha=.34*Math.max(0,Math.sin(t*.69));c.strokeStyle='#fffae4';c.lineWidth=2;c.beginPath();c.moveTo(83,267);c.lineTo(98,260);c.stroke();c.globalAlpha=1}
+    if(q&&room===4){const k=(t*.17)%1;c.globalAlpha=Math.sin(k*Math.PI)**12;c.strokeStyle='#fff2cd';c.lineWidth=3;c.beginPath();c.moveTo(89,490);c.lineTo(151,466);c.stroke();c.globalAlpha=1}
+    if(q&&room===5){c.strokeStyle='#f6d483ad';c.lineWidth=3;for(let j=0;j<3;j++){const x=80+j*400,s=Math.sin(t+j)*9;c.beginPath();c.moveTo(x,0);c.bezierCurveTo(x+s,31,x-s,48,x+s,53);c.stroke()}}
+    for(let i=0;i<(q===2?22:q===1?9:0);i++){let x=(i*177.3+Math.sin(t*.5+i)*8)%1000,y=(i*73+t*(night?-5:6)+12800)%640;
+      if(aim.active&&Math.hypot(x-aim.x*W,y-aim.y*H)<60){x+=Math.sin(i+1)*10;y-=8}
+      c.fillStyle=night?'#ffdfa2':'#fff4ce';c.globalAlpha=.18+.16*(1+Math.sin(t+i));c.beginPath();c.arc(x,y,i%3===0?1.9:1.1,0,Math.PI*2);c.fill()}c.restore();
+    if(sound&&audio?.state==='running'&&time>lastAmbient){lastAmbient=time+(room===0?1.9:4.2);const o=audio.createOscillator(),g=audio.createGain(),t0=audio.currentTime;o.type=room===0?'triangle':'sine';o.frequency.value=[82,166,660,523,220,784,659][room];g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(.009,t0+.08);g.gain.exponentialRampToValueAtTime(.0001,t0+.52);o.connect(g);g.connect(audio.destination);o.start();o.stop(t0+.55)}
+  }
+
+  const editor=document.createElement('section');editor.className='confectioner';editor.setAttribute('aria-label','Cake design tools');play.append(editor);
+  let tab='Design',activeTier=0,chosen='strawberry',selected=null,moving=null,undoStack=[],redoStack=[],askClear=false,coatAt=-20,coatTier=0,editorPress=false,heldButton=null,handMenuAt=0;
+  function copySavedDesign(){const {shape,tiers,sponge,icings,ribbons,candle,decor}=saved;return JSON.stringify({shape,tiers,sponge,icings,ribbons,candle,decor})}
+  function copyDesign(){return JSON.stringify({shape:model.shape,tiers:model.tiers,sponge:model.sponge,icings:model.icings,ribbons:model.ribbons,candle:model.candle,decor:model.decor})}
+  function saveEdit(){undoStack.push(copyDesign());if(undoStack.length>45)undoStack.shift();redoStack=[]}
+  function historyStep(undo){const src=undo?undoStack:redoStack,dst=undo?redoStack:undoStack;if(!src.length)return;dst.push(copyDesign());Object.assign(model,JSON.parse(src.pop()));activeTier=Math.min(activeTier,model.tiers-1);selected=moving=held=null;showEditor()}
+  function next(list,old){return list[(list.indexOf(old)+1)%list.length]}
+  function adjustGeometry(key,value){
+    saveEdit();const before=tierGeometry(model);model[key]=value;const after=tierGeometry(model);activeTier=Math.min(activeTier,model.tiers-1);
+    for(const d of model.decor){const a=before[d.tier],b=after[Math.min(d.tier,after.length-1)];
+      const x=.5+(d.x-.5)*b.radius/a.radius,y=(b.cy+(d.y*H-a.cy)*b.height/a.height)/H;let q=surfaceAt({x,y});
+      for(let k=1;!q&&k<=20;k++)q=surfaceAt({x:x+(.5-x)*k/20,y:y+((b.cy+b.height*.45)/H-y)*k/20});
+      if(q)Object.assign(d,q)}
+    showEditor()
+  }
+  function showEditor(){
+    editor.hidden=!(stage===1&&state==='active');editor.replaceChildren();if(editor.hidden)return;if(readyBtn)readyBtn.disabled=model.decor.length<3;
+    if(tab==='Design')txt(hint,'Choose a shape, tier count and sponge. Open Toppings when ready.');
+    else if(tab==='Edit')txt(hint,'Select a topping on the cake to move, turn or resize it.');
+    else if(tab==='Toppings')txt(hint,'Choose a topping, then tap or pinch a spot on the cake.');
+    const nav=document.createElement('nav'),tools=document.createElement('div');tools.className='options';editor.append(nav,tools);
+    for(const name of ['Design','Icing','Toppings','Edit','Candles']){const b=btn(nav,name,()=>{tab=name;askClear=false;showEditor()});b.setAttribute('aria-pressed',String(tab===name))}
+    function option(label,action,disabled=false){const b=btn(tools,label,action);b.disabled=disabled;return b}
+    function mutate(fn){saveEdit();fn();showEditor();tone(570,.08)}
+    function item(label,key,values){option(label+' · '+model[key],()=>mutate(()=>model[key]=next(values,model[key])))}
+    if(tab==='Design'){option('Shape · '+model.shape,()=>adjustGeometry('shape',next(['Round','Square','Flower'],model.shape)));option('Tiers · '+model.tiers,()=>adjustGeometry('tiers',model.tiers%3+1));item('Sponge','sponge',Object.keys(sponges));option('Choose toppings',()=>{tab='Toppings';showEditor()})}
+    if(tab==='Icing'){option('Tier '+(activeTier+1)+' of '+model.tiers,()=>{activeTier=(activeTier+1)%model.tiers;showEditor()});option('Icing · '+model.icings[activeTier],()=>mutate(()=>{model.icings[activeTier]=next(Object.keys(icings),model.icings[activeTier]);coatAt=time;coatTier=activeTier}));option('Ribbon · '+model.ribbons[activeTier],()=>mutate(()=>model.ribbons[activeTier]=next(['None','Gold','Rose'],model.ribbons[activeTier])))}
+    if(tab==='Toppings'){for(const [i,name] of toppings.entries()){const b=option(toppingNames[i],()=>{chosen=name;showEditor();txt(hint,'Tap or pinch the cake to place '+toppingNames[i].toLowerCase()+'.')});b.dataset.topping=name;b.title=toppingNames[i];b.setAttribute('aria-label',toppingNames[i]);b.setAttribute('aria-pressed',String(chosen===name));const img=new Image();img.src=urls[name];img.alt='';b.replaceChildren(img)}}
+    if(tab==='Edit'){
+      option('Smaller',()=>mutate(()=>selected.scale=range(selected.scale-.16,.42,1.9)),!selected);option('Larger',()=>mutate(()=>selected.scale=range(selected.scale+.16,.42,1.9)),!selected);option('Rotate',()=>mutate(()=>selected.rotation+=Math.PI/8),!selected);option('Remove',()=>mutate(()=>{model.decor.splice(model.decor.indexOf(selected),1);selected=null}),!selected);
+      option('Undo',()=>historyStep(true),!undoStack.length);option('Redo',()=>historyStep(false),!redoStack.length);option(askClear?'Confirm clear':'Clear all',()=>{if(!askClear){askClear=true;showEditor()}else mutate(()=>{model.decor=[];selected=null;askClear=false})},!model.decor.length);
+      if(askClear)option('Cancel',()=>{askClear=false;showEditor()})}
+    if(tab==='Candles')item('Candles','candle',['Classic','19','Gold','Stars']);
+  }
+  function nearby(p){return [...model.decor].reverse().find(d=>distance(p,d)<.032*d.scale)}
+  function place(p){const hit=surfaceAt(p);
+    if(hit){if(model.decor.length>=120&&!moving){note('The display holds 120 toppings. Move or remove one.');return}
+      if(moving&&distance(hit,moving)<.003){selected=moving;return}
+      saveEdit();const d=moving||{name:held,scale:1,rotation:0};Object.assign(d,hit,{born:time});if(!moving)model.decor.push(d);selected=d;burst(hit.x,hit.y,7);tone(720,.10);if(model.decor.length===3)note('Cake Ready is open. Keep decorating as long as you like.',4)}
+    else note(moving?'Returned to its last spot.':'Aim at the sponge or icing to place it.');
+  }
+  function decorate(p){
+    const practice=state==='practice';
+    if(p.pressed&&!wasPressed&&!held){
+      if(practice){if(distance(p,{x:.5,y:.20})<.09)held='strawberry'}
+      else{const existing=nearby(p);if(existing){moving=selected=existing;held=existing.name}else if(tab==='Toppings'&&surfaceAt(p)){held=chosen}}
+      if(held){tone(500,.08);txt(hint,'Carry it onto any tier, then release.')}
+    }
+    if(!p.pressed&&wasPressed&&held){if(practice){if(surfaceAt(p)){complete();tone(760)}else note('Release over the cake to finish practice.')}
+      else place(p);moving=held=null;showEditor()}
+  }
+  editor.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-topping]');if(!b||mode==='camera')return;
+    e.preventDefault();chosen=b.dataset.topping;held=chosen;moving=null;pointer=e.pointerId;surface.setPointerCapture(pointer);wasPressed=true;aim={...pos(e),active:true,pressed:true};txt(hint,'Drag onto the cake, or tap a spot after choosing.')});
+  function cameraTools(p,pressed,now){
+    const box=surface.getBoundingClientRect(),node=document.elementFromPoint(box.left+p.x*box.width,box.top+p.y*box.height)?.closest('.confectioner button,.mirror-controls button');
+    if(!node){heldButton=null;handMenuAt=0;editorPress=pressed;return false}
+    if(node.disabled)return true;
+    const targetKey=node.dataset.topping||node.textContent.split(' · ')[0].replace(/Tier [0-9]+ of [0-9]+/,'Tier');
+    if(targetKey!==heldButton){heldButton=targetKey;handMenuAt=now}
+    if(!held&&((pressed&&!editorPress)||(!pressed&&now-handMenuAt>1000))){handMenuAt=Infinity;
+      if(node.dataset.topping&&pressed){chosen=held=node.dataset.topping;wasPressed=true;moving=null;tone(510)}
+      else node.click()}
+    editorPress=pressed;return !held;
+  }
+  function drawStudio(){
+    const practice=state!=='active';if(practice){draw('strawberry',.5,.20,.076);tag('Practice berry',.5,.29)}
+    if(practice||held){ink.save();ink.lineWidth=2;ink.strokeStyle='#ffe3a9b0';const ls=tierGeometry(model);
+      for(const l of ls){ink.stroke(l.top);ink.stroke(l.face)}ink.restore()}
+    if(held){const hit=surfaceAt(aim);if(hit)draw(held,hit.x,hit.y,.054,undefined,0,.42);draw(held,aim.x,aim.y-.022,.056,undefined,moving?.rotation||0)}
+    else if(selected&&tab==='Edit'&&!practice)ring(selected.x,selected.y,22*selected.scale);
+    if(mode==='camera'&&state==='active'&&model.decor.length>=3){tag('Hold palm · Cake Ready',.84,.80);if(openTime)ring(.84,.735,20,range(openTime))}
+  }
+
   function stageControls(){
+    mirrorControls.replaceChildren();showEditor();changeRoom();
     glowButton.hidden=mode!=='camera'||['welcome','choice','certificate','finished'].includes(state);
     toolsBook.replaceChildren();toolsTop.querySelector('.pause-control')?.remove();
     actions.replaceChildren();readyBtn=null;micBtn=null;
@@ -544,14 +707,15 @@ window.openFactory = async function openFactory(root) {
     if(isPlay()&&stage===5)btn(actions,'Celebrate',complete);
     if(['watch','practice','active','countdown'].includes(state)){btn(toolsBook,'Replay tutorial',()=>enter('watch'));btn(toolsTop,'Pause',()=>{restore=[state,age];enter('paused')}).className='pause-control'}
     if(state==='paused'){btn(actions,'Resume',resume);btn(actions,'Exit kitchen',finish)}
-    if(['lost','permission','calibration','error'].includes(state))btn(actions,state==='lost'?'Recalibrate':'Retry camera',()=>{if(state==='lost')recal=true;camera()});
-    if(mode==='camera'&&!['welcome','choice','certificate','finished','celebration'].includes(state))btn(actions,'Use mouse / touch',manual);
+    if(state==='calibration'){if(magic.ready)btn(mirrorControls,'Enter the Kitchen',leaveMirror);btn(mirrorControls,'Skip',leaveMirror);btn(mirrorControls,'Recalibrate',()=>enter('calibration'))}
+    if(['lost','permission','error'].includes(state))btn(actions,state==='lost'?'Recalibrate':'Retry camera',()=>{if(state==='lost')recal=true;camera()});
+    if(mode==='camera'&&!['welcome','choice','certificate','finished','celebration'].includes(state))btn(actions,state==='calibration'?'Play Without Camera':'Use mouse / touch',manual);
   }
   function enter(s,preserve=false){
-    stopMic();state=s;root.dataset.state=s;root.dataset.stage=stage+1;age=0;lastList='';cue('');stageControls();
+    stopMic();state=s;if(s==='calibration')resetMirror();else mirrorHands.clear();root.dataset.state=s;root.dataset.stage=stage+1;age=0;lastList='';cue('');stageControls();
     find('.factory-banner').hidden=true;txt(find('.stage'),'STAGE '+(stage+1)+' / 6 · '+names[stage]);find('.steps').innerHTML=names.map((_,i)=>'<i class="'+(i<=stage?'on':'')+'"></i>').join('');
     txt(gesture,names[stage]);txt(hint,steps[stage][mode==='camera'?0:1]);guide.dataset.mode=[1,2,3,1,5,4][stage];guide.querySelector('img').src=urls[(['hand','pinch','point','hand','pinch','hand'])[stage]];guide.querySelector('.second-hand').src=urls.hand;
-    if(s==='watch'){model=fresh();if(stage===3)model.lit.fill(true);practiceLeft=practiceRight=false;cleanInput();drops=[];flights=[];cue('Chef Training · Watch the handbook');note('Practice first. Your birthday order is safe.',3)}
+    if(s==='watch'){moving=null;selected=null;model=fresh();if(stage>=2)Object.assign(model,JSON.parse(copySavedDesign()));if(stage===3)model.lit.fill(true);practiceLeft=practiceRight=false;cleanInput();drops=[];flights=[];cue('Chef Training · Watch the handbook');note('Practice first. Your birthday order is safe.',3)}
     if(s==='practice'){cue('Your turn · practise the movement');if(stage===0)txt(hint,'Move the practice basket to both glowing marks.')}
     if(s==='trained'){cue('Gesture complete · Chef Training Complete!');tone(785)}
     if(s==='countdown'){model=saved;cleanInput();cue('3')}
@@ -571,7 +735,7 @@ window.openFactory = async function openFactory(root) {
   async function camera(){
     stopCamera();mode='camera';enter('permission');video.hidden=false;
     const session=createFactoryTracker(video,f=>{if(tracker!==session)return;face=f.face;
-      const now=performance.now();if(latestResult)trackingCadence=.8*trackingCadence+.2*Math.min(450,now-latestResult);latestResult=now;for(const t of f.hands)observed.set(t.id,t);
+      const now=performance.now();if(state==='calibration'){mirrorResults(f,now);if(f.hands[0])cameraTools(f.hands[0].points[8],f.hands[0].pinch,now);if(state!=='calibration')return}if(latestResult)trackingCadence=.8*trackingCadence+.2*Math.min(450,now-latestResult);latestResult=now;for(const t of f.hands)observed.set(t.id,t);
       let primary=f.hands.find(t=>t.id===activeId);
       if(!primary&&(activeId===null||now-lastSeen>800))primary=f.hands[0];
       if(!primary){if(held&&!rejoin)rejoin={x:aim.x,y:aim.y};hand=null;aim.active=false;heldTime=0;return}
@@ -582,9 +746,10 @@ window.openFactory = async function openFactory(root) {
       if(!held)rejoin=null;
       if((state==='lost'||state==='paused')&&held)return;
       if(wasPressed&&!hand.pinch&&isPlay()&&[1,4].includes(stage))burst(pos.x,pos.y,5);
+      if(stage===1&&state==='active'&&cameraTools(pos,hand.pinch,now))return;
       input({...pos,pressed:hand.pinch,active:true,open:hand.open,pointing:hand.pointing});
       if(stage===5&&f.clap&&isPlay()){const [a,b]=f.hands;burst((a.palm.x+b.palm.x)/2,(a.palm.y+b.palm.y)/2,17);complete()}
-    },s=>{if(tracker!==session)return;txt(status,video.srcObject?'Camera on · '+s:s);if(/unavailable|disconnected/i.test(s)&&!['celebration','certificate'].includes(state)){if(isPlay())restore=[state,age];enter('error');cue(s)}},()=>stage);
+    },s=>{if(tracker!==session)return;txt(status,video.srcObject?'Camera on · '+s:s);if(/unavailable|disconnected/i.test(s)&&!['celebration','certificate'].includes(state)){if(isPlay())restore=[state,age];enter('error');cue(s)}},()=>state==='calibration'?5:stage);
     tracker=session;try{await session.start();if(tracker===session)enter('calibration')}catch(e){if(tracker===session){enter('error');cue(e.name==='NotAllowedError'?'Camera permission denied. Retry or use mouse / touch.':e.name==='NotReadableError'?'Camera is busy. Close the other camera app or switch controls.':'Camera or tracking files unavailable. Retry or use mouse / touch.');video.hidden=true}}
   }
   async function startMic(){if(mic)return;let stream,ac,frame,alive=true;
@@ -595,15 +760,12 @@ window.openFactory = async function openFactory(root) {
     }catch{if(alive){stopMic();note('Microphone unavailable. Wave or press Blow Out Candles.',5);stageControls()}}
   }
   function blow(){if(!isPlay()||stage!==3)return;model.blown=true;model.lit.fill(false);stopMic();tone(230,.22);complete()}
-  function inside(p){return ((p.x-.5)/.18)**2+((p.y-.61)/.115)**2<=1}
+  function inside(p){return !!surfaceAt(p)}
   const trayX=i=>.08+i*.12;
   function input(p){
     aim=p;if(!isPlay())return;
     if(stage===0&&(mode!=='camera'||p.open)){basket=range(p.x,.09,.91);if(state==='practice'){practiceLeft||=basket<.34;practiceRight||=basket>.66;if(practiceLeft&&practiceRight)complete()}}
-    if(stage===1){const i=state==='practice'?3:Math.round((p.x-.08)/.12),x=state==='practice'?.5:trayX(i);
-      if(p.pressed&&!wasPressed&&tray[i]&&Math.abs(p.x-x)<.075&&Math.abs(p.y-.2)<.105){held=tray[i];tone(490);txt(hint,'Carry it to the gold oval and release.')}
-      if(!p.pressed&&wasPressed&&held){if(inside(p)){if(held.startsWith('cream'))model.flavor=held.slice(5);else model.decor.push({name:held,x:p.x,y:p.y,born:time});tone(720);burst(p.x,p.y,9);if(state==='practice')complete();else if(model.decor.length===3)note('Order ready. Add more or select Cake Ready.',4);else if(model.decor.length===8)note('The cake is requesting medical assistance.')}else note('Back in the tray. Release inside the gold oval.');held=null}
-    }
+    if(stage===1)decorate(p);
     if(stage===3&&p.open&&mode==='camera'){const now=performance.now();wave=wave.filter(v=>now-v.t<700);wave.push({x:p.x,t:now});if(wave.some(v=>Math.abs(v.x-p.x)>.3))blow()}
     if(stage===4){
       if(p.pressed&&!wasPressed&&distance(p,handle)<.105){held='knife';tone(470)}
@@ -622,8 +784,8 @@ window.openFactory = async function openFactory(root) {
     if(type==='pointerup'||type==='pointercancel')pointer=null;
     input({...pos(e),pressed:pointer!==null,open:true,pointing:true,active:type!=='pointerleave'&&(e.pointerType!=='touch'||pointer!==null)});
   });
-  function burst(x,y,n,kind='star'){for(let i=0;i<(reduced?Math.min(3,n):slow?Math.ceil(n/2):n)&&sparks.length<120;i++){const a=Math.random()*6.28,v=.04+Math.random()*.27;sparks.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-(kind==='ribbon'?.42:.08),life:1,angle:a,kind})}}
-  function hud(){const lines=[sweet.map((n,i)=>n+' · '+model.counts[i]+'/3'),[model.flavor+' frosting',model.decor.length+' toppings · need 3'],[model.lit.filter(Boolean).length+' wicks lit'],[model.blown?'Wish submitted':'Extinguish the flames'],[model.cuts+' / 2 cuts · '+Math.round(model.cut*100)+'%'],['Birthday order assembled']][stage];
+  function burst(x,y,n,kind='star'){if(detail()===0)n=Math.min(n,5);for(let i=0;i<(reduced?Math.min(3,n):slow?Math.ceil(n/2):n)&&sparks.length<120;i++){const a=Math.random()*6.28,v=.04+Math.random()*.27;sparks.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-(kind==='ribbon'?.42:.08),life:1,angle:a,kind})}}
+  function hud(){const lines=[sweet.map((n,i)=>n+' · '+model.counts[i]+'/3'),[model.sponge+' · '+model.tiers+' tier'+(model.tiers>1?'s':''),model.decor.length+' toppings · need 3'],[model.lit.filter(Boolean).length+' wicks lit'],[model.blown?'Wish submitted':'Extinguish the flames'],[model.cuts+' / 2 cuts · '+Math.round(model.cut*100)+'%'],['Birthday order assembled']][stage];
     const serial=lines.join('|');if(lastList!==serial){const old=lastList.split('|');lastList=serial;ingredients.replaceChildren(...lines.map((t,i)=>{const li=document.createElement('li');li.textContent=t;if(old[i]&&old[i]!==t)li.className='tally';return li}))}
     progress.value=(stage+range([model.counts.reduce((a,b)=>a+b)/9,model.decor.length/3,model.lit.filter(Boolean).length/3,+model.blown,(model.cuts+model.cut)/2,+(state==='celebration')][stage]))/6;
     if(readyBtn)readyBtn.disabled=model.decor.length<3;
@@ -632,10 +794,7 @@ window.openFactory = async function openFactory(root) {
   }
   function update(dt,now){
     age+=dt;
-    if(state==='calibration'){if(hand&&now-lastSeen<350){calTime+=dt;if(calTime>=1){low=Math.min(low,hand.palm.x);high=Math.max(high,hand.palm.x)}}else{calTime=0;low=1;high=0}
-      if(successAt){if(age-successAt>.95){if(recal||restore){recal=false;resume()}else enter('watch')}return}
-      cue(age<1?'Sit comfortably in front of the camera.':!hand?(age>6?'Raise either hand in good light.':'Raise either hand.'):calTime<1?'Keep that hand visible.':'Move your hand left and right.');
-      if(high-low>.21){successAt=age;cue('Chef detected. Kitchen ready!');tone(790)}return}
+    if(state==='calibration'){mirrorUpdate(dt,now);return}
     if(state==='lost'){if(hand&&now-lastSeen<300){heldTime+=dt;if(heldTime>.42)resume()}else heldTime=0;return}
     if(mode==='camera'&&isPlay()&&!mic&&now-lastSeen>850){restore=[state,age];enter('lost');return}
     if(state==='watch'&&age>3.6)enter('practice');
@@ -653,29 +812,100 @@ window.openFactory = async function openFactory(root) {
       drops=drops.filter(d=>!d.used);if(model.counts.every(v=>v===3))complete()}
     if(stage===2){let closest=-1,best=.058;wicks.forEach((p,i)=>{const d=distance(aim,p);if(!model.lit[i]&&(state!=='practice'||i===1)&&d<best){best=d;closest=i}});
       if(aim.active&&aim.pointing&&closest>=0){if(wick!==closest)dwell=0;wick=closest;dwell+=dt;if(dwell>=.82){model.lit[wick]=true;burst(wicks[wick].x,wicks[wick].y,14);tone(870);dwell=0;wick=-1;if(state==='practice'||model.lit.every(Boolean))complete()}}else{dwell=Math.max(0,dwell-dt*2);if(!dwell)wick=-1}}
-    if(stage===1&&mode==='camera'&&state==='active'&&model.decor.length>=3){openTime=hand?.open&&aim.x>.70&&aim.y>.65&&now-lastSeen<300?openTime+dt:0;if(openTime>.95)complete()}
+    if(stage===1&&mode==='camera'&&state==='active'&&model.decor.length>=3){openTime=hand?.open&&aim.x>.75&&aim.y>.65&&!held&&now-lastSeen<300?openTime+dt:0;if(openTime>.95)complete()}
     if(stage===5&&mode==='camera'){openTime=hand?.open&&now-lastSeen<300?openTime+dt:0;if(openTime>1.15)complete()}
   }
   function ring(x,y,r=23,portion=1){ink.beginPath();ink.arc(x*W,y*H,r,-Math.PI/2,-Math.PI/2+6.283*portion);ink.strokeStyle='#ffdc82';ink.lineWidth=4;ink.stroke()}
   function tag(s,x,y){ink.font=(play.clientWidth<550?'bold 24px Georgia':'bold 17px Georgia');ink.textAlign='center';const w=ink.measureText(s).width+14;ink.fillStyle='#402b25e8';ink.fillRect(x*W-w/2,y*H-15,w,22);ink.fillStyle='#fff1c8';ink.fillText(s,x*W,y*H+1)}
-  function cake(){
-    const cut=model.cuts===2,t=cut?range((time-splitTime)/1.12):0,dx=.27*t,dy=.075*t;
-    if(stage>=4)draw('plate',.77,.87,.29,.2);
-    draw((cut?'cut':'cake')+model.flavor,.5,.69,.51,.66);
-    if(cut)draw('slice'+model.flavor,.5+dx,.69+dy,.51,.66);
-    for(const d of model.decor){const move=cut&&d.x>=.477&&d.x<=.556&&d.y>=.58;draw(d.name,d.x+(move?dx:0),d.y+(move?dy:0)-Math.sin(range((time-d.born)*3)*Math.PI)*.02,.056)}
+  const icings={Vanilla:['#fff3da','#e8bd91'],Strawberry:['#ffd3de','#d5839b'],Ganache:['#a87762','#55382e'],Lavender:['#ddd0ed','#aa83be'],Caramel:['#efc382','#ba7943'],Pistachio:['#e1eacb','#a6bf91']};
+  const sponges={Vanilla:['#f9de99','#cc9c54'],Chocolate:['#936346','#563525'],Strawberry:['#f1b4ad','#c97a72'],'Red velvet':['#bf655a','#833d3b']};
+  const toppings=['strawberry','cherry','chocolate','curl','blueberry','macaron','sprinkles','star','pearls','wafer','frosting','flower'];
+  const toppingNames=['Strawberry','Cherries','Chocolate','Curls','Blueberries','Macaron','Sprinkles','Sugar star','Pearls','Wafer','Swirl','Blossom'];
+  let geometryKey='',layers=[],cakeCache='',whole,remnant,portion;
+  const cakePlane=document.createElement('canvas');cakePlane.width=W;cakePlane.height=H;cakePlane.className='pastry-plane';surface.before(cakePlane);const pastry=cakePlane.getContext('2d');
+  function polygon(pts){const p=new Path2D();p.moveTo(...pts[0]);for(let i=1;i<pts.length;i++)p.lineTo(...pts[i]);p.closePath();return p}
+  function tierGeometry(m){
+    const key=m.shape+m.tiers;if(key===geometryKey)return layers;geometryKey=key;layers=[];
+    const height=167/m.tiers;
+    for(let i=0;i<m.tiers;i++){
+      const radius=226-i*(m.tiers===3?52:72),cy=536-(i+1)*height,depth=radius*.205;
+      const top=[];for(let j=0;j<96;j++){const a=j*Math.PI/48,c=Math.cos(a),v=Math.sin(a);
+        const ratio=m.shape==='Flower'?.88+.12*Math.cos(a*8):m.shape==='Square'?1/Math.max(Math.abs(Math.cos(a+.31)),Math.abs(Math.sin(a+.31)))*.80:1;
+        top.push([500+c*radius*ratio,cy+v*depth*ratio])}
+      const bottom=top.map(([x,y])=>[x,y+height]);const left=top.reduce((a,v,j)=>v[0]<top[a][0]?j:a,0),right=top.reduce((a,v,j)=>v[0]>top[a][0]?j:a,0);
+      const front=[];for(let j=right;;j=(j+1)%96){front.push(top[j]);if(j===left)break}
+      const face=polygon([...front,...[...front].reverse().map(([x,y])=>[x,y+height])]),topPath=polygon(top);
+      const edgeA=top[18],edgeB=top[30];
+      const sliceTop=polygon([[500,cy],...top.slice(18,31)]),sliceFront=polygon([...top.slice(18,31),...bottom.slice(18,31).reverse()]);
+      const piece=new Path2D();piece.addPath(sliceTop);piece.addPath(sliceFront);
+      layers.push({radius,cy,height,depth,front,top:topPath,face,piece,edgeA,edgeB,index:i});
+    }return layers;
   }
+  function surfaceAt(p,snap=true){
+    const layers=tierGeometry(model),x=p.x*W,y=p.y*H;
+    function hit(x,y){for(let i=layers.length-1;i>=0;i--){const l=layers[i];for(const name of ['top','face'])if(pastry.isPointInPath(l[name],x,y))return {x:x/W,y:y/H,tier:i,surface:name}}return null}
+    const direct=hit(x,y);if(direct||!snap)return direct;
+    for(const r of [5,10,15])for(let n=0;n<8;n++){const a=n*Math.PI/4,q=hit(x+Math.cos(a)*r,y+Math.sin(a)*r);if(q)return q}return null
+  }
+  function paintLayer(c,l,m){
+    const [cream,shade]=icings[m.icings[l.index]], [crumb,crust]=sponges[m.sponge], {cy,height:h,radius:r,front}=l;
+    function band(offset,width,color){c.strokeStyle=color;c.lineJoin='round';c.lineWidth=width;c.beginPath();front.forEach(([x,y],j)=>j?c.lineTo(x,y+offset):c.moveTo(x,y+offset));c.stroke()}
+    c.save();c.clip(l.face);const sponge=c.createLinearGradient(500-r,0,500+r,0);sponge.addColorStop(0,crust);sponge.addColorStop(.30,crumb);sponge.addColorStop(.68,crumb);sponge.addColorStop(1,crust);c.fillStyle=sponge;c.fillRect(180,270,650,340);
+    for(let j=0;j<420;j++){const x=500-r+(j*73.71%(r*2)),y=cy+(j*31.49%(h+65));c.fillStyle=j%3?'#61362033':'#fff6d581';c.fillRect(x,y,1+j%3,1+j%2)}
+    const bakeShadow=c.createLinearGradient(0,cy-4,0,cy+h+22);bakeShadow.addColorStop(0,'#642f172b');bakeShadow.addColorStop(.5,'#ffffff05');bakeShadow.addColorStop(1,'#53271933');c.fillStyle=bakeShadow;c.fillRect(210,cy-42,580,h+110);
+    band(h*.53,8,shade);band(h*.50,6,cream);band(h-3,5,crust);band(0,22,shade);band(-2,19,cream);
+    const rib=m.ribbons[l.index];if(rib!=='None'){band(h*.72,10,rib==='Gold'?'#b38746':'#a8556e');band(h*.72-3,1.6,rib==='Gold'?'#f7dd97':'#f9b9c9')}
+    c.restore();const glaze=c.createLinearGradient(500-r,cy-24,500+r,cy+25);glaze.addColorStop(0,shade);glaze.addColorStop(.33,cream);glaze.addColorStop(.7,cream);glaze.addColorStop(1,shade);c.fillStyle=glaze;c.fill(l.top);c.strokeStyle=shade;c.lineWidth=2;c.stroke(l.top);
+    c.save();c.clip(l.top);c.strokeStyle='#fff8e660';c.lineWidth=1.15;
+    for(let j=0;j<4;j++){c.beginPath();c.ellipse(496,cy-1,r*(.32+j*.14),l.depth*(.29+j*.14),0,Math.PI*(1.03+j*.10),Math.PI*1.76);c.stroke()}
+    c.restore();
+    for(let j=3;j<front.length-1;j+=5){
+      const [x,y]=front[j],length=5+(j*7)%13;c.fillStyle=shade;c.beginPath();c.moveTo(x-6,y+3);c.bezierCurveTo(x-3,y+length+9,x+4,y+length+10,x+5,y+4);c.fill();
+      c.fillStyle=cream;c.beginPath();c.moveTo(x-5,y+2);c.bezierCurveTo(x-2,y+length+7,x+3,y+length+7,x+4,y+4);c.fill()}
+    for(let j=0;j<front.length;j+=2){const [x,y]=front[j];c.beginPath();c.ellipse(x,y+2,3.5,2.8,0,0,6.29);c.fillStyle=cream;c.fill();c.strokeStyle=shade;c.lineWidth=.7;c.stroke()}
+  }
+  function interior(c,l,edge){
+    const [x,y]=edge,h=l.height,cy=l.cy;c.save();c.clip(polygon([[500,cy],[x,y],[x,y+h],[500,cy+h]]));
+    c.fillStyle=sponges[model.sponge][0];c.fillRect(245,300,510,300);
+    for(let j=0;j<230;j++){c.fillStyle=j%2?'#65392555':'#fff0c975';c.fillRect(420+j*31%160,cy+j*17%(h+55),1+j%3,1.7)}
+    for(const [offset,w] of [[2,5],[h*.5,6],[h*.95,3]]){c.strokeStyle=icings[model.icings[l.index]][0];c.lineWidth=w;c.beginPath();c.moveTo(500,cy+offset);c.lineTo(x,y+offset);c.stroke()}
+    c.restore()
+  }
+  function bakeSprites(){
+    const key=[model.shape,model.tiers,model.sponge,...model.icings,...model.ribbons].join('/');
+    if(cakeCache===key)return;cakeCache=key;
+    function sheet(){const c=document.createElement('canvas');c.width=W;c.height=H;return c}
+    whole=sheet();remnant=sheet();portion=sheet();const a=whole.getContext('2d'),b=remnant.getContext('2d'),c=portion.getContext('2d');
+    for(const l of tierGeometry(model)){paintLayer(a,l,model);
+      b.save();const mask=new Path2D();mask.rect(0,0,W,H);mask.addPath(l.piece);b.clip(mask,'evenodd');paintLayer(b,l,model);b.restore();
+      b.save();b.clip(l.piece);interior(b,l,l.edgeA);interior(b,l,l.edgeB);b.restore();
+      interior(c,l,l.edgeA);interior(c,l,l.edgeB);c.save();c.clip(l.piece);paintLayer(c,l,model);c.restore()}
+  }
+  function belongsToSlice(d){return pastry.isPointInPath(tierGeometry(model)[d.tier??0].piece,d.x*W,d.y*H)}
+  function cake(){
+    bakeSprites();const cut=model.cuts===2,t=cut?range((time-splitTime)/1.15):0,dx=.26*t,dy=.032*t;
+    pastry.save();pastry.fillStyle='#32202144';pastry.beginPath();pastry.ellipse(500,566,246,33,0,0,6.29);pastry.fill();
+    const brass=pastry.createLinearGradient(450,0,550,0);brass.addColorStop(0,'#866849');brass.addColorStop(.36,'#fcdfaa');brass.addColorStop(.62,'#c49a69');brass.addColorStop(1,'#825d42');pastry.fillStyle=brass;
+    pastry.beginPath();pastry.ellipse(500,595,87,12,0,0,Math.PI*2);pastry.fill();
+    pastry.beginPath();pastry.moveTo(461,563);pastry.bezierCurveTo(497,579,477,590,437,593);pastry.quadraticCurveTo(500,609,563,593);pastry.bezierCurveTo(523,590,503,579,539,563);pastry.fill();
+    pastry.drawImage(images.plate,231,504,538,112);
+    if(stage===1&&detail()>0){pastry.save();pastry.fillStyle='#ffefc1aa';const shine=(Math.sin(time*.37)+1)*.5;pastry.beginPath();pastry.ellipse(367+shine*261,573,12,1.3,0,0,Math.PI*2);pastry.fill();pastry.restore()}if(stage>=4)pastry.drawImage(images.plate,638,516+Math.sin(t*Math.PI)*3,269,105);
+    pastry.drawImage(cut?remnant:whole,0,0);if(cut)pastry.drawImage(portion,dx*W,dy*H);
+    for(const d of model.decor){if(held&&moving===d)continue;const shift=cut&&belongsToSlice(d),x=d.x+(shift?dx:0),y=d.y+(shift?dy:0),w=.053*d.scale*(d.surface==='face'?.88:1);
+      pastry.beginPath();pastry.fillStyle='#4c2d3147';pastry.ellipse(x*W,y*H+9,w*W*.36,4,0,0,6.29);pastry.fill();draw(d.name,x,y-Math.sin(range((time-d.born)*4)*Math.PI)*.021,w,undefined,d.rotation)}
+    if(time-coatAt<.65&&stage===1){const l=tierGeometry(model)[coatTier];if(l){pastry.save();pastry.clip(l.top);pastry.fillStyle='#fff8e885';pastry.fillRect(220+(time-coatAt)*860,l.cy-65,20,130);pastry.restore()}}
+    pastry.restore()
+  }
+
   function stationArt(){
     if(stage===0){if(state==='watch')basket=.50+Math.sin(age*2)*.24;if(state==='practice'){if(!practiceLeft)ring(.25,.83);if(!practiceRight)ring(.75,.83)}
       draw('basket',basket+(state==='complete'?(.5-basket)*range(age):0),.85,.21,.28);
       drops.forEach(d=>draw(d.name,d.x,d.y,.074,undefined,Math.sin(time+d.x)*.13));flights.forEach(f=>draw(f.name,f.x+(basket-f.x)*f.t,f.y+(.87-f.y)*f.t,.072*(1-f.t)));return}
     if(stage===5&&state==='celebration'&&age<5){}else cake();
-    if(stage===1){const practice=state==='practice'||state==='watch';tray.forEach((n,i)=>{if(practice&&i!==3)return;const x=practice?.5:trayX(i),near=distance(aim,{x,y:.2})<.07;draw(n,x,.2,near?.087:.071);tag(play.clientWidth<550?['Vanilla','Berry','Cocoa','Berry','Cherry','Choc.','Sprinkle','Star'][i]:labels[i],x,.29);if(near)ring(x,.2,36)});
-      if(mode==='camera'&&stage===1&&state==='active'&&model.decor.length>=3){tag('Hold palm · Cake Ready',.82,.79);if(openTime>0)ring(.82,.72,20,range(openTime))}
-      if(held||practice){ink.beginPath();ink.ellipse(.5*W,.61*H,.18*W,.115*H,0,0,6.29);ink.setLineDash([7,8]);ink.strokeStyle='#f8d77b';ink.lineWidth=3;ink.stroke();ink.setLineDash([])}
-      if(held){if(inside(aim))draw(held,aim.x,aim.y,.072,undefined,0,.42);draw(held,aim.x,aim.y-.027,.071)}}
-    if(stage>=2&&(stage!==5||state!=='celebration'||age>=5)){wicks.forEach((p,i)=>{if(stage===2&&['practice','watch','trained'].includes(state)&&i!==1)return;const x=p.x+(model.cuts===2&&i===1?.27*range((time-splitTime)/1.12):0),y=p.y+(model.cuts===2&&i===1?.075*range((time-splitTime)/1.12):0);
-      draw('candle',x,y+.061,.031,.135);if(model.lit[i]){draw('halo',x,y-.02,.11,undefined,0,.65);draw('flame',x,y-.025,.029,.063,Math.sin(time*9+i)*.08+level*.65)}else if(stage===2){ring(x,y,15);if(i===wick)ring(x,y,23,dwell/.82)}else if(stage===3&&model.blown)draw('smoke',x+.004*Math.sin(time*3+i),y-.044,.037,.10,Math.sin(time)*.15,.8)})}
+    if(stage===1)drawStudio();
+    if(stage>=2&&(stage!==5||state!=='celebration'||age>=5)){wicks.forEach((p,i)=>{if(stage===2&&['practice','watch','trained'].includes(state)&&i!==1)return;const x=p.x+(model.cuts===2&&i===1?.26*range((time-splitTime)/1.15):0),y=p.y+(model.cuts===2&&i===1?.032*range((time-splitTime)/1.15):0);
+      if(model.candle==='19'||model.candle==='Stars')draw(model.candle==='Stars'?'digitStar':['digitOne','digitNine','digitStar'][i],x,y+.062,.063,.142);
+      else draw(model.candle==='Gold'?'goldCandle':'candle',x,y+.061,.031,.135);if(model.lit[i]){draw('halo',x,y-.02,.11,undefined,0,.65);draw('flame',x,y-.025,.029,.063,Math.sin(time*9+i)*.08+level*.65)}else if(stage===2){ring(x,y,15);if(i===wick)ring(x,y,23,dwell/.82)}else if(stage===3&&model.blown)draw('smoke',x+.004*Math.sin(time*3+i),y-.044,.037,.10,Math.sin(time)*.15,.8)})}
     if(stage===4&&model.cuts<2){const e=ends[Math.min(model.cuts,1)],k=model.cut;
       function path(to,t,stroke,dash){ink.setLineDash(dash);ink.beginPath();ink.moveTo(start.x*W,start.y*H);ink.lineTo((start.x+(to.x-start.x)*t)*W,(start.y+(to.y-start.y)*t)*H);ink.lineWidth=4;ink.strokeStyle=stroke;ink.stroke();ink.setLineDash([])}
       if(model.cuts)path(ends[0],1,'#754d42',[]);path(e,1,'#fff0b8',[6,5]);path(e,k,'#744936',[]);ring(start.x+(e.x-start.x)*k,start.y+(e.y-start.y)*k,13);tag(aligned?'Cut down':'START',start.x,start.y-.045);
@@ -689,8 +919,9 @@ window.openFactory = async function openFactory(root) {
     if(!['paused','lost'].includes(state))time+=dt;
     update(dt,now);if(ended)return;
     used=0;if(ctx)ctx.clearRect(0,0,W,H);ink.clearRect(0,0,W,H);
+    pastry.clearRect(0,0,W,H);ambient(dt,now);
     if(!['welcome','choice','finished','certificate','permission','error','calibration'].includes(state))stationArt();
-    if(state==='calibration'){draw('hand',.5,.5,.16,undefined,Math.sin(time*2)*.09,.32);tag('←    Move across    →',.5,.68)}
+    if(state==='calibration')mirrorDraw(now);
     if(state==='watch'){
       const k=(age%2.6)/2.6,travel=range((k-.18)/.58),back=Math.sin(k*6.28),demo=['hand','pinch','point','hand','pinch','hand'][stage];
       let x=[basket,.5,wicks[1].x,.5+.22*back,.20+.30*range(k*3),.34+.12*Math.sin(k*Math.PI)][stage],y=[.69,.2+.39*travel,wicks[1].y,.44,.65-.07*range(k*3)+.26*range((k-.45)*3),.45][stage];
@@ -713,10 +944,10 @@ window.openFactory = async function openFactory(root) {
   }
   const emblem='<path d="M-22 4q-20 0-20-15 1-16 19-15 7-17 23-9 13-8 22 6 19-3 21 13 2 17-20 20l-1 15h-43z" fill="#fff2cd" stroke="#926b40" stroke-width="3"/><path d="M-17 12q15-4 34 0m-24-9-3-13m15 12 4-14" fill="none" stroke="#c9a875" stroke-width="2"/>';
   function card(heading,body){dialog.hidden=false;dialog.innerHTML='<article><small>MAISON PÂTISSERIE &nbsp; · &nbsp; ORDER NO. 19</small><h2>'+heading+'</h2>'+body+'<div class="choices"></div></article>';return dialog.querySelector('.choices')}
-  function welcome(){enter('welcome');const row=card('The Birthday<br>Cake Factory','<p>Your birthday cake isn’t going to bake itself.</p><p class="fine">Camera Magic runs on your device. No photos or recordings are stored.</p>');btn(row,'Start Baking',()=>{enter('choice');row.replaceChildren();btn(row,'Camera Magic — Recommended',()=>{dialog.hidden=true;camera()});btn(row,'Play Without Camera',()=>{dialog.hidden=true;manual()})})}
+  function welcome(){enter('welcome');if(roomImages[6])dialog.style.setProperty('--bakery','url('+roomImages[6]+')');const row=card('The Birthday<br>Cake Factory','<p>Your birthday cake isn’t going to bake itself.</p><p class="fine">Camera Magic runs on your device. No photos or recordings are stored.</p>');btn(row,'Start Baking',()=>{enter('choice');row.replaceChildren();btn(row,'Camera Magic — Recommended',()=>{dialog.hidden=true;camera()});btn(row,'Play Without Camera',()=>{dialog.hidden=true;manual()})})}
   function award(){const lines=['Age · Level 19','Baking Skills · Questionable','Creativity · 100%','Kitchen Damage · Classified','Qualification · Professional Cake Destroyer'];return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 520"><defs><radialGradient id="sheet"><stop stop-color="#fff8dd"/><stop offset="1" stop-color="#ead1a2"/></radialGradient></defs><rect width="820" height="520" fill="url(#sheet)"/><g fill="none" stroke="#9f743e"><rect x="15" y="15" width="790" height="490" rx="6" stroke-width="3"/><rect x="23" y="23" width="774" height="474"/>'+[0,1,2,3].map((_,i)=>'<path transform="translate('+(i%2?797:23)+' '+(i>1?497:23)+') scale('+(i%2?-1:1)+' '+(i>1?-1:1)+')" d="M0 58Q46 62 32 30T64 0M8 8q44 4 37 29Q28 49 23 23"/>').join('')+'</g><g transform="translate(410 80)">'+emblem+'</g><g text-anchor="middle" fill="#512e29" font-family="Georgia,serif"><text x="410" y="149" font-size="27" font-weight="bold">OFFICIALLY CERTIFIED BIRTHDAY CHEF</text><text x="410" y="187" font-size="20">Order No. 19 — Successfully Completed</text>'+lines.map((s,i)=>'<text x="410" y="'+(241+i*33)+'" font-size="22">'+s+'</text>').join('')+'<text x="410" y="453" font-size="23" font-style="italic">Gordon Ramsay has been notified.</text></g></svg>'}
   function certificate(){stopCamera();enter('certificate');ended=true;const doc=award(),row=card('Birthday Chef',doc);dialog.classList.add('award');btn(row,'Download Certificate',()=>{const url=URL.createObjectURL(new Blob([doc],{type:'image/svg+xml'})),a=document.createElement('a');a.href=url;a.download='Birthday-Chef-Order-19.svg';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500)});btn(row,'Replay Game',replay);btn(row,'Finish',finish)}
-  function replay(){stopCamera();ended=false;stage=0;saved=fresh();model=saved;cleanInput();face=hand=null;restore=null;mode='pointer';aim.active=false;basket=.5;pointer=null;splitTime=0;serial=miss=0;drops=[];flights=[];sparks=[];dialog.classList.remove('award');prev=0;welcome();cancelAnimationFrame(raf);raf=requestAnimationFrame(frame)}
+  function replay(){tab='Design';chosen='strawberry';activeTier=0;undoStack=[];redoStack=[];selected=moving=null;askClear=false;stopCamera();ended=false;stage=0;saved=fresh();model=saved;cleanInput();face=hand=null;restore=null;mode='pointer';aim.active=false;basket=.5;pointer=null;splitTime=0;serial=miss=0;drops=[];flights=[];sparks=[];dialog.classList.remove('award');prev=0;welcome();cancelAnimationFrame(raf);raf=requestAnimationFrame(frame)}
   function finish(){stopCamera();ended=true;cancelAnimationFrame(raf);enter('finished');dialog.classList.remove('award');const row=card('Kitchen closed.','<p>The cake has left the building.</p>');btn(row,'Bake Again',replay)}
   window.addEventListener('pagehide',()=>{stopCamera();ended=true;cancelAnimationFrame(raf);audio?.close().catch(()=>{})},{once:true});
   welcome();raf=requestAnimationFrame(frame);
