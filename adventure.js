@@ -1,5 +1,5 @@
 // Edit the letter here. Only configure a public HTTPS POST endpoint you control.
-// It must accept JSON {answer, message} and return HTTP 2xx JSON {ok:true} after saving.
+// It must accept JSON with optional answer and message fields and return HTTP 2xx JSON {ok:true} after saving.
 const birthdayContent = {
   title:'Happy 19th Birthday!',
   message:'Wishing you a wonderful birthday filled with happiness, laughter and plenty of good cake. Have an amazing year ahead!',
@@ -105,56 +105,206 @@ const adventure=(()=>{
   }
   const votes=['Surprisingly entertaining','Certified nonsense','I want my time back','The developer needs supervision'];
   const responses=['Unexpected positive feedback. Investigation reopened.','Officially certified. Certificate not included.','Refund request rejected. Time is non-refundable.','Unfortunately, the developer is operating without supervision.'];
-  function verdict(){
-    mount('night');selected='';
-    show(tag('The Birthday Verdict')+'<h1>One last thing...</h1>'+button('letter','<span class="mail"><i></i><i></i><i class="wax leftwax"></i><i class="wax rightwax"></i></span><span>Open the letter</span>','object'));
+  // Only mounted after the bakery has released its media tracks.
+  let draft='',busy=false,finished=false,stopLake=()=>{},musicTimer,bus,beat=0;
+  function music(){
+    clearTimeout(musicTimer);
+    if(!ctx||!enabled||!scene?.matches('.night')||document.hidden){
+      if(bus&&ctx)bus.gain.setTargetAtTime(0,ctx.currentTime,.12);
+      return;
+    }
+    if(!bus){bus=ctx.createGain();bus.gain.value=0;bus.connect(ctx.destination)}
+    bus.gain.setTargetAtTime(finished?.085:.055,ctx.currentTime,.6);
+    // Original slow piano-like arpeggio, with a soft detuned harmonic.
+    const f=[293.66,440,554.37,659.25,493.88,440,329.63,392,493.88,587.33,440,369.99][beat%12];
+    for(const [hz,amp,attack] of [[f,.56,.09],[f*2.003,.11,.14],[f/2,.24,.42]]){
+      const t=ctx.currentTime,o=ctx.createOscillator(),g=ctx.createGain();
+      o.frequency.value=hz;g.gain.value=0;g.gain.linearRampToValueAtTime(amp,t+attack);
+      g.gain.exponentialRampToValueAtTime(.0001,t+4.8);o.connect(g).connect(bus);o.start();o.stop(t+5);
+    }
+    beat++;musicTimer=setTimeout(music,finished?1380:1880);
   }
+  function rustle(){
+    if(!enabled||!ctx)return;
+    const n=Math.floor(ctx.sampleRate*.34),buf=ctx.createBuffer(1,n,ctx.sampleRate),data=buf.getChannelData(0);
+    for(let i=0;i<n;i++)data[i]=(Math.random()-.5)*Math.sin(Math.PI*i/n)*(.5+.5*Math.sin(i*.003));
+    const src=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),g=ctx.createGain();
+    filter.type='bandpass';filter.frequency.value=1650;g.gain.value=.105;src.buffer=buf;src.connect(filter).connect(g).connect(ctx.destination);src.start();
+  }
+  function lake(){
+    const air=$('.air'),c=document.createElement('canvas'),g=c.getContext('2d'),bg=new Image(),lamp=new Image();
+    const still=document.createElement('canvas'),s=still.getContext('2d');
+    air.prepend(c);c.className='lake';bg.src='scenes/night.webp';lamp.src='scenes/lantern.webp';
+    let w,h,water,frame,last=0,start=0,origin=null,closed=false;
+    const lights=Array.from({length:light()?24:63},(_,i)=>({
+      x:((i*47+17)%101)/101,y:.035+((i*31)%59)/100,z:.14+((i*13)%37)/52,
+      delay:.38+(i%16)*.19,phase:i*2.41
+    }));
+    const halo=document.createElement('canvas');halo.width=halo.height=96;
+    const hc=halo.getContext('2d'),glow=hc.createRadialGradient(48,48,0,48,48,48);
+    glow.addColorStop(0,'#ffc54588');glow.addColorStop(1,'#ffab3100');hc.fillStyle=glow;hc.fillRect(0,0,96,96);
+    function resize(){
+      w=c.width=still.width=Math.min(light()?760:1350,air.clientWidth);
+      h=c.height=still.height=Math.round(w*air.clientHeight/air.clientWidth);
+      if(!bg.naturalWidth)return;
+      const k=Math.max(w/bg.width,h/bg.height),top=(h-bg.height*k)/2;
+      s.drawImage(bg,(w-bg.width*k)/2,top,bg.width*k,bg.height*k);
+      water=Math.max(0,Math.min(h,Math.round(top+bg.height*k*.736)));
+      if(reduced.matches)paint(performance.now());
+    }
+    function reflection(x,y,width,p,t,color){
+      if(!water||water>=h)return;
+      g.fillStyle=color;
+      for(let j=0;j<34;j++){
+        const q=j/34,v=t*1.1+j*5.2+x*.013,yy=water+(h-water)*q;
+        const span=width*(.2+q)*(.5+.5*Math.cos(v*1.7));
+        g.globalAlpha=p*(1-q*.75)*(.35+.3*Math.sin(v));
+        g.fillRect(x+Math.sin(v)*width*.23-span/2+(y-water)*q*.018,yy,span,1+q*1.6);
+      }
+      g.globalAlpha=1;
+    }
+    function paint(now){
+      if(closed||!water)return;
+      const t=reduced.matches?0:now/1000;
+      g.clearRect(0,0,w,h);
+      for(let y=water;y<h;y+=2){
+        const q=(y-water)/(h-water),dx=(.4+q*1.6)*(Math.sin(y*.53+t*1.3)+.55*Math.sin(y*.17-t*.8));
+        g.drawImage(still,0,y,w,2,dx,y,w,2);
+      }
+      reflection(.79*w,0,w*.082,.42,t,'#fff0c3');
+      if(!lamp.naturalWidth)return;
+      function draw(x,y,size,a){
+        g.globalAlpha=a;
+        g.drawImage(halo,x-size*1.25,y-size*1.25,size*2.5,size*2.5);
+        g.drawImage(lamp,x-size*.39,y-size*.5,size*.78,size);g.globalAlpha=1;
+      }
+      if(!origin){if(finished)reflection(w*.5,h*.45,w*.17,.9,t,'#ffc05a');return}
+      const age=reduced.matches?14:(now-start)/1000;
+      for(const l of lights){
+        const u=Math.min(1,(age-l.delay)/(4+l.z*4));if(u<=0)continue;
+        const target=Math.abs(l.x-.5)<(w<h?.42:.24)&&l.y>.31?l.y*.4:l.y;
+        const x=w*(l.x+.016*Math.sin(t*.39+l.phase)),y=h*(.68+(target-.68)*(1-(1-u)**2)+.009*Math.sin(t*.52+l.phase));
+        const size=Math.max(6,Math.min(w,h)*.086*l.z);
+        draw(x,y,size,Math.min(1,u*4)*(.88+.07*Math.sin(t*3+l.phase)));
+        if(l.z>.47)reflection(x,y,size,.39,t,'#ffbd60');
+      }
+      const u=Math.min(1,age/5.7),ease=u*u*(3-2*u);
+      const x=w*(origin.x+.13*ease+.025*Math.sin(u*6)),y=h*(origin.y+(.095-origin.y)*(1-(1-u)**2));
+      const size=h*origin.size*(1-.87*ease);
+      draw(x,y,size,.96+.04*Math.sin(t*11));reflection(x,y,size*.6,.87,t,'#ffbe46');
+    }
+    function loop(now){if(closed)return;if(now-last>(light()?65:32)){paint(now);last=now}frame=requestAnimationFrame(loop)}
+    function schedule(){cancelAnimationFrame(frame);if(document.hidden||closed)return;if(reduced.matches)paint(performance.now());else frame=requestAnimationFrame(loop)}
+    bg.onload=resize;lamp.onload=schedule;resize();schedule();
+    const ro=new ResizeObserver(resize);ro.observe(air);
+    const visible=()=>{schedule();music()};
+    document.addEventListener('visibilitychange',visible);reduced.addEventListener('change',schedule);
+    stopLake=()=>{closed=true;cancelAnimationFrame(frame);ro.disconnect();document.removeEventListener('visibilitychange',visible);reduced.removeEventListener('change',schedule);clearTimeout(musicTimer);if(bus)bus.gain.setTargetAtTime(0,ctx.currentTime,.08)};
+    return rect=>{origin={x:(rect.left+rect.width/2)/air.clientWidth,y:(rect.top+rect.height/2)/air.clientHeight,size:rect.height/air.clientHeight};start=performance.now();schedule()};
+  }
+  let launch;
+  function verdict(){
+    if(scene?.matches('.night'))return;
+    unlock();mount('night');
+    const layer=scene;
+    setTimeout(()=>{if(scene===layer)layer.classList.add('settled')},reduced.matches?0:1300);
+    selected=draft='';busy=finished=false;
+    $('.air').insertAdjacentHTML('beforeend','<div class="moonlight"></div>');
+    launch=lake();music();
+    show('<p class="deliveryTitle">You\'ve got one last delivery.</p>'+button('letter','<span class="mail" aria-hidden="true"><i></i><i></i><i class="wax leftwax"></i><i class="wax rightwax"></i><b class="insert"></b></span><span>Open the letter</span>','object'));
+  }
+  const flourish='<img class="engraving" src="scenes/filigree.svg" alt="">';
   async function letter(b){
-    b.disabled=true;b.classList.add('breaking');burst(b);key();await wait(720);chime();
-    show(`<article class="letter"><div class="greeting">${tag('The Birthday Verdict')}<h2></h2><p></p></div>
-      <div class="survey"><strong>How much brain damage did this website cause?</strong>
+    b.disabled=true;b.classList.add('breaking');burst(b);key();note(240,.11,'triangle',0,62);
+    await wait(320);rustle();await wait(830);rustle();chime();
+    show('<article class="letter reading">'+flourish+'<h2></h2><div class="prose"></div>'+button('question','Continue')+'</article>');
+    $('.reading h2').textContent=birthdayContent.title;
+    for(const paragraph of birthdayContent.message.split(/\r?\n\s*\r?\n/)){
+      const p=document.createElement('p');p.textContent=paragraph;$('.prose').append(p);
+    }
+  }
+  const exhibits=[
+    '<small>CONFIDENTIAL &nbsp; / &nbsp; 019</small><strong>Investigation reopened</strong>',
+    '<strong class="seal19">CERTIFIED NONSENSE</strong>',
+    '<small>TIME REFUND &nbsp; · &nbsp; RECEIPT 019</small><strong class="seal19">REJECTED</strong>',
+    '<i class="alarm"></i><small>OFFICIAL SUPERVISION NOTICE</small><strong>Supervisor vacancy still open</strong>'
+  ];
+  function question(){
+    rustle();
+    show(`<article class="letter ballot">${tag('Case 019   /   Final ruling')}<h2>THE BIRTHDAY VERDICT</h2>
+      <p class="question">How much brain damage did this website cause?</p>
       <div class="votes">${votes.map(v=>button('vote',v)).join('')}</div>
-      <div class="response" aria-live="polite"></div>
-      <label for="complaints">Any complaints, compliments or suggestions for the developer?</label>
-      <textarea id="complaints" maxlength="4000" placeholder="Write anything you want..." autocomplete="off" spellcheck="false"></textarea>
-      <div role="status" class="delivery">${birthdayContent.feedbackURL?'Optional. Only Submit sends your answer and note.':'Delivery isn’t connected. Nothing will be sent. Skip to continue.'}</div>
-      ${button('send','Submit Feedback')} ${button('skip','Skip','plain')}</div></article>`);
-    $('.greeting h2').textContent=birthdayContent.title;$('.greeting p').textContent=birthdayContent.message;
-    $('.votes').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed','false'));
+      <div class="response" role="status"></div><div class="exhibit" aria-hidden="true"></div>
+      ${button('feedback','Continue')}<small class="optional">Optional. You can continue without voting.</small></article>`);
+    $('.votes').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.textContent===selected));
+    if(selected)catchup(votes.indexOf(selected),false);
+  }
+  function catchup(i,animate){
+    $('.response').textContent=responses[i];
+    $('.exhibit').innerHTML=animate?`<div class="proof proof${i}">${exhibits[i]}</div>`:'';
+    if(!animate)return;
+    note(520,.12);
+    if(!i){burst($('.exhibit'));chime()}
+    else if(i===3)note(330,.22,'triangle',.08,270);
+    else note(156,.24,'triangle',i===2?.38:.14,32,.19);
   }
   function vote(b){
-    selected=b.textContent;const i=votes.indexOf(selected);
-    $('.votes').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
-    $('.response').innerHTML='<span class="reaction r'+i+'">'+['Reopened','Certified','Refund denied','Warning'][i]+'</span> '+responses[i];
-    if(!i){burst($('.response'));chime()}else note([0,115,210,480][i],.17,'triangle',0,80);
+    const next=b.textContent;selected=selected===next?'':next;
+    $('.votes').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.textContent===selected));
+    if(selected)catchup(votes.indexOf(selected),true);
+    else{$('.response').textContent='';$('.exhibit').replaceChildren()}
   }
-  async function send(b){
+  function feedback(){
+    rustle();
+    show(`<article class="letter notepaper">${tag('Correspondence   /   Optional')}
+      <label for="complaints">Any complaints, compliments or suggestions for the developer?</label>
+      <textarea id="complaints" rows="4" placeholder="Write anything you want..." autocomplete="off" spellcheck="false"></textarea>
+      ${button('back','Change answer','plain')}
+      <p class="included"></p><div role="status" class="delivery">${birthdayContent.feedbackURL?'Only Submit sends your chosen answer or note.':'Feedback delivery is not connected. Nothing will be sent. You can skip.'}</div>
+      ${button('send','Submit Feedback')} ${button('skip','Skip','plain')}</article>`);
+    $('textarea').value=draft;$('.included').textContent=selected?'Selected — '+selected:'No answer selected';
+  }
+  function back(){if(!busy){draft=$('textarea').value;question()}}
+  async function send(){
+    if(busy)return;
     const message=$('textarea').value.trim(),status=$('.delivery'),url=birthdayContent.feedbackURL;
-    if(!url){status.textContent='Feedback could not be sent. No destination is configured. Choose Skip to continue.';return}
-    if(!message&&!selected){status.textContent='Choose an answer, write a note, or simply skip.';return}
-    const id=epoch;request=new AbortController();const timer=setTimeout(()=>request?.abort(),10000);
-    const fields=scene.querySelectorAll('.votes button,textarea,[data-do=send]');fields.forEach(x=>x.disabled=true);status.textContent='Sending…';
+    if(!url){status.textContent='Nothing sent. A feedback destination still needs to be configured. Skip to continue.';return}
+    if(!message&&!selected){status.textContent='Write a note, choose an answer, or skip.';return}
+    busy=true;const id=epoch,controller=request=new AbortController(),timer=setTimeout(()=>controller.abort(),12000);
+    const fields=scene.querySelectorAll('textarea,[data-do=back],[data-do=send]');
+    fields.forEach(x=>x.disabled=true);status.textContent='Submitting...';
+    const payload={};if(selected)payload.answer=selected;if(message)payload.message=message;
     try{
       if(new URL(url).protocol!=='https:')throw Error();
-      const res=await fetch(url,{method:'POST',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',headers:{'Content-Type':'application/json'},body:JSON.stringify({answer:selected,message}),signal:request.signal});
+      const res=await fetch(url,{method:'POST',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal:controller.signal});
       if(!res.ok||(await res.json()).ok!==true)throw Error();
-      if(epoch!==id)return;status.textContent='Feedback received. Thank you!';await wait(1100);if(epoch===id)skip();
-    }catch{if(epoch===id){status.textContent='Delivery could not be confirmed. Retry or skip.';fields.forEach(x=>x.disabled=false)}}
-    finally{clearTimeout(timer)}
+    }catch{
+      if(epoch===id){busy=false;status.textContent='Submission failed. Please try again. Delivery could not be confirmed.';fields.forEach(x=>x.disabled=false)}
+      return;
+    }finally{clearTimeout(timer)}
+    if(epoch!==id)return;
+    status.textContent='Successfully submitted.';await wait(600);if(epoch!==id)return;
+    rustle();$('.notepaper').classList.add('folding');await wait(850);if(epoch!==id)return;
+    show('<div class="received" role="status"><img src="scenes/mail.webp" alt=""><p>Your complaint has been officially received. Whether it will be taken seriously is another matter.</p></div>'+button('skip','Skip','quiet'));
+    await new Promise(r=>setTimeout(r,3700));if(epoch===id)skip();
   }
   async function skip(){
-    epoch++;request?.abort();selected='';desk.inert=true;fx(desk,[{opacity:1},{opacity:0,filter:'brightness(.5)'}],470);await wait(460);desk.inert=false;
-    show(button('release','<img src="scenes/lantern.webp" alt=""><span>Release the lantern</span>','object lantern'));
+    if(finished)return;
+    epoch++;request?.abort();request=null;selected=draft='';finished=true;busy=false;
+    desk.inert=true;fx(desk,[{opacity:1},{opacity:0,transform:'translateY(25px)'}],550);await wait(540);
+    desk.inert=false;music();
+    show('<h1 class="wish">Make one last wish.</h1>'+button('release','<span class="wick19"><img src="scenes/lantern.webp" alt=""></span><span>Click the lantern to release it.</span>','object lantern'));
   }
   async function release(b){
-    b.disabled=true;b.classList.add('rising');chime();burst(b);
-    for(let i=0;i<(light()?5:15);i++){
-      const x=i%2?76+(i*7)%19:2+(i*11)%19;
-      $('.air').insertAdjacentHTML('beforeend',`<img alt="" class="skyfire" src="scenes/lantern.webp" style="left:${x}%;width:min(${24+i%5*12}px,10vw);--lift:-${27+(i*13)%42}vh;animation-delay:${i*.19}s"><i class="glint" style="left:${x}%;bottom:${6+i%6*3}%"></i>`);
-    }
-    await wait(2300);show('<div class="farewell"><h1>Happy 19th Birthday!</h1><p>Enjoy your day. The kitchen is officially closed.</p></div>');
-    await wait(2400);desk.insertAdjacentHTML('beforeend',button('restart','Replay Adventure','quiet'));
+    b.disabled=true;const img=b.querySelector('img');burst(b);launch(img.getBoundingClientRect());img.parentElement.style.visibility='hidden';
+    desk.classList.add('lifting');note(440,1.5);note(659,1.8,'sine',.34);note(880,2,'sine',.78);
+    await wait(3400);desk.classList.remove('lifting');
+    show('<div class="farewell"><h1>Happy 19th Birthday!</h1><p>Enjoy your day.</p><p>The kitchen is officially closed.</p></div>');
+    await wait(4600);desk.insertAdjacentHTML('beforeend',button('restart','Replay Adventure','quiet'));
   }
-  const actions={report,appeal,plead,letter,vote,send,skip,release,restart:()=>location.reload(),bake:()=>{dispose();openFactory(app)},sound:b=>{unlock();enabled=!enabled;b.textContent=enabled?'Sound on':'Sound off';b.setAttribute('aria-pressed',enabled);key()}};
+  function restart(){epoch++;request?.abort();selected=draft='';stopLake();location.reload()}
+  window.addEventListener('pagehide',()=>{if(scene?.matches('.night')){epoch++;request?.abort();stopLake();selected=draft='';const t=$('textarea');if(t)t.value=''}});
+  window.addEventListener('pageshow',e=>{if(e.persisted&&scene?.matches('.night')){scene.remove();scene=null;verdict()}});
+  const actions={report,appeal,plead,letter,vote,send,skip,release,question,feedback,back,restart,bake:()=>{dispose();openFactory(app)},sound:b=>{unlock();enabled=!enabled;if(scene?.matches(".night"))music();b.textContent=enabled?'Sound on':'Sound off';b.setAttribute('aria-pressed',enabled);key()}};
   return {office,verdict,preload,toggle:actions.sound,get sound(){return enabled},set sound(v){enabled=v},get audio(){return ctx}};
 })();
