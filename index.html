@@ -32,7 +32,10 @@ body.factory>header{display:none}main.factory-main{max-width:1780px;margin:auto;
 .top-tools{display:flex;gap:6px}.book-tools button{background:#f6e0b9;border:1px solid #ad895b;color:#563e2c;border-radius:4px;padding:5px 8px;font-size:13px}.tally{animation:tally .7s ease-out}@keyframes tally{from{background:#f4c775}}@media(max-width:800px) and (orientation:portrait){.book-tools{grid-column:2}.book-tools button{font-size:11px;padding:1px 5px}.top-tools button{font-size:11px;padding:5px}.factory-head h1{font-size:clamp(18px,5vw,26px)}}@media(prefers-reduced-motion:reduce){.tally{animation:none}}
 .factory-play canvas.hand-light{pointer-events:none;position:absolute;inset:0;width:100%;height:100%}.top-tools button[hidden]{display:none}
 .factory-play .pastry-plane,.factory-play .looking-glass{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.looking-glass{display:none;z-index:4}.factory-play.uses-camera video{inset:0;width:100%;height:100%;clip-path:inset(4% 4% 10% round 18px)}.factory-play.uses-camera .counter{clip-path:inset(90% 0 0 0)}.room-name{position:absolute;bottom:1%;left:2%;background:#392823de;color:#fff1c7;border:1px solid #be9662;padding:3px 9px;font:italic 14px Georgia;pointer-events:none}.confectioner{position:absolute;z-index:5;top:1%;left:3%;width:94%;color:#543d2a;background:#f9eacfef;border:3px double #ab8251;border-radius:7px;box-shadow:0 3px 12px #281a1940;padding:3px}.confectioner[hidden]{display:none}.confectioner nav,.confectioner .options{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:3px}.confectioner nav{margin:0 0 2px}.confectioner button{font:600 clamp(11px,1vw,14px)/1.2 Georgia;color:#513829;border:1px solid #be9c71;background:#fff5df;padding:4px 7px;border-radius:3px}.confectioner button[aria-pressed=true]{background:#753e45;color:#fff6db}.confectioner button img{width:clamp(18px,2.1vw,34px);height:clamp(18px,2.1vw,34px);pointer-events:none}.confectioner button[data-topping]{padding:1px 3px;touch-action:none}.confectioner button:disabled{opacity:.42}.factory-main[data-stage="2"][data-state="active"] .factory-feedback{top:30%}.mirror-controls{position:absolute;left:50%;transform:translateX(-50%);bottom:8%;z-index:6;display:flex;gap:5px}.mirror-controls button{border:1px solid #c6a06b;background:#fff0ce;color:#573c2d;border-radius:5px;padding:7px 10px}.factory-main[data-state="calibration"] .factory-feedback{top:12%}.factory-play canvas{touch-action:none}.top-tools{flex-wrap:wrap;justify-content:flex-end}.factory-main[data-state="calibration"] .factory-hand{opacity:.85}@media(max-width:610px){.confectioner button{padding:3px 4px}.top-tools{gap:2px}.room-name{font-size:11px}.mirror-controls{width:94%;justify-content:center}.mirror-controls button{font-size:11px;padding:5px}.confectioner button img{width:20px;height:21px}}
-</style><script src="patisserie-rooms.js"></script><script defer src="https://cdn.jsdelivr.net/npm/pixi.js-legacy@7.4.3/dist/pixi-legacy.min.js"></script><link rel="stylesheet" href="adventure.css?v=letter"><script src="adventure.js?v=letter"></script></head><body><header><span><b class="mark">19</b> BIRTHDAY BUREAU</span><span id="section">CASE ACCESS</span><button id="entrySound" aria-pressed="false" onclick="adventure.toggle(this)">Sound off</button></header><main id="app"></main>
+</style><script src="patisserie-rooms.js"></script><script defer src="https://cdn.jsdelivr.net/npm/pixi.js-legacy@7.4.3/dist/pixi-legacy.min.js"></script><link rel="stylesheet" href="adventure.css?v=letter"><script src="adventure.js?v=supervisor1"></script></head><body><header><span><b class="mark">19</b> BIRTHDAY BUREAU</span><span id="section">CASE ACCESS</span><button id="entrySound" aria-pressed="false" onclick="adventure.toggle(this)">Sound off</button></header><main id="app"></main><link rel="stylesheet" href="supervisor.css"><script>
+// Keep every existing route usable even if the optional assistant fails to load.
+var supervisor=new Proxy({ending:proceed=>proceed(),fault:()=>0},{get:(api,key)=>api[key]||(()=>{})});
+</script><script src="supervisor.js"></script>
 <template id="entry"><div class="intro"><h1>The Birthday<br><em>Cake Factory.</em></h1></div><div class="pin"><div class="art"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 276" role="img" aria-label="Shizuka holding the birthday case file" style="display:block;width:100%;max-height:100%;overflow:visible">
 <defs>
 <linearGradient id="sqHair" x2=".8" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#494055"/><stop offset=".64" stop-color="#262237"/><stop offset="1" stop-color="#1a192a"/></linearGradient>
@@ -401,7 +404,7 @@ window.openFactory = async function openFactory(root) {
     gain.gain.exponentialRampToValueAtTime(.095,t+.015);gain.gain.exponentialRampToValueAtTime(.001,t+length);
     osc.connect(gain);gain.connect(audio.destination);osc.start(t);osc.stop(t+length+.01);
   }
-  find('.sound').onclick=async()=>{try{audio??=new AudioContext();await audio.resume();sound=!sound;adventure.sound=sound;find('.sound').textContent=sound?'Sound on':'Sound off';find('.sound').setAttribute('aria-pressed',String(sound));tone(620);}catch{note('Audio is unavailable in this browser.');}};
+  find('.sound').onclick=async()=>{try{audio??=new AudioContext();await audio.resume();sound=!sound;supervisor.audio(audio);adventure.sound=sound;find('.sound').textContent=sound?'Sound on':'Sound off';find('.sound').setAttribute('aria-pressed',String(sound));tone(620);}catch{note('Audio is unavailable in this browser.');}};
   const urls={}, images={};
   camButton.disabled=mouseButton.disabled=true;
   const effectArt={
@@ -494,7 +497,7 @@ window.openFactory = async function openFactory(root) {
   function cue(s){txt(feedback,s);feedback.classList.toggle('show',!!s)}
   function stopMic(){mic?.stop();mic=null;level=0;micText=''}
   function stopCamera(){clearHands();tracker?.stop();tracker=null;video.hidden=true;face=hand=null;stopMic()}
-  function cleanInput(){held=null;wasPressed=false;aligned=false;dwell=0;wick=-1;wave=[];openTime=0}
+  function cleanInput(){wickAttempt=false;held=null;wasPressed=false;aligned=false;dwell=0;wick=-1;wave=[];openTime=0}
   function isPlay(){return state==='practice'||state==='active'}
   const toolsTop=document.createElement('div'),toolsBook=document.createElement('div');toolsTop.className='top-tools';toolsBook.className='book-tools';head.append(toolsTop);toolsTop.append(find('.sound'));book.append(toolsBook);
     // Standard MediaPipe topology: four palm bridges, wrist-to-pinky and all finger bones.
@@ -572,7 +575,7 @@ window.openFactory = async function openFactory(root) {
   function mirrorUpdate(dt,now){
     if(hand&&now-lastSeen<500)calTime+=dt;else calTime=0;
     const movedX=magic.x1-magic.x0>.14,movedY=magic.y1-magic.y0>.09;
-    if(!magic.ready&&calTime>.55&&movedX&&movedY&&magic.open&&magic.released){magic.ready=true;tone(784);stageControls()}
+    if(!magic.ready&&calTime>.55&&movedX&&movedY&&magic.open&&magic.released){magic.ready=true;supervisor.calibrated();tone(784);stageControls()}
     cue(magic.ready?'Your magic is ready!':age<1.2?'Welcome, Birthday Chef.':!hand?'Raise your hand to discover your magic.':!movedX||!movedY?'Paint with light · across and up.':!magic.open?'Open your palm for a little flour magic.':!magic.pinched?'Pinch your fingers to create a star.':'Open your fingers to release the star.');
     txt(hint,magic.ready?'Try bringing both hands together, or enter the kitchen.':'Follow the fingertip glow. You can enter early with Skip.');
   }
@@ -591,7 +594,7 @@ window.openFactory = async function openFactory(root) {
   const qualityNames=['Performance','Balanced','High'];let quality=1,pressure=0,autoLow=false,room=-1,roomBorn=0,lastAmbient=0,ambientClock=0;
   function detail(){return reduced||autoLow?0:quality}
   function qualityText(){txt(qualityButton,autoLow?'Quality · Auto low':'Quality · '+qualityNames[quality]);qualityButton.title='Change visual quality. Camera tracking is independent.'}
-  qualityButton.onclick=()=>{quality=(quality+1)%3;pressure=0;autoLow=false;qualityText()};qualityText();
+  qualityButton.onclick=()=>{quality=(quality+1)%3;pressure=0;autoLow=false;supervisor.quality(quality===0);qualityText()};qualityText();
   function changeRoom(){
     const n=['permission','calibration','welcome','choice','error'].includes(state)?6:stage;
     if(n!==room){room=n;roomBorn=time;roomLabel.textContent=roomNames[n];play.dataset.room=n;
@@ -601,7 +604,7 @@ window.openFactory = async function openFactory(root) {
   }
   function ambient(dt,now){
     if(dt>.040)pressure=Math.min(4,pressure+dt);else pressure=Math.max(0,pressure-dt*.35);
-    if(pressure>2.4&&!autoLow&&quality>0){autoLow=true;qualityText()}
+    if(pressure>2.4&&!autoLow&&quality>0){autoLow=true;supervisor.quality(true);qualityText()}
     const q=detail();if(play.dataset.detail!==String(q))play.dataset.detail=q;
     if(['paused','lost','welcome','choice','finished','certificate'].includes(state))return;
     // Small decorations share the existing animation clock. The painted rooms stay cached.
@@ -661,8 +664,8 @@ window.openFactory = async function openFactory(root) {
   function place(p){const hit=surfaceAt(p);
     if(hit){if(model.decor.length>=120&&!moving){note('The display holds 120 toppings. Move or remove one.');return}
       if(moving&&distance(hit,moving)<.003){selected=moving;return}
-      saveEdit();const d=moving||{name:held,scale:1,rotation:0};Object.assign(d,hit,{born:time});if(!moving)model.decor.push(d);selected=d;burst(hit.x,hit.y,7);tone(720,.10);if(model.decor.length===3)note('Cake Ready is open. Keep decorating as long as you like.',4)}
-    else note(moving?'Returned to its last spot.':'Aim at the sponge or icing to place it.');
+      saveEdit();const d=moving||{name:held,scale:1,rotation:0};Object.assign(d,hit,{born:time});if(!moving){model.decor.push(d);supervisor.say(model.decor.length>=10?'many':'place',model.decor.length===10?2:1)}selected=d;burst(hit.x,hit.y,7);tone(720,.10);if(model.decor.length===3)note('Cake Ready is open. Keep decorating as long as you like.',4)}
+    else {supervisor.fault(1);note(moving?'Returned to its last spot.':'Aim at the sponge or icing to place it.');}
   }
   function decorate(p){
     const practice=state==='practice';
@@ -713,7 +716,7 @@ window.openFactory = async function openFactory(root) {
     if(mode==='camera'&&!['welcome','choice','certificate','finished','celebration'].includes(state))btn(actions,state==='calibration'?'Play Without Camera':'Use mouse / touch',manual);
   }
   function enter(s,preserve=false){
-    stopMic();state=s;if(s==='calibration')resetMirror();else mirrorHands.clear();root.dataset.state=s;root.dataset.stage=stage+1;age=0;lastList='';cue('');stageControls();
+    supervisor.phase(s,stage,age,preserve);stopMic();state=s;if(s==='calibration')resetMirror();else mirrorHands.clear();root.dataset.state=s;root.dataset.stage=stage+1;age=0;lastList='';cue('');stageControls();
     find('.factory-banner').hidden=true;txt(find('.stage'),'STAGE '+(stage+1)+' / 6 · '+names[stage]);find('.steps').innerHTML=names.map((_,i)=>'<i class="'+(i<=stage?'on':'')+'"></i>').join('');
     txt(gesture,names[stage]);txt(hint,steps[stage][mode==='camera'?0:1]);guide.dataset.mode=[1,2,3,1,5,4][stage];guide.querySelector('img').src=urls[(['hand','pinch','point','hand','pinch','hand'])[stage]];guide.querySelector('.second-hand').src=urls.hand;
     if(s==='watch'){moving=null;selected=null;model=fresh();if(stage>=2)Object.assign(model,JSON.parse(copySavedDesign()));if(stage===3)model.lit.fill(true);practiceLeft=practiceRight=false;cleanInput();drops=[];flights=[];cue('Chef Training · Watch the handbook');note('Practice first. Your birthday order is safe.',3)}
@@ -736,14 +739,14 @@ window.openFactory = async function openFactory(root) {
   async function camera(){
     stopCamera();mode='camera';enter('permission');video.hidden=false;
     const session=createFactoryTracker(video,f=>{if(tracker!==session)return;face=f.face;
-      const now=performance.now();if(state==='calibration'){mirrorResults(f,now);if(f.hands[0])cameraTools(f.hands[0].points[8],f.hands[0].pinch,now);if(state!=='calibration')return}if(latestResult)trackingCadence=.8*trackingCadence+.2*Math.min(450,now-latestResult);latestResult=now;for(const t of f.hands)observed.set(t.id,t);
+      const now=performance.now();if(state==='calibration'){if(f.hands.length)supervisor.hand();mirrorResults(f,now);if(f.hands[0])cameraTools(f.hands[0].points[8],f.hands[0].pinch,now);if(state!=='calibration')return}if(latestResult)trackingCadence=.8*trackingCadence+.2*Math.min(450,now-latestResult);latestResult=now;for(const t of f.hands)observed.set(t.id,t);
       let primary=f.hands.find(t=>t.id===activeId);
       if(!primary&&(activeId===null||now-lastSeen>800))primary=f.hands[0];
       if(!primary){if(held&&!rejoin)rejoin={x:aim.x,y:aim.y};hand=null;aim.active=false;heldTime=0;return}
       if(held&&activeId!==primary.id&&!rejoin)rejoin={x:aim.x,y:aim.y};
       activeId=primary.id;hand=primary;
       lastSeen=performance.now();const pos=(stage===0||stage===3||state==='calibration')?hand.palm:([1,4].includes(stage)?hand.pinchCenter:hand.points[8]);
-      if(rejoin&&held&&isPlay()){if(!hand.pinch||distance(pos,rejoin)>.11){aim.active=false;txt(hint,'Pinch again beside the held object to continue.');return}rejoin=null;wasPressed=true;txt(hint,steps[stage][0])}
+      if(rejoin&&held&&isPlay()){supervisor.activity();if(!hand.pinch||distance(pos,rejoin)>.11){aim.active=false;txt(hint,'Pinch again beside the held object to continue.');return}rejoin=null;wasPressed=true;txt(hint,steps[stage][0])}
       if(!held)rejoin=null;
       if((state==='lost'||state==='paused')&&held)return;
       if(wasPressed&&!hand.pinch&&isPlay()&&[1,4].includes(stage))burst(pos.x,pos.y,5);
@@ -757,23 +760,23 @@ window.openFactory = async function openFactory(root) {
     const owner={stop(){alive=false;cancelAnimationFrame(frame);stream?.getTracks().forEach(t=>t.stop());ac?.close().catch(()=>{})}};mic=owner;micBtn.disabled=true;micText='Waiting for microphone permission';
     try{stream=await navigator.mediaDevices.getUserMedia({audio:true});if(!alive){stream.getTracks().forEach(t=>t.stop());return}ac=new AudioContext();await ac.resume();if(!alive)return;
       const source=ac.createMediaStreamSource(stream),an=ac.createAnalyser();an.fftSize=512;source.connect(an);const samples=new Uint8Array(512),freq=new Uint8Array(256),t0=performance.now();let baseline=0,n=0,sustain=0,previous=t0;
-      function poll(t){if(!alive)return;an.getByteTimeDomainData(samples);an.getByteFrequencyData(freq);const rms=Math.sqrt(samples.reduce((a,b)=>a+((b-128)/128)**2,0)/512);const ref=Math.max(.018,baseline*2.3+.006);level=range(rms/ref);if(t-t0<850){baseline+=(rms-baseline)/++n;micText='Microphone on · measuring room noise'}else{micText='Microphone on · blow strength '+Math.round(level*100)+'%';const broadband=freq.slice(14,160).reduce((a,b)=>a+b,0)>freq.reduce((a,b)=>a+b,0)*.12;sustain=rms>ref&&broadband?sustain+Math.min(80,t-previous):0;if(sustain>450){blow();return}}previous=t;frame=requestAnimationFrame(poll)}frame=requestAnimationFrame(poll);
+      function poll(t){if(!alive)return;an.getByteTimeDomainData(samples);an.getByteFrequencyData(freq);const rms=Math.sqrt(samples.reduce((a,b)=>a+((b-128)/128)**2,0)/512);const ref=Math.max(.018,baseline*2.3+.006);level=range(rms/ref);if(t-t0<850){baseline+=(rms-baseline)/++n;micText='Microphone on · measuring room noise'}else{micText='Microphone on · blow strength '+Math.round(level*100)+'%';const broadband=freq.slice(14,160).reduce((a,b)=>a+b,0)>freq.reduce((a,b)=>a+b,0)*.12;if(state==="active"&&sustain>160&&!(rms>ref&&broadband))supervisor.fault(3);sustain=rms>ref&&broadband?sustain+Math.min(80,t-previous):0;if(sustain>450){blow();return}}previous=t;frame=requestAnimationFrame(poll)}frame=requestAnimationFrame(poll);
     }catch{if(alive){stopMic();note('Microphone unavailable. Wave or press Blow Out Candles.',5);stageControls()}}
   }
   function blow(){if(!isPlay()||stage!==3)return;model.blown=true;model.lit.fill(false);stopMic();tone(230,.22);complete()}
   function inside(p){return !!surfaceAt(p)}
   const trayX=i=>.08+i*.12;
   function input(p){
-    aim=p;if(!isPlay())return;
+    aim=p;if(!isPlay())return;if(state==='active')supervisor.motion(p);
     if(stage===0&&(mode!=='camera'||p.open)){basket=range(p.x,.09,.91);if(state==='practice'){practiceLeft||=basket<.34;practiceRight||=basket>.66;if(practiceLeft&&practiceRight)complete()}}
     if(stage===1)decorate(p);
     if(stage===3&&p.open&&mode==='camera'){const now=performance.now();wave=wave.filter(v=>now-v.t<700);wave.push({x:p.x,t:now});if(wave.some(v=>Math.abs(v.x-p.x)>.3))blow()}
     if(stage===4){
       if(p.pressed&&!wasPressed&&distance(p,handle)<.105){held='knife';tone(470)}
-      if(!p.pressed){held=null;aligned=false}
+      if(!p.pressed){if(held&&aligned&&state==='active')supervisor.fault(4);held=null;aligned=false}
       if(held){const end=ends[Math.min(1,model.cuts)],q=model.cut||0,target={x:start.x+(end.x-start.x)*q,y:start.y+(end.y-start.y)*q};
         if(!aligned&&distance(p,target)<.05)aligned=true;
-        if(aligned){const k=range((p.y-start.y)/(end.y-start.y));if(Math.abs(p.x-(start.x+(end.x-start.x)*k))<.052&&k<q+.30){model.cut=Math.max(k,q);if(k-q>.035)burst(p.x,p.y,1);if(k>=.97){model.cuts++;model.cut=0;aligned=false;tone(310,.15);if(state==='practice'||model.cuts===2){splitTime=time;complete()}else note('First cut done. Return to START for the second.')}}else if(distance(p,target)>.105)aligned=false}
+        if(aligned){const k=range((p.y-start.y)/(end.y-start.y));if(Math.abs(p.x-(start.x+(end.x-start.x)*k))<.052&&k<q+.30){model.cut=Math.max(k,q);if(k-q>.035)burst(p.x,p.y,1);if(k>=.97){model.cuts++;model.cut=0;aligned=false;tone(310,.15);if(state==='practice'||model.cuts===2){splitTime=time;complete()}else note('First cut done. Return to START for the second.')}}else if(distance(p,target)>.105){if(state==="active")supervisor.fault(4);aligned=false}}
       }
     }
     wasPressed=p.pressed;
@@ -793,7 +796,7 @@ window.openFactory = async function openFactory(root) {
     txt(recognition,micText||(mode==='pointer'?(aim.pressed?'Holding · drag to move':'Mouse / touch ready'):(hand?(held&&hand.pinch&&stage===1&&inside(aim)?'Perfect! Release your fingers':hand.pinch?'Pinch recognized':hand.open?'Open palm recognized':'Hand detected'):'Waiting for your hand')));
     if(time>noticeUntil)txt(objective,['Catch three of each sweet ingredient.','Choose a frosting and place three toppings.','Light every wick.','Make a wish.','Serve one slice.','Celebrate Order No. 19.'][stage]);
   }
-  function update(dt,now){
+  let wickAttempt=false;function update(dt,now){
     age+=dt;
     if(state==='calibration'){mirrorUpdate(dt,now);return}
     if(state==='lost'){if(hand&&now-lastSeen<300){heldTime+=dt;if(heldTime>.42)resume()}else heldTime=0;return}
@@ -805,14 +808,14 @@ window.openFactory = async function openFactory(root) {
     else if(state==='transition'&&age>1){stage++;enter('watch')}
     else if(state==='celebration'){if(age>1&&fireAt===0){fireAt=1;burst(.07,.86,44,'ribbon');burst(.93,.86,44,'ribbon');[523,659,784,1047].forEach((f,i)=>tone(f,.32,i*.15));cue('')}
       if(age>fireAt+.7&&age>2){fireAt=age;burst(.18+Math.random()*.64,.13+Math.random()*.3,24,'ray')}
-      if(age>=5)find('.factory-banner').hidden=false;if(age>8.6)certificate();return}
+      if(age>=5&&find('.factory-banner').hidden){supervisor.zone('quiet');find('.factory-banner').hidden=false;}if(age>8.6)certificate();return}
     if(!isPlay())return;
     if(state==='practice'&&age>1.7)cue('');
     if(stage===0&&state==='active'){spawn-=dt;if(spawn<=0){const needed=sweet.filter((n,i)=>model.counts[i]<3&&!drops.some(d=>d.name===n));const available=needed.length?needed:sweet.filter((n,i)=>model.counts[i]<3);if(available.length){const name=++serial%6===0?(serial%12?'onion':'potato'):available[serial%available.length];drops.push({name,x:miss>=3?range(basket+(Math.random()-.5)*.17,.11,.89):.12+Math.random()*.76,y:-.04,v:miss>=3?.18:.205});}spawn=1.22}
-      for(const d of drops){d.y+=dt*d.v;if(d.y>=.77&&d.y<.865&&Math.abs(d.x-basket)<(miss>=3?.14:.1)){d.used=true;const i=sweet.indexOf(d.name);if(i>=0){model.counts[i]=Math.min(3,model.counts[i]+1);flights.push({...d,t:0});burst(basket,.80,6);tone(570+i*90);miss=0}else{note(d.name==='onion'?'Who invited the onion?':'Potato? Wrong department, chef.');tone(170)}}else if(d.y>1.04){d.used=true;miss++;if(miss===1||miss===3)note(miss===1?'Gravity wins again.':'The basket is doing its best.')}}
+      for(const d of drops){d.y+=dt*d.v;if(d.y>=.77&&d.y<.865&&Math.abs(d.x-basket)<(miss>=3?.14:.1)){d.used=true;const i=sweet.indexOf(d.name);if(i>=0){supervisor.activity();supervisor.say("catch");model.counts[i]=Math.min(3,model.counts[i]+1);flights.push({...d,t:0});burst(basket,.80,6);tone(570+i*90);miss=0}else{supervisor.fault(0);supervisor.say('wrongFood');note(d.name==='onion'?'Who invited the onion?':'Potato? Wrong department, chef.');tone(170)}}else if(d.y>1.04){d.used=true;if(sweet.includes(d.name)&&model.counts[sweet.indexOf(d.name)]<3){const misses=supervisor.fault(0);if(mode!=="camera"||(hand&&now-lastSeen<300))supervisor.say(misses>=3?"repeat":"miss")}miss++;if(miss===1||miss===3)note(miss===1?'Gravity wins again.':'The basket is doing its best.')}}
       drops=drops.filter(d=>!d.used);if(model.counts.every(v=>v===3))complete()}
     if(stage===2){let closest=-1,best=.058;wicks.forEach((p,i)=>{const d=distance(aim,p);if(!model.lit[i]&&(state!=='practice'||i===1)&&d<best){best=d;closest=i}});
-      if(aim.active&&aim.pointing&&closest>=0){if(wick!==closest)dwell=0;wick=closest;dwell+=dt;if(dwell>=.82){model.lit[wick]=true;burst(wicks[wick].x,wicks[wick].y,14);tone(870);dwell=0;wick=-1;if(state==='practice'||model.lit.every(Boolean))complete()}}else{dwell=Math.max(0,dwell-dt*2);if(!dwell)wick=-1}}
+      if(aim.active&&aim.pointing&&closest>=0){if(wick!==closest){if(wickAttempt&&state==="active"&&supervisor.fault(2)>=2)supervisor.say("wick");dwell=0;wickAttempt=false}wick=closest;dwell+=dt;if(dwell>.24)wickAttempt=true;if(dwell>=.82){if(state==="active")supervisor.say("lit");model.lit[wick]=true;wickAttempt=false;burst(wicks[wick].x,wicks[wick].y,14);tone(870);dwell=0;wick=-1;if(state==='practice'||model.lit.every(Boolean))complete()}}else{dwell=Math.max(0,dwell-dt*2);if(!dwell){if(wickAttempt&&state==="active"&&supervisor.fault(2)>=2)supervisor.say("wick");wickAttempt=false;wick=-1}}}
     if(stage===1&&mode==='camera'&&state==='active'&&model.decor.length>=3){openTime=hand?.open&&aim.x>.75&&aim.y>.65&&!held&&now-lastSeen<300?openTime+dt:0;if(openTime>.95)complete()}
     if(stage===5&&mode==='camera'){openTime=hand?.open&&now-lastSeen<300?openTime+dt:0;if(openTime>1.15)complete()}
   }
@@ -948,9 +951,9 @@ window.openFactory = async function openFactory(root) {
   function welcome(){enter('welcome');if(roomImages[6])dialog.style.setProperty('--bakery','url('+roomImages[6]+')');const row=card('The Birthday<br>Cake Factory','<p>Your birthday cake isn’t going to bake itself.</p><p class="fine">Camera Magic runs on your device. No photos or recordings are stored.</p>');btn(row,'Start Baking',()=>{enter('choice');row.replaceChildren();btn(row,'Camera Magic — Recommended',()=>{dialog.hidden=true;camera()});btn(row,'Play Without Camera',()=>{dialog.hidden=true;manual()})})}
   function award(){const lines=['Age · Level 19','Baking Skills · Questionable','Creativity · 100%','Kitchen Damage · Classified','Qualification · Professional Cake Destroyer'];return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 520"><defs><radialGradient id="sheet"><stop stop-color="#fff8dd"/><stop offset="1" stop-color="#ead1a2"/></radialGradient></defs><rect width="820" height="520" fill="url(#sheet)"/><g fill="none" stroke="#9f743e"><rect x="15" y="15" width="790" height="490" rx="6" stroke-width="3"/><rect x="23" y="23" width="774" height="474"/>'+[0,1,2,3].map((_,i)=>'<path transform="translate('+(i%2?797:23)+' '+(i>1?497:23)+') scale('+(i%2?-1:1)+' '+(i>1?-1:1)+')" d="M0 58Q46 62 32 30T64 0M8 8q44 4 37 29Q28 49 23 23"/>').join('')+'</g><g transform="translate(410 80)">'+emblem+'</g><g text-anchor="middle" fill="#512e29" font-family="Georgia,serif"><text x="410" y="149" font-size="27" font-weight="bold">OFFICIALLY CERTIFIED BIRTHDAY CHEF</text><text x="410" y="187" font-size="20">Order No. 19 — Successfully Completed</text>'+lines.map((s,i)=>'<text x="410" y="'+(241+i*33)+'" font-size="22">'+s+'</text>').join('')+'<text x="410" y="453" font-size="23" font-style="italic">Gordon Ramsay has been notified.</text></g></svg>'}
   function certificate(){stopCamera();adventure.preload('night mail lantern');enter('certificate');ended=true;const doc=award(),row=card('Birthday Chef',doc);dialog.classList.add('award');btn(row,'Download Certificate',()=>{const url=URL.createObjectURL(new Blob([doc],{type:'image/svg+xml'})),a=document.createElement('a');a.href=url;a.download='Birthday-Chef-Order-19.svg';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500)});btn(row,'Replay Game',replay);btn(row,'Finish',finish);btn(row,'One Last Thing...',toVerdict).classList.add('to-verdict')}
-  function replay(){tab='Design';chosen='strawberry';activeTier=0;undoStack=[];redoStack=[];selected=moving=null;askClear=false;stopCamera();ended=false;stage=0;saved=fresh();model=saved;cleanInput();face=hand=null;restore=null;mode='pointer';aim.active=false;basket=.5;pointer=null;splitTime=0;serial=miss=0;drops=[];flights=[];sparks=[];dialog.classList.remove('award');prev=0;welcome();cancelAnimationFrame(raf);raf=requestAnimationFrame(frame)}
+  function replay(){supervisor.reset();tab='Design';chosen='strawberry';activeTier=0;undoStack=[];redoStack=[];selected=moving=null;askClear=false;stopCamera();ended=false;stage=0;saved=fresh();model=saved;cleanInput();face=hand=null;restore=null;mode='pointer';aim.active=false;basket=.5;pointer=null;splitTime=0;serial=miss=0;drops=[];flights=[];sparks=[];dialog.classList.remove('award');prev=0;welcome();cancelAnimationFrame(raf);raf=requestAnimationFrame(frame)}
   function finish(){stopCamera();ended=true;cancelAnimationFrame(raf);enter('finished');dialog.classList.remove('award');const row=card('Kitchen closed.','<p>The cake has left the building.</p>');btn(row,'Bake Again',replay);btn(row,'One Last Thing...',toVerdict).classList.add('to-verdict')}
-  function toVerdict(){stopCamera();ended=true;cancelAnimationFrame(raf);app.inert=true;adventure.verdict()}
+  function toVerdict(){stopCamera();ended=true;cancelAnimationFrame(raf);app.inert=true;supervisor.ending(adventure.verdict)}
   window.addEventListener('pagehide',()=>{stopCamera();ended=true;cancelAnimationFrame(raf);audio?.close().catch(()=>{})},{once:true});
   welcome();raf=requestAnimationFrame(frame);
 
@@ -958,7 +961,7 @@ window.openFactory = async function openFactory(root) {
 
 </script><script>
 const app=document.querySelector('#app'),label=document.querySelector('#section');
-function pinScreen(){label.textContent='CASE ACCESS';app.replaceChildren(document.querySelector('#entry').content.cloneNode(true));let code='';let unlocked=false;const art=app.querySelector('.art');const dial=app.querySelector('.dial'),dots=app.querySelector('.dots'),reply=app.querySelector('.reply');function paint(){dots.textContent='●'.repeat(code.length)+'○'.repeat(4-code.length);dots.setAttribute('aria-label',code.length+' of four digits entered')}function enter(k){if(unlocked)return;if(art.dataset.mood==='wrong'){delete art.dataset.mood;reply.textContent='“Give it another go.”'}if(k==='⌫')code=code.slice(0,-1);else code+=k;paint();if(code.length===4){if(code==='1234'){unlocked=true;document.removeEventListener('keydown',keyboard);dial.querySelectorAll('button').forEach(button=>button.disabled=true);art.dataset.mood='right';reply.textContent='“You’re in, chef! Your birthday shift starts now.”';adventure.preload('office clock stamp');setTimeout(adventure.office,1100)}else{code='';paint();art.dataset.mood='wrong';reply.textContent='“Nice try. The cake already tried that one.”'}}}function keyboard(e){if(e.repeat||e.altKey||e.ctrlKey||e.metaKey)return;if(/^\d$/.test(e.key)||e.key==='Backspace'){e.preventDefault();enter(e.key==='Backspace'?'⌫':e.key)}}document.addEventListener('keydown',keyboard);for(const k of '123456789 0⌫'){const el=document.createElement(k===' '?'span':'button');el.textContent=k;if(k!==' ')el.onclick=()=>enter(k);if(k==='⌫')el.setAttribute('aria-label','Delete last digit');dial.append(el)}paint()}
+function pinScreen(){label.textContent='CASE ACCESS';app.replaceChildren(document.querySelector('#entry').content.cloneNode(true));let code='';let unlocked=false;const art=app.querySelector('.art');const dial=app.querySelector('.dial'),dots=app.querySelector('.dots'),reply=app.querySelector('.reply');function paint(){dots.textContent='●'.repeat(code.length)+'○'.repeat(4-code.length);dots.setAttribute('aria-label',code.length+' of four digits entered')}function enter(k){if(unlocked)return;if(art.dataset.mood==='wrong'){delete art.dataset.mood;reply.textContent='“Give it another go.”'}if(k==='⌫')code=code.slice(0,-1);else code+=k;paint();if(code.length===4){if(code==='1234'){supervisor.pin(true);unlocked=true;document.removeEventListener('keydown',keyboard);dial.querySelectorAll('button').forEach(button=>button.disabled=true);art.dataset.mood='right';reply.textContent='“You’re in, chef! Your birthday shift starts now.”';adventure.preload('office clock stamp');setTimeout(adventure.office,1100)}else{code='';paint();supervisor.pin(false);art.dataset.mood='wrong';reply.textContent='“Nice try. The cake already tried that one.”'}}}function keyboard(e){if(e.repeat||e.altKey||e.ctrlKey||e.metaKey)return;if(/^\d$/.test(e.key)||e.key==='Backspace'){e.preventDefault();enter(e.key==='Backspace'?'⌫':e.key)}}document.addEventListener('keydown',keyboard);for(const k of '123456789 0⌫'){const el=document.createElement(k===' '?'span':'button');el.textContent=k;if(k!==' ')el.onclick=()=>enter(k);if(k==='⌫')el.setAttribute('aria-label','Delete last digit');dial.append(el)}paint()}
 pinScreen();
 </script></body></html>
 

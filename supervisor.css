@@ -1,0 +1,426 @@
+/* A separate rail keeps the assistant outside every interactive surface. */
+body.supervised {
+  --rail: clamp(60px, 10dvh, 88px);
+  --space: calc(var(--rail) + env(safe-area-inset-bottom));
+}
+.supervised:not(.factory):not(.story-open) #app {
+  height: calc(100dvh - var(--head, 66px) - var(--space));
+  overflow: auto;
+}
+.supervised .factory-screen {
+  height: calc(100dvh - var(--space));
+}
+.supervised .factory-main .front,
+.supervised .story {
+  bottom: var(--space);
+}
+.supervised .front article {
+  max-height: calc(98dvh - var(--space));
+}
+.supervised .award svg {
+  max-height: calc(72dvh - var(--space));
+}
+#supervisor {
+  position: fixed;
+  z-index: 10020;
+  inset: auto 0 0;
+  height: var(--space);
+  background: linear-gradient(105deg, #251d26, #382631);
+  border-top: 1px solid #bc9458;
+  color: #fce5bb;
+  font:
+    15px/1.25 Georgia,
+    serif;
+}
+#supervisor details {
+  position: absolute;
+  bottom: calc(50% - 16px);
+  right: 8px;
+}
+#supervisor summary,
+#supervisor details button {
+  cursor: pointer;
+  border: 1px solid #bf975e;
+  border-radius: 14px;
+  padding: 7px 11px;
+  background: #30212b;
+  color: #ffe4ab;
+  box-shadow: none;
+  font: 14px Georgia;
+}
+#supervisor details div {
+  position: absolute;
+  right: 0;
+  bottom: 110%;
+  width: 185px;
+  background: #30212b;
+  padding: 14px;
+  border: 1px solid #c89c62;
+  border-radius: 12px;
+}
+#supervisor label {
+  display: block;
+  padding: 7px 0;
+  cursor: pointer;
+}
+#supervisor .quip:not([hidden]) {
+  display: flex;
+  align-items: center;
+  height: var(--rail);
+  max-width: calc(100% - 80px);
+  padding-left: 2vw;
+  gap: 7px;
+}
+#supervisor .actor {
+  position: relative;
+  height: 100%;
+  aspect-ratio: 1;
+  flex: none;
+}
+#supervisor .quip button {
+  background: #fff3d9;
+  color: #36202a;
+  border: 1px solid #e2b871;
+  border-radius: 16px 16px 16px 3px;
+  padding: 6px 12px;
+  box-shadow: none;
+  text-align: left;
+  font: clamp(13px, 1.35vw, 18px)/1.18 Georgia;
+  animation: appear19 0.19s;
+}
+.actor canvas,
+.star19 canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transition: opacity 0.18s;
+}
+.arriving .actor {
+  animation: arrive19 0.44s ease-out;
+}
+.leaving .actor {
+  animation: depart19 0.44s ease-in forwards;
+}
+@keyframes arrive19 {
+  from {
+    translate: -130% 0;
+  }
+  to {
+    translate: 0;
+  }
+}
+.arriving .actor canvas:first-child {
+  animation: turn19 0.42s step-end;
+}
+@keyframes turn19 {
+  from {
+    scale: -1 1;
+  }
+  to {
+    scale: 1;
+  }
+}
+@keyframes depart19 {
+  to {
+    translate: -160% 0;
+  }
+}
+@keyframes appear19 {
+  from {
+    opacity: 0;
+  }
+}
+#credits19 {
+  position: fixed;
+  inset: 0;
+  z-index: 11000;
+  overflow: hidden;
+  text-align: center;
+  color: #f3ddb0;
+  font: clamp(17px, 2vw, 24px)/1.5 Georgia;
+  animation: appear19 0.65s;
+  background: radial-gradient(ellipse at center, #211b20, #060609 74%);
+}
+#credits19:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.085;
+  background: url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg' width='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.8'/%3E%3C/filter%3E%3Cpath filter='url(%23n)' opacity='.8' d='M0 0h160v160H0z'/%3E%3C/svg%3E");
+}
+#credits19 .titles,
+.aside19 {
+  position: absolute;
+  top: 48%;
+  left: 50%;
+  translate: -50% -50%;
+  width: min(90%, 900px);
+}
+#credits19 small {
+  letter-spacing: 0.32em;
+  font: 12px Georgia;
+  letter-spacing: 0.3em;
+}
+#credits19 h1 {
+  font: clamp(46px, 10vw, 132px)/1.1 Georgia;
+  letter-spacing: 0.045em;
+  margin: 22px 0 32px;
+}
+#credits19 p {
+  margin: 0;
+  color: #e0d8cd;
+  font-style: italic;
+}
+#credits19[class] .titles {
+  display: none;
+}
+#credits19 button {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  color: #eee1cb;
+  background: #18151bcc;
+  border: 1px solid #ffffff40;
+  box-shadow: none;
+  font: 14px Georgia;
+}
+.aside19 {
+  top: 28%;
+  font-size: clamp(25px, 4vw, 54px);
+}
+.star19 {
+  position: absolute;
+  width: min(44vh, 62vw, 390px);
+  aspect-ratio: 1;
+  bottom: 7%;
+  left: 100%;
+  transition:
+    left 0.72s ease-in-out,
+    rotate 0.5s;
+}
+.peek .star19 {
+  left: 100%;
+  translate: -60%;
+  rotate: -19deg;
+  animation: peek19 0.75s ease-out;
+}
+@keyframes peek19 {
+  from {
+    translate: 0;
+    rotate: 0deg;
+  }
+}
+.inside .star19 {
+  left: 50%;
+  translate: -50%;
+}
+.cross .star19,
+.tug .star19,
+.open .star19 {
+  left: 3%;
+  translate: 0;
+}
+.tug .star19 {
+  animation: tug19 0.26s ease-in-out 2;
+}
+@keyframes tug19 {
+  50% {
+    transform: translateX(5%) rotate(4deg);
+  }
+}
+.velvet {
+  position: absolute;
+  inset: 0;
+  transform: translateX(-101%);
+  border-right: 7px double #d8aa5a;
+  background:
+    linear-gradient(#1d0510aa, transparent 40%, #18061288),
+    repeating-linear-gradient(
+      90deg,
+      #260913,
+      #772234 4%,
+      #3b0b20 7%,
+      #160810 10%
+    );
+  transition: transform 0.58s;
+}
+.tug .velvet {
+  transform: translateX(-96%);
+}
+#credits19.open {
+  background: none;
+}
+#credits19.open:before {
+  display: none;
+}
+.open .velvet {
+  width: 4%;
+  transform: translateX(0);
+  transition: none;
+  animation: draw19 1.12s ease-in-out forwards;
+}
+.open .star19 {
+  left: 104%;
+  transition: left 1.12s ease-in-out;
+}
+#credits19.open:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse, #211b20, #060609 74%);
+  animation: reveal19 1.12s ease-in-out forwards;
+  z-index: -1;
+}
+@keyframes draw19 {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(101vw);
+  }
+}
+@keyframes reveal19 {
+  from {
+    translate: 4%;
+  }
+  to {
+    translate: 105%;
+  }
+}
+#credits19.open.textOnly:after {
+  animation: fade19 1s forwards;
+}
+.open.textOnly .velvet {
+  display: none;
+}
+@keyframes fade19 {
+  to {
+    opacity: 0;
+  }
+}
+@media (max-width: 500px) {
+  #supervisor .quip button {
+    font-size: 13px;
+    padding: 4px 7px;
+  }
+  .supervised {
+    --rail: 76px !important;
+  }
+}
+@media (max-height: 510px) {
+  body.supervised {
+    --rail: 46px;
+  }
+  #supervisor .quip button {
+    font-size: 13px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #supervisor *,
+  #credits19,
+  #credits19 * {
+    animation: none !important;
+    transition: none !important;
+  }
+  #credits19.open:after {
+    animation: fade19 0.2s forwards;
+  }
+}
+
+#supervisor:has(.quip[hidden]):before {
+  content: "ORDER  19   /   SUPERVISOR ON BREAK";
+  position: absolute;
+  left: 3vw;
+  top: 50%;
+  translate: 0 -50%;
+  font: 11px monospace;
+  letter-spacing: 0.14em;
+  color: #c6ad91;
+}
+#supervisor.off:before {
+  content: "ASSISTANT OFF" !important;
+}
+@media (max-width: 360px) {
+  #supervisor:has(.quip[hidden]):before {
+    font-size: 9px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .open .velvet,
+  .open .star19 {
+    display: none;
+  }
+}
+@media (min-width: 621px) and (max-height: 850px) {
+  .supervised:not(.factory) #app {
+    padding-top: 12px;
+  }
+  .intro h1 {
+    font-size: clamp(36px, 7.5vh, 62px);
+    margin-bottom: 10px;
+  }
+  .intro {
+    margin-bottom: 12px;
+  }
+  .keypanel {
+    padding-block: 16px;
+  }
+}
+@media (orientation: landscape) and (max-height: 510px) {
+  .intro {
+    display: none;
+  }
+  .pin {
+    max-width: 670px;
+    margin: auto;
+  }
+  .keypanel {
+    padding: 5px;
+  }
+  .dial button {
+    padding: 2px;
+  }
+  .keypanel h2,
+  .keypanel p {
+    margin: 2px;
+  }
+  .art {
+    max-height: 245px;
+  }
+}
+.star19 {
+  transition:
+    left 0.72s ease-in-out,
+    translate 0.72s ease-in-out,
+    rotate 0.5s;
+}
+#supervisor[data-side="right"] .quip {
+  margin-left: auto;
+  margin-right: 75px;
+  justify-content: flex-start;
+  flex-direction: row-reverse;
+}
+#supervisor[data-side="right"] .actor {
+  scale: -1 1;
+}
+#supervisor[data-side="right"] .arriving .actor {
+  animation-name: fromRight19;
+}
+#supervisor[data-side="right"] .leaving .actor {
+  animation-name: toRight19;
+}
+@keyframes fromRight19 {
+  from {
+    translate: 240% 0;
+  }
+}
+@keyframes toRight19 {
+  to {
+    translate: 240% 0;
+  }
+}
+#supervisor [data-pose="point"] {
+  scale: -1 1;
+}
