@@ -50,15 +50,25 @@ with sync_playwright() as pw:
         assert page.evaluate("peak()") < .001
         count = page.evaluate("""async()=>{
           const cache=new Map(), entries=Object.values(catLines);
+          // These takes have a loud extra sound after a short silence.
+          // Guard the actual decoded boundary even if timings are edited.
+          const trimmed=new Set(['0:2.75804','0:7.87417','1:2.55146',
+            '2:9.27908','2:11.49617','4:9.61429','5:5.33571']);
           for(const [id,t,d] of entries){
             if(!cache.has(id)){
               const r=await fetch('voice/'+id+'.mp3');
               cache.set(id,await adventure.audio.decodeAudioData(await r.arrayBuffer()))
             }
-            const b=cache.get(id),pcm=b.getChannelData(0);
-            if(t+d>b.duration||!pcm.subarray(t*b.sampleRate,(t+d)*b.sampleRate).some(x=>Math.abs(x)>.05))
+            const b=cache.get(id),pcm=b.getChannelData(0),start=t+catOffset(id,b);
+            if(start+d>b.duration||!pcm.subarray(start*b.sampleRate,(start+d)*b.sampleRate).some(x=>Math.abs(x)>.05))
               throw Error('Invalid clip '+id+' at '+t)
+            if(trimmed.delete(id+':'+t)){
+              const end=Math.floor((start+d)*b.sampleRate);
+              if(pcm.subarray(end-.020*b.sampleRate,end).some(x=>Math.abs(x)>.002))
+                throw Error('Expected quiet ending at '+id+':'+t)
+            }
           }
+          if(trimmed.size)throw Error('Missing trimmed takes')
           return entries.length
         }""")
         assert count == 34

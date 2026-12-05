@@ -58,14 +58,14 @@ supervisor = (() => {
   function hush() {
     serial++;
     if (source) {
-      try {
-        source.stop();
-      } catch {}
-      source.disconnect();
-      source = null;
+      // Release interrupted syllables without a discontinuity at the speaker.
+      const { node, release } = source;
+      const t = node.context.currentTime;
+      release.gain.setValueAtTime(1, t);
+      release.gain.linearRampToValueAtTime(0, t + 0.012);
+      node.stop(t + 0.013);
+      source = meter = null;
     }
-    meter?.disconnect();
-    meter = null;
     if (utterance) {
       speechSynthesis.cancel();
       utterance = null;
@@ -80,19 +80,29 @@ supervisor = (() => {
     const buffer = entry && (await bank(entry[0]));
     if (token !== serial || !audible()) return;
     if (buffer && a.state === "running") {
-      const node = (source = a.createBufferSource());
+      const node = a.createBufferSource();
+      const envelope = a.createGain(), release = a.createGain();
+      const analyser = a.createAnalyser();
+      source = { node, release };
+      meter = analyser;
+      analyser.fftSize = 512;
       node.buffer = buffer;
-      meter = a.createAnalyser();
-      meter.fftSize = 512;
-      node.connect(meter).connect(adventure.output);
+      // Leave headroom for game effects and soften only the edges of the take.
+      const start = a.currentTime + 0.01, end = start + entry[2];
+      envelope.gain.setValueAtTime(0, start);
+      envelope.gain.linearRampToValueAtTime(0.8, start + 0.005);
+      envelope.gain.setValueAtTime(0.8, end - 0.055);
+      envelope.gain.linearRampToValueAtTime(0, end - 0.001);
+      node.connect(envelope).connect(release).connect(analyser).connect(adventure.output);
       node.onended = () => {
-        if (source === node) {
-          node.disconnect();
-          meter.disconnect();
-          source = meter = null;
-        }
+        node.disconnect();
+        envelope.disconnect();
+        release.disconnect();
+        analyser.disconnect();
+        if (source?.node === node) source = meter = null;
       };
-      node.start(0, entry[1], entry[2]);
+      const offset = window.catOffset(entry[0], buffer);
+      node.start(start, entry[1] + offset, entry[2]);
       return;
     }
     if ("speechSynthesis" in window) {
