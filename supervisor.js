@@ -40,7 +40,7 @@ supervisor = (() => {
     const a = adventure.audio;
     if (!a || !audible()) return Promise.resolve(null);
     if (!banks.has(id)) {
-      const pending = fetch("voice/" + id + ".mp3?v=comedy1", {
+      const pending = fetch("voice/" + id + ".mp3?v=payroll", {
         signal: AbortSignal.timeout?.(10000),
       })
         .then((r) => {
