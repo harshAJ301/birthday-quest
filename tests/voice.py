@@ -23,6 +23,8 @@ with sync_playwright() as pw:
         page.on("pageerror", lambda e: errors.append(str(e)))
         page.route("https://**", lambda route: route.abort())
         page.goto(url)
+        if mobile:
+            page.tap(".continueMobile")
         assert page.evaluate("adventure.sound")
         digit = page.locator(".dial button").first
         press = digit.tap if mobile else digit.click
@@ -34,6 +36,10 @@ with sync_playwright() as pw:
         }""")
         for _ in range(3):
             press()
+        # The entrance randomly schedules the cat on failure one or two.
+        if page.is_hidden(".quip"):
+            for _ in range(4):
+                press()
         page.wait_for_timeout(700)
         peak = page.evaluate("""async()=>{let p=0;for(let i=0;i<24;i++){
           p=Math.max(p,peak());await new Promise(r=>setTimeout(r,30))
@@ -63,6 +69,9 @@ with sync_playwright() as pw:
         # Muted visits still count, even after a bakery replay.
         for _ in range(3):
             press()
+        if page.is_hidden(".quip"):
+            for _ in range(4):
+                press()
         page.wait_for_timeout(550)
         assert page.is_visible(".quip button")
         page.click(".quip button")
