@@ -124,6 +124,8 @@ const adventure=(()=>{
   const responses=['Unexpected positive feedback. Investigation reopened.','Officially certified. Certificate not included.','Refund request rejected. Time is non-refundable.','Unfortunately, the developer is operating without supervision.'];
   // Only mounted after the bakery has released its media tracks.
   let draft='',busy=false,finished=false,stopLake=()=>{},musicTimer,bus,beat=0;
+  let speaking=false;
+  function duck(value){speaking=value;if(bus&&ctx&&enabled)bus.gain.setTargetAtTime(value?.012:finished?.085:.055,ctx.currentTime,.15)}
   function music(){
     clearTimeout(musicTimer);
     if(!ctx||!enabled||!scene?.matches('.night')||document.hidden){
@@ -131,7 +133,7 @@ const adventure=(()=>{
       return;
     }
     if(!bus){bus=ctx.createGain();bus.gain.value=0;bus.connect(output)}
-    bus.gain.setTargetAtTime(finished?.085:.055,ctx.currentTime,.6);
+    bus.gain.setTargetAtTime(speaking?.012:finished?.085:.055,ctx.currentTime,.6);
     // Original slow piano-like arpeggio, with a soft detuned harmonic.
     const f=[293.66,440,554.37,659.25,493.88,440,329.63,392,493.88,587.33,440,369.99][beat%12];
     for(const [hz,amp,attack] of [[f,.56,.09],[f*2.003,.11,.14],[f/2,.24,.42]]){
@@ -247,7 +249,8 @@ const adventure=(()=>{
     '<small>TIME REFUND &nbsp; · &nbsp; RECEIPT 019</small><strong class="seal19">REJECTED</strong>',
     '<i class="alarm"></i><small>OFFICIAL SUPERVISION NOTICE</small><strong>Supervisor vacancy still open</strong>'
   ];
-  function question(){
+  function question(){supervisor.review(renderQuestion)}
+  function renderQuestion(){
     supervisor.zone('vote');
     rustle();
     show(`<article class="letter ballot">${tag('Case 019   /   Final ruling')}<h2>THE BIRTHDAY VERDICT</h2>
@@ -256,7 +259,7 @@ const adventure=(()=>{
       <div class="response" role="status"></div><div class="exhibit" aria-hidden="true"></div>
       ${button('feedback','Continue')}<small class="optional">Optional. You can continue without voting.</small></article>`);
     $('.votes').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.textContent===selected));
-    if(selected)catchup(votes.indexOf(selected),false);supervisor.say('verdict');
+    if(selected)catchup(votes.indexOf(selected),false);
   }
   function catchup(i,animate){
     $('.response').textContent=responses[i];
@@ -270,10 +273,11 @@ const adventure=(()=>{
   function vote(b){
     const next=b.textContent;selected=selected===next?'':next;
     $('.votes').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.textContent===selected));
-    if(selected)catchup(votes.indexOf(selected),true);
+    if(selected){const i=votes.indexOf(selected);catchup(i,true);supervisor.reaction(i)}
     else{$('.response').textContent='';$('.exhibit').replaceChildren()}
   }
-  function feedback(){
+  function feedback(){supervisor.form(renderFeedback)}
+  function renderFeedback(){
     supervisor.zone('quiet');
     rustle();
     show(`<article class="letter notepaper">${tag('Correspondence   /   Optional')}
@@ -311,6 +315,9 @@ const adventure=(()=>{
   async function skip(){
     if(finished)return;
     epoch++;request?.abort();request=null;selected=draft='';finished=true;busy=false;
+    supervisor.goodbye(lantern);
+  }
+  async function lantern(){
     desk.inert=true;fx(desk,[{opacity:1},{opacity:0,transform:'translateY(25px)'}],550);await wait(540);
     desk.inert=false;music();
     show('<h1 class="wish">Make one last wish.</h1>'+button('release','<span class="wick19"><img src="scenes/lantern.webp" alt=""></span><span>Click the lantern to release it.</span>','object lantern'));
@@ -327,5 +334,5 @@ const adventure=(()=>{
   window.addEventListener('pagehide',()=>{if(scene?.matches('.night')){epoch++;request?.abort();stopLake();selected=draft='';const t=$('textarea');if(t)t.value=''}});
   window.addEventListener('pageshow',e=>{if(e.persisted&&scene?.matches('.night')){scene.remove();scene=null;verdict()}});
   const actions={report,appeal,plead,letter,vote,send,skip,release,question,feedback,back,restart,bake:()=>{supervisor.zone('quiet');dispose();openFactory(app)},sound:b=>{unlock();setSound(!enabled);key()}};
-  return {office,verdict,preload,toggle:actions.sound,get sound(){return enabled},set sound(v){setSound(v)},unlock,get output(){return output},get audio(){return ctx}};
+  return {office,verdict,duck,preload,toggle:actions.sound,get sound(){return enabled},set sound(v){setSound(v)},unlock,get output(){return output},get audio(){return ctx}};
 })();

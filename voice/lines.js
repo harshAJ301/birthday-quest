@@ -107,5 +107,5 @@ window.catLines = {
 // Detect padding from each bank's original PCM length, independent of browser.
 window.catOffset = (id, buffer) => {
   const seconds = [10.83783, 13.43004, 13.22596, 11.61983, 14.57633, 8.80996, 7.03142];
-  return buffer.duration - seconds[id] > 0.04 ? 1105 / 24000 : 0;
+  return buffer.duration - (seconds[id] ?? window.bankLengths[id]) > 0.04 ? 1105 / 24000 : 0;
 };

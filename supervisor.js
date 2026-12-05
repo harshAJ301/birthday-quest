@@ -40,7 +40,9 @@ supervisor = (() => {
     const a = adventure.audio;
     if (!a || !audible()) return Promise.resolve(null);
     if (!banks.has(id)) {
-      const pending = fetch("voice/" + id + ".mp3?v=comedy1")
+      const pending = fetch("voice/" + id + ".mp3?v=comedy1", {
+        signal: AbortSignal.timeout?.(10000),
+      })
         .then((r) => {
           if (!r.ok) throw Error("voice");
           return r.arrayBuffer();
@@ -55,7 +57,10 @@ supervisor = (() => {
     }
     return banks.get(id);
   }
+  let settleSpeech;
   function hush() {
+    settleSpeech?.();
+    settleSpeech = null;
     serial++;
     if (source) {
       // Release interrupted syllables without a discontinuity at the speaker.
@@ -81,20 +86,31 @@ supervisor = (() => {
     if (token !== serial || !audible()) return;
     if (buffer && a.state === "running") {
       const node = a.createBufferSource();
-      const envelope = a.createGain(), release = a.createGain();
+      const envelope = a.createGain(),
+        release = a.createGain();
       const analyser = a.createAnalyser();
       source = { node, release };
       meter = analyser;
       analyser.fftSize = 512;
       node.buffer = buffer;
       // Leave headroom for game effects and soften only the edges of the take.
-      const start = a.currentTime + 0.01, end = start + entry[2];
+      const start = a.currentTime + 0.01,
+        end = start + entry[2];
       envelope.gain.setValueAtTime(0, start);
       envelope.gain.linearRampToValueAtTime(0.8, start + 0.005);
       envelope.gain.setValueAtTime(0.8, end - 0.055);
       envelope.gain.linearRampToValueAtTime(0, end - 0.001);
-      node.connect(envelope).connect(release).connect(analyser).connect(adventure.output);
+      node
+        .connect(envelope)
+        .connect(release)
+        .connect(analyser)
+        .connect(adventure.output);
+      const finished = new Promise((resolve) => {
+        settleSpeech = resolve;
+      });
+      const complete = settleSpeech;
       node.onended = () => {
+        complete();
         node.disconnect();
         envelope.disconnect();
         release.disconnect();
@@ -103,7 +119,7 @@ supervisor = (() => {
       };
       const offset = window.catOffset(entry[0], buffer);
       node.start(start, entry[1] + offset, entry[2]);
-      return;
+      return finished;
     }
     if ("speechSynthesis" in window) {
       const u = (utterance = new SpeechSynthesisUtterance(text));
@@ -114,10 +130,16 @@ supervisor = (() => {
         speechSynthesis
           .getVoices()
           .find((v) => v.localService && /^en[-_]/i.test(v.lang)) || null;
+      const finished = new Promise((resolve) => {
+        settleSpeech = resolve;
+      });
+      const complete = settleSpeech;
       u.onend = u.onerror = () => {
+        complete();
         if (utterance === u) utterance = null;
       };
       speechSynthesis.speak(u);
+      return finished;
     }
   }
   function mouth() {
@@ -378,11 +400,11 @@ supervisor = (() => {
     pick = (a) => a[Math.floor(Math.random() * a.length)];
   const plan = {
     office: pick(["report", "appeal", "approve"]),
-    early: Math.random() < 0.62,
+    early: true,
     mirror: Math.random() < 0.45,
     catchAt: pick([2, 3, 4, 5]),
     toppingAt: pick([1, 2, 3, Infinity]),
-    finish: pick(["slice", "celebration", "award"]),
+    finish: pick(["slice", "celebration"]),
   };
   const routines = {
     pin: ["peekIn", "side", "roll", "duck"],
@@ -408,9 +430,21 @@ supervisor = (() => {
       now() - lastVisit < 12000
     )
       return;
+    if (
+      ["early", "decor", "finish"].includes(slot) &&
+      ["early", "decor", "finish"].filter((k) => used.has(k)).length >= 2
+    )
+      return;
     if (!claim(slot)) return;
     lastVisit = now();
-    const [pose, s] = pick(choices),
+    const extras = window.performances.early
+      .filter(([, event]) => event === key || event === slot)
+      .map(([pose, , text]) => [pose, text]);
+    if (slot === "finish")
+      extras.push(["fold", "One day, I'll get paid. Probably."]);
+    const [pose, s] = pick(
+        extras.length && Math.random() < 0.65 ? extras : choices,
+      ),
       [entrance, first, exitPose, exit] = routines[slot];
     const duration = window.catLines?.[s]?.[2] || 2.5;
     quip.hidden = false;
@@ -423,22 +457,28 @@ supervisor = (() => {
     if (window.catLines?.[s]) void bank(window.catLines[s][0]);
     layout();
     act(actor, first, slow);
+    let spoken;
     later(450, () => {
       act(actor, pose, slow);
       line.style.visibility = "";
       layout();
-      speak(s);
+      spoken = speak(s);
     });
     // A second acting beat lands on the punchline, within the same visit.
     later(450 + duration * 610, () =>
       act(actor, exitPose === pose ? "flat" : exitPose, slow),
     );
-    later(450 + Math.max(3200, duration * 1000 + 440, s.length * 62), () => {
-      line.style.visibility = "hidden";
-      quip.className = "quip " + exit;
-      if (["scurry", "retreat"].includes(exit)) act(actor, "walk", slow);
-      later(460, clear);
-    });
+    later(
+      450 + Math.max(3200, duration * 1000 + 440, s.length * 62),
+      async () => {
+        await spoken;
+        if (quip.hidden || quip.dataset.visit !== slot) return;
+        line.style.visibility = "hidden";
+        quip.className = "quip " + exit;
+        if (["scurry", "retreat"].includes(exit)) act(actor, "walk", slow);
+        later(460, clear);
+      },
+    );
   }
   let catches = 0,
     toppings = 0,
@@ -457,8 +497,7 @@ supervisor = (() => {
   function say(key) {
     if (["report", "appeal", "approve"].includes(key)) {
       if (key === plan.office || key === "approve") visit("office", key);
-    } else if (key === "verdict") visit("verdict", key);
-    else if (key === "place" || key === "many") {
+    } else if (key === "place" || key === "many") {
       if (++toppings === plan.toppingAt || key === "many") visit("decor", key);
     } else if (plan.early) {
       if (key === "catch" && ++catches === plan.catchAt)
@@ -480,7 +519,6 @@ supervisor = (() => {
       visit("finish", "slice");
     if (s === "celebration" && plan.finish !== "award")
       visit("finish", !tracked && !errors.some(Boolean) ? "perfect" : "slice");
-    if (s === "certificate") visit("finish", "award");
   }
   // Animate small regions of the atlas at 20 Hz. No work runs between visits.
   const poses =
@@ -580,12 +618,14 @@ supervisor = (() => {
                 : 0) +
               (i === 15 ? beat * 3 : 0);
             const paw =
-              i === 5
-                ? 8 *
-                  (1 + Math.cos(t * 13)) *
-                  0.5 *
-                  Math.max(0, 1 - Math.abs(v - 88) / 22)
-                : 0;
+              i === 12
+                ? 5 * Math.sin(t * 10) * Math.max(0, 1 - Math.abs(v - 81) / 18)
+                : i === 5
+                  ? 8 *
+                    (1 + Math.cos(t * 13)) *
+                    0.5 *
+                    Math.max(0, 1 - Math.abs(v - 88) / 22)
+                  : 0;
             const gaze =
               i === 9
                 ? 3 * Math.sin(t * 5) * Math.max(0, 1 - Math.abs(v - eye) / 12)
@@ -654,95 +694,297 @@ supervisor = (() => {
           ctx.fill();
           ctx.restore();
         }
-        if (!still) setTimeout(draw, light || slow ? 100 : 50);
+        if (!still || (host === puppet && scene))
+          setTimeout(draw, light || slow || still ? 100 : 50);
       }
       draw();
     }
     if (atlas.naturalWidth) start();
     else atlas.addEventListener("load", start, { once: true });
   }
+  // One actor stays mounted throughout the review, including the quiet form.
+  let reviewStarted = false,
+    reviewVisible = false,
+    formPlayed = false;
+  const stage = document.createElement("section");
+  stage.className = "theatre19";
+  stage.innerHTML = `<div class="drape"></div><div class="credits"><small>EXPERIENCE COMPLETED</small><h1>THE END.</h1><p>Thank you for wasting your valuable time.</p><p>You may now return to your regularly scheduled nonsense.</p></div>
+    <div class="company"><div class="player"><div class="puppet"></div><div class="props" aria-hidden="true"></div></div><p class="subtitle" aria-live="polite"></p></div>
+    <nav><button class="volume19"></button><button class="skip19">Skip Scene</button></nav>`;
+  const player = stage.querySelector(".player"),
+    puppet = stage.querySelector(".puppet"),
+    props = stage.querySelector(".props"),
+    caption = stage.querySelector(".subtitle"),
+    skipButton = stage.querySelector(".skip19"),
+    volumeButton = stage.querySelector(".volume19");
+  const labels = {
+    bill: "Electricity bill",
+    resignation: "I resign",
+    pocket: "I resign",
+    complaint: "PAY THE CAT",
+    form: "Complaint form",
+    open: "Performance review",
+    stamp: "APPROVED",
+  };
+  function prop(type, style = type, title = "") {
+    const el = document.createElement("span");
+    el.className = "item " + style;
+    const img = new Image();
+    img.alt = "";
+    img.src =
+      type === "calculator"
+        ? "checkpoint/calculator.webp"
+        : type === "stamp"
+          ? "scenes/stamp.webp"
+          : "scenes/prop-" + type + ".webp";
+    el.append(img);
+    if (title) {
+      const b = document.createElement("b");
+      b.textContent = title;
+      el.append(b);
+    }
+    props.append(el);
+    return el;
+  }
+  function gesture(pose, action) {
+    player.classList.remove("pulling");
+    player.dataset.action = action;
+    player.dataset.pose = pose;
+    act(puppet, pose);
+    props.replaceChildren();
+    if (["glasses", "slam", "open", "remove", "close"].includes(action)) {
+      prop("folder");
+      prop("glasses");
+    }
+    if (action === "folder") prop("folder");
+    if (["cake", "steal", "exitCake", "inspectCake", "drop"].includes(action))
+      prop("cake");
+    if (
+      [
+        "search",
+        "bill",
+        "resignation",
+        "pocket",
+        "complaint",
+        "scatter",
+        "rain",
+        "found",
+      ].includes(action)
+    )
+      prop("pile");
+    if (labels[action]) prop("sheet", "paper", labels[action]);
+    if (action === "stamp") prop("stamp");
+    if (action === "calculator") prop("calculator");
+    if (["found", "mail", "rain", "dust", "closer", "deliver"].includes(action))
+      prop("mail");
+    if (["scatter", "rain", "drop", "search"].includes(action)) {
+      for (let i = 0; i < 8; i++) {
+        const paper = prop("sheet", "flying");
+        paper.style.setProperty("--dx", (i % 2 ? 1 : -1) * (36 + i * 11) + "%");
+        paper.style.setProperty(
+          "--spin",
+          (i % 2 ? 1 : -1) * (30 + i * 29) + "deg",
+        );
+        paper.style.animationDelay = i * 65 + "ms";
+      }
+    }
+    if (action === "tear")
+      props.insertAdjacentHTML("beforeend", '<i class="tear"></i>');
+  }
+  function refreshVolume() {
+    volumeButton.textContent =
+      adventure.sound && !mute.checked ? "Sound on" : "Sound off";
+  }
+  volumeButton.onclick = () => {
+    const enable = !adventure.sound || mute.checked;
+    if (enable && mute.checked) {
+      mute.checked = false;
+      mute.onchange();
+    }
+    adventure.unlock();
+    adventure.sound = enable;
+    refreshVolume();
+  };
+  function dismiss() {
+    stage.remove();
+    puppet.replaceChildren();
+    props.replaceChildren();
+    document.querySelector(".story")?.removeAttribute("inert");
+  }
+  function idle() {
+    const desk = document.querySelector(".story .desk");
+    if (!reviewVisible || !desk) {
+      dismiss();
+      return;
+    }
+    stage.className = "theatre19 resting";
+    caption.textContent = "";
+    gesture("neutral", "glasses");
+    desk.prepend(stage);
+    document.querySelector(".story").inert = false;
+    desk.focus({ preventScroll: true });
+  }
+  function perform(key, done, visible) {
+    if (scene) return;
+    zone("quiet");
+    if (!visible && key !== "ending") {
+      done();
+      return;
+    }
+    const controller = new AbortController(),
+      signal = controller.signal;
+    scene = stage;
+    adventure.duck(true);
+    document.body.append(stage);
+    const story = document.querySelector(".story");
+    if (story) story.inert = true;
+    stage.className = "theatre19 " + key;
+    stage.dataset.scene = key;
+    stage.classList.toggle("textOnly", !visible);
+    caption.textContent = "";
+    stage.classList.toggle("creditsOnly", key === "ending");
+    refreshVolume();
+    skipButton.focus({ preventScroll: true });
+    const wait = (ms) =>
+      new Promise((resolve) => {
+        const finish = () => {
+          clearTimeout(timer);
+          signal.removeEventListener("abort", finish);
+          resolve();
+        };
+        const timer = setTimeout(finish, ms);
+        signal.addEventListener("abort", finish, { once: true });
+      });
+    function finish() {
+      if (signal.aborted) return;
+      controller.abort();
+      stopSound();
+      stage
+        .getAnimations({ subtree: true })
+        .forEach((animation) => animation.cancel());
+      scene = null;
+      adventure.duck(false);
+      if (story) story.inert = false;
+      if (!reviewVisible || key === "bye") dismiss();
+      done();
+    }
+    skipButton.onclick = finish;
+    document.addEventListener(
+      "keydown",
+      (e) => {
+        if (e.key === "Escape") {
+          e.preventDefault();
+          finish();
+        }
+      },
+      { signal },
+    );
+    const cues = window.performances[key];
+    const preload = (i) => {
+      if (visible && cues[i]) void bank(window.catLines[cues[i][2]][0]);
+    };
+    async function play() {
+      preload(0);
+      if (key === "ending") {
+        closingChord();
+        await wait(3300);
+        if (signal.aborted) return;
+        stage.classList.remove("creditsOnly");
+      }
+      for (const [i, [pose, action, text]] of cues.entries()) {
+        if (signal.aborted) return;
+        preload(i + 1);
+        if (visible) gesture(pose, action);
+        if (action === "offstage") {
+          caption.textContent = "";
+          await wait(600);
+          if (signal.aborted) return;
+        }
+        caption.textContent = text;
+        const duration = window.catLines[text][2] * 1000;
+        const reading = Math.max(940, duration, text.length * 42);
+        await Promise.all([wait(reading), visible ? speak(text) : null]);
+        if (signal.aborted) return;
+        if (visible && action === "exitCake") {
+          act(puppet, "walk");
+          player.dataset.action = "walkingOut";
+        }
+        if (visible && action === "curtain") player.classList.add("pulling");
+        await wait(
+          {
+            stare: 950,
+            sigh: 650,
+            scratch: 520,
+            pocket: 400,
+            leave: 420,
+            exitCake: 850,
+            peekExit: 850,
+          }[action] || 145,
+        );
+        if (signal.aborted) return;
+      }
+      if (key === "ending" && !reduced.matches) {
+        stage.animate([{ opacity: 1 }, { opacity: 0 }], {
+          duration: 350,
+          fill: "forwards",
+        });
+        await wait(350);
+      }
+      finish();
+    }
+    play().catch((error) => {
+      console.error(error);
+      finish();
+    });
+  }
   function ending(done) {
     if (scene) return;
     slow = false;
-    zone("quiet");
-    const film = (scene = document.createElement("section")),
-      wantsCat = show.checked;
-    let cat = false;
-    film.id = "credits19";
-    film.setAttribute("role", "dialog");
-    film.setAttribute("aria-label", "Closing credits");
-    film.innerHTML =
-      '<div class="velvet"></div><div class="titles"><small>EXPERIENCE COMPLETED</small><h1>THE END.</h1><p>Thank you for wasting your valuable time.</p><p>You may now return to your regularly scheduled nonsense.</p></div><div class="aside19" aria-live="polite"></div><div class="star19"></div><button>Skip Animation</button>';
-    document.body.append(film);
-    const star = film.querySelector(".star19"),
-      msg = film.querySelector(".aside19"),
-      skip = film.lastChild;
-    let opened = false;
-    const jobs = [],
-      at = (ms, f) => jobs.push(setTimeout(f, ms));
-    function reveal() {
-      if (opened) return;
-      opened = true;
-      done();
-      document.querySelector(".story")?.setAttribute("inert", "");
-    }
-    function finish() {
-      jobs.forEach(clearTimeout);
-      stopSound();
-      film.remove();
-      scene = null;
-      reveal();
-      const story = document.querySelector(".story");
-      story?.removeAttribute("inert");
-      story?.querySelector(".desk")?.focus({ preventScroll: true });
-      document.removeEventListener("keydown", escape);
-    }
-    function escape(e) {
-      if (e.key === "Escape") finish();
-    }
-    document.addEventListener("keydown", escape);
-    const toggle = document.createElement("button");
-    toggle.className = "filmSound";
-    toggle.textContent = adventure.sound ? "Sound on" : "Sound off";
-    toggle.onclick = () => adventure.toggle(toggle);
-    film.append(toggle);
-    if (wantsCat) void bank(6);
-    skip.onclick = finish;
-    skip.focus();
-    closingChord();
-    function beat(p, s, where) {
-      film.className = where + (cat ? "" : " textOnly");
-      msg.textContent = s;
-      if (cat) {
-        act(star, p);
-        speak(s);
-      }
-    }
-    const endingLines = script.end || [
-      ["side", "Wait... you're still here?"],
-      ["shock", "Ohhh, the birthday wish!"],
-      ["palm", "I knew we forgot something."],
-      ["roll", "Give me a second. Very professional operation, this."],
-    ];
-    [2200, 3730, 5330, 6910].forEach((ms, i) =>
-      at(ms, () => {
-        if (i === 0) cat = wantsCat && claim("ending");
-        beat(...endingLines[i], i ? "inside" : "peek");
-      }),
+    perform(
+      "certificate",
+      () => perform("ending", done, claim("ending")),
+      claim("certificate"),
     );
-    at(9670, () => {
-      if (cat) beat("walk", "", "cross");
-    });
-    at(10060, () => {
-      if (cat) beat("pull", "", "tug");
-    });
-    at(10450, () => {
-      hush();
-      reveal();
-      film.className = cat ? "open" : "open textOnly";
-      msg.textContent = "";
-    });
-    at(11600, finish);
+  }
+  function review(render) {
+    const ready = () => {
+      render();
+      idle();
+    };
+    if (reviewStarted) {
+      ready();
+      return;
+    }
+    reviewStarted = true;
+    reviewVisible = claim("verdict");
+    perform("review", ready, reviewVisible);
+  }
+  function reaction(i) {
+    if (reviewVisible) perform("vote" + i, idle, true);
+  }
+  function form(render) {
+    const ready = () => {
+      render();
+      idle();
+    };
+    if (formPlayed) {
+      ready();
+      return;
+    }
+    formPlayed = true;
+    perform("form", ready, reviewVisible);
+  }
+  function goodbye(done) {
+    const visible = reviewVisible;
+    reviewVisible = false;
+    perform(
+      "bye",
+      () => {
+        dismiss();
+        done();
+      },
+      visible,
+    );
   }
   return {
     zone,
@@ -751,6 +993,10 @@ supervisor = (() => {
     phase,
     fault,
     ending,
+    review,
+    reaction,
+    form,
+    goodbye,
     quality: (v) => (slow = v),
     pin: (ok) => visit("pin", ok ? "right" : "wrong"),
     calibrated: () => say("mirror"),

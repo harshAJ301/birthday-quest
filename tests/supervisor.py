@@ -42,15 +42,13 @@ def play(case):
         page.route("**/supervisor.js?*",choose)
         page.goto(url)
         js,wait,click=page.evaluate,page.wait_for_timeout,page.click
-        js("""window.visits=[];window.beats=[];
+        js("""window.visits=[];
           new MutationObserver(rs=>{for(const r of rs){
             if(r.attributeName==='hidden'&&r.target.matches('.quip')&&r.oldValue!==null&&!r.target.hidden)
               visits.push(r.target.dataset.visit);
-            if(r.target.matches?.('.aside19')&&r.target.textContent){
-              if(!beats.length&&document.querySelector('.star19 canvas'))visits.push('ending');
-              beats.push(r.target.textContent);
-            }
-          }}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeOldValue:true,attributeFilter:['hidden']})""")
+            if(r.attributeName==='data-scene'&&['certificate','ending','review'].includes(r.target.dataset.scene))
+              visits.push(r.target.dataset.scene);
+          }}).observe(document.body,{subtree:true,attributes:true,attributeOldValue:true,attributeFilter:['hidden','data-scene']})""")
         if width==390:
             page.keyboard.type('0000'*5)
         page.keyboard.type('1234')
@@ -96,22 +94,22 @@ def play(case):
             click('button:text-is("Replay Game")')
             js("supervisor.zone('active');for(let i=0;i<100;i++)supervisor.say('place');game.certificate()")
         click('.to-verdict')
-        if width==844:
-            wait(3100)
-            click('#credits19 button:text-is("Skip Animation")')
-        page.wait_for_selector('#credits19',state='detached')
-        if width!=844:
-            assert js('beats')==["Wait... you're still here?","Ohhh, the birthday wish!","I knew we forgot something.","Give me a second. Very professional operation, this."]
+        click('.certificate .skip19')
+        click('.ending .skip19')
         click('[data-do=letter]')
         page.wait_for_selector('.reading')
         assert not page.is_visible('#supervisor')
         click('[data-do=question]')
+        click(".review .skip19")
         for vote in page.locator('[data-do=vote]').all():
             vote.click()
+            click(".skip19")
         click('[data-do=feedback]')
+        click('.form .skip19')
         click('[data-do=back]')
         click('[data-do=feedback]')
         click('[data-do=skip]')
+        click('.bye .skip19')
         click('[data-do=release]')
         page.wait_for_selector('.farewell')
         assert not page.is_visible('#supervisor')
@@ -121,5 +119,5 @@ def play(case):
         browser.close()
 
 with ThreadPoolExecutor(3) as pool:
-    list(pool.map(play,[(1366,768,.48,7),(390,844,.1,7),(844,390,.92,6)]))
+    list(pool.map(play,[(1366,768,.48,7),(390,844,.1,7),(844,390,.92,7)]))
 server.shutdown()

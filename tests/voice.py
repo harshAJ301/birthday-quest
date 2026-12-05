@@ -62,6 +62,13 @@ with sync_playwright() as pw:
             const b=cache.get(id),pcm=b.getChannelData(0),start=t+catOffset(id,b);
             if(start+d>b.duration||!pcm.subarray(start*b.sampleRate,(start+d)*b.sampleRate).some(x=>Math.abs(x)>.05))
               throw Error('Invalid clip '+id+' at '+t)
+            if(typeof id==='string'){
+              const end=Math.floor((start+d)*b.sampleRate);
+              if(pcm.subarray(end-.06*b.sampleRate,end).some(x=>Math.abs(x)>.002))
+                throw Error('No quiet tail '+id+' at '+t)
+              if(pcm.subarray(start*b.sampleRate,end).some(x=>Math.abs(x)>.95))
+                throw Error('Excess peak '+id)
+            }
             if(trimmed.delete(id+':'+t)){
               const end=Math.floor((start+d)*b.sampleRate);
               if(pcm.subarray(end-.020*b.sampleRate,end).some(x=>Math.abs(x)>.002))
@@ -71,7 +78,7 @@ with sync_playwright() as pw:
           if(trimmed.size)throw Error('Missing trimmed takes')
           return entries.length
         }""")
-        assert count == 34
+        assert count == 134
         page.reload()
         assert not page.evaluate("adventure.sound")
         press()
@@ -88,22 +95,18 @@ with sync_playwright() as pw:
         page.evaluate("supervisor.reset();supervisor.pin(true)")
         assert not page.is_visible(".quip")
         page.click("#entrySound")
-        # Sample the actual master output during each spoken beat, after the
-        # closing chord has decayed. Check that the same actor remains mounted.
-        page.evaluate("""() => {
-          const m=adventure.audio.createAnalyser();adventure.output.connect(m);
-          window.levels={};window.stars=new Set();
-          window.sample=setInterval(()=>{
-            const el=document.querySelector('.aside19');
-            if(!el?.textContent)return;
-            const a=new Float32Array(2048);m.getFloatTimeDomainData(a);
-            levels[el.textContent]=Math.max(levels[el.textContent]||0,...a);
-            stars.add(document.querySelector('.star19'));
-          },30);
-          supervisor.ending(adventure.verdict);
-        }""")
-        page.wait_for_selector('#credits19',state='detached')
-        assert page.evaluate("clearInterval(sample);stars.size===1 && Object.keys(levels).length===4 && Object.values(levels).every(v=>v>.02)")
+        page.evaluate("supervisor.ending(adventure.verdict)")
+        page.wait_for_selector(".certificate .subtitle")
+        page.wait_for_timeout(750)
+        page.click(".volume19")
+        assert not page.evaluate("adventure.sound")
+        page.click(".skip19")
+        page.wait_for_selector(".ending")
+        page.keyboard.press("Escape")
+        page.wait_for_selector("[data-do=letter]")
+        page.wait_for_timeout(500)
+        assert not page.is_visible(".theatre19")
+        assert not page.evaluate("adventure.sound")
         assert not page.is_visible("#supervisor")
         assert not errors, errors
         print(engine.name, "speech peak", peak, "clips checked", count, "mute persisted")
