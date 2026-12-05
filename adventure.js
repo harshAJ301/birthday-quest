@@ -6,19 +6,33 @@ const birthdayContent = {
   feedbackURL:''
 };
 const adventure=(()=>{
-  let scene,desk,ctx,enabled=false,attempt,selected='',request,epoch=0;
+  let scene,desk,ctx,output,enabled=true,attempt,selected='',request,epoch=0;
   const reduced=matchMedia('(prefers-reduced-motion: reduce)'),light=()=>reduced.matches||navigator.hardwareConcurrency<=4||navigator.connection?.saveData;
   const $=s=>scene.querySelector(s),wait=ms=>new Promise(r=>setTimeout(r,reduced.matches?Math.min(ms,240):ms));
   const button=(id,text,cls='')=>`<button data-do="${id}" class="${cls}">${text}</button>`;
   const tag=t=>'<div class="folio">'+t+'</div>';
   const fx=(node,frames,ms)=>{if(!reduced.matches)node.animate(frames,{duration:ms,easing:'ease-in-out'})};
-  function unlock(){try{ctx??=new AudioContext();ctx.resume().catch(()=>{})}catch{}}
+  try{enabled=localStorage.birthdaySound!=='off'}catch{}
+  function unlock(){
+    try{
+      if(!ctx){ctx=new AudioContext();output=ctx.createGain();output.gain.value=+enabled;output.connect(ctx.destination)}
+      if(ctx.state!=='running')ctx.resume().catch(()=>{})
+    }catch{}
+  }
+  function setSound(value){
+    enabled=value;if(output)output.gain.value=+value;
+    try{localStorage.birthdaySound=value?'on':'off'}catch{}
+    document.querySelectorAll('#entrySound,.volume,.factory-head .sound,.filmSound').forEach(b=>{b.textContent=value?'Sound on':'Sound off';b.setAttribute('aria-pressed',value)});
+    if(scene?.matches('.night'))music();
+    window.dispatchEvent(new Event('birthday-sound'))
+  }
+  document.addEventListener('DOMContentLoaded',()=>setSound(enabled));
   function note(f,d=.09,type='sine',delay=0,end=f,vol=.065){
     if(!enabled||!ctx)return;
     const t=ctx.currentTime+delay,o=ctx.createOscillator(),g=ctx.createGain();
     o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(end,t+d);
     g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(vol,t+.004);g.gain.exponentialRampToValueAtTime(.001,t+d);
-    o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+d);
+    o.connect(g).connect(output);o.start(t);o.stop(t+d);
   }
   function key(){note(680+Math.random()*380,.024,'square',0,164,.028);note(171,.046,'triangle',.012,70)}
   function chime(){[392,494,587,784].forEach((n,i)=>note(n,.54,'sine',i*.095))}
@@ -116,7 +130,7 @@ const adventure=(()=>{
       if(bus&&ctx)bus.gain.setTargetAtTime(0,ctx.currentTime,.12);
       return;
     }
-    if(!bus){bus=ctx.createGain();bus.gain.value=0;bus.connect(ctx.destination)}
+    if(!bus){bus=ctx.createGain();bus.gain.value=0;bus.connect(output)}
     bus.gain.setTargetAtTime(finished?.085:.055,ctx.currentTime,.6);
     // Original slow piano-like arpeggio, with a soft detuned harmonic.
     const f=[293.66,440,554.37,659.25,493.88,440,329.63,392,493.88,587.33,440,369.99][beat%12];
@@ -132,7 +146,7 @@ const adventure=(()=>{
     const n=Math.floor(ctx.sampleRate*.34),buf=ctx.createBuffer(1,n,ctx.sampleRate),data=buf.getChannelData(0);
     for(let i=0;i<n;i++)data[i]=(Math.random()-.5)*Math.sin(Math.PI*i/n)*(.5+.5*Math.sin(i*.003));
     const src=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),g=ctx.createGain();
-    filter.type='bandpass';filter.frequency.value=1650;g.gain.value=.105;src.buffer=buf;src.connect(filter).connect(g).connect(ctx.destination);src.start();
+    filter.type='bandpass';filter.frequency.value=1650;g.gain.value=.105;src.buffer=buf;src.connect(filter).connect(g).connect(output);src.start();
   }
   function lake(){
     const air=$('.air'),c=document.createElement('canvas'),g=c.getContext('2d'),bg=new Image(),lamp=new Image();
@@ -312,6 +326,6 @@ const adventure=(()=>{
   function restart(){epoch++;request?.abort();selected=draft='';stopLake();location.reload()}
   window.addEventListener('pagehide',()=>{if(scene?.matches('.night')){epoch++;request?.abort();stopLake();selected=draft='';const t=$('textarea');if(t)t.value=''}});
   window.addEventListener('pageshow',e=>{if(e.persisted&&scene?.matches('.night')){scene.remove();scene=null;verdict()}});
-  const actions={report,appeal,plead,letter,vote,send,skip,release,question,feedback,back,restart,bake:()=>{supervisor.zone('quiet');dispose();openFactory(app)},sound:b=>{unlock();enabled=!enabled;if(scene?.matches(".night"))music();b.textContent=enabled?'Sound on':'Sound off';b.setAttribute('aria-pressed',enabled);key()}};
-  return {office,verdict,preload,toggle:actions.sound,get sound(){return enabled},set sound(v){enabled=v},get audio(){return ctx}};
+  const actions={report,appeal,plead,letter,vote,send,skip,release,question,feedback,back,restart,bake:()=>{supervisor.zone('quiet');dispose();openFactory(app)},sound:b=>{unlock();setSound(!enabled);key()}};
+  return {office,verdict,preload,toggle:actions.sound,get sound(){return enabled},set sound(v){setSound(v)},unlock,get output(){return output},get audio(){return ctx}};
 })();

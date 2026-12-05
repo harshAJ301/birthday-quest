@@ -67,20 +67,17 @@ supervisor = (() => {
   const bar = document.createElement("aside");
   bar.id = "supervisor";
   bar.innerHTML =
-    '<div class="quip" hidden><div class="actor"></div><button aria-live="polite" title="Dismiss comment"></button></div><details><summary>Cat</summary><div><label><input type="checkbox"> Show assistant</label><label><input type="checkbox"> Mute cat sounds</label><button>Hide comment</button></div></details>';
+    '<div class="quip" hidden><div class="actor"></div><button aria-live="polite" title="Dismiss comment"></button></div><details><summary aria-label="Assistant settings" title="Assistant settings"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h5m4 0h9M3 12h11m4 0h3M3 18h5m4 0h9"/><circle cx="10" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="18" r="2"/></svg></summary><div><label><input type="checkbox"> Show assistant</label><label><input type="checkbox"> Mute cat voice and effects</label><label><input type="checkbox"> Website sound</label><button>Hide comment</button></div></details>';
   document.body.append(bar);
-  new ResizeObserver(([entry]) => {
-    if (entry.target.offsetHeight)
-      document.body.style.setProperty(
-        "--head",
-        entry.target.offsetHeight + "px",
-      );
-  }).observe(document.querySelector("header"));
-  const [show, mute] = bar.querySelectorAll("input"),
+  const [show, mute, master] = bar.querySelectorAll("input"),
     menu = bar.querySelector("details"),
     quip = bar.firstChild,
     line = quip.lastChild,
     actor = quip.firstChild;
+  master.checked = adventure.sound;
+  master.onchange = () => {
+    adventure.sound = master.checked;
+  };
   show.checked = true;
   try {
     show.checked = localStorage.catShow !== "0";
@@ -109,7 +106,248 @@ supervisor = (() => {
     scene = null;
   const now = () => performance.now(),
     later = (ms, f) => timers.push(setTimeout(f, ms));
+  // Cache only recently used banks. Each recording has a precise start and duration.
+  const banks = new Map(),
+    samples = new Float32Array(512);
+  let serial = 0,
+    source,
+    meter,
+    utterance;
+  const audible = () =>
+    show.checked && !mute.checked && adventure.sound && !document.hidden;
+  function bank(id) {
+    const a = adventure.audio;
+    if (!a || !audible()) return Promise.resolve(null);
+    if (!banks.has(id)) {
+      const pending = fetch("voice/" + id + ".mp3")
+        .then((r) => {
+          if (!r.ok) throw Error("voice");
+          return r.arrayBuffer();
+        })
+        .then((bytes) => a.decodeAudioData(bytes))
+        .catch(() => {
+          banks.delete(id);
+          return null;
+        });
+      banks.set(id, pending);
+      if (banks.size > 4) banks.delete(banks.keys().next().value);
+    }
+    return banks.get(id);
+  }
+  function hush() {
+    serial++;
+    if (source) {
+      try {
+        source.stop();
+      } catch {}
+      source.disconnect();
+      source = null;
+    }
+    meter?.disconnect();
+    meter = null;
+    if (utterance) {
+      speechSynthesis.cancel();
+      utterance = null;
+    }
+  }
+  async function speak(text) {
+    hush();
+    if (!text || !audible()) return;
+    const token = serial,
+      a = adventure.audio,
+      entry = window.catLines?.[text];
+    const buffer = entry && (await bank(entry[0]));
+    if (token !== serial || !audible()) return;
+    if (buffer && a.state === "running") {
+      const node = (source = a.createBufferSource());
+      node.buffer = buffer;
+      meter = a.createAnalyser();
+      meter.fftSize = 512;
+      node.connect(meter).connect(adventure.output);
+      node.onended = () => {
+        if (source === node) {
+          node.disconnect();
+          meter.disconnect();
+          source = meter = null;
+        }
+      };
+      node.start(0, entry[1], entry[2]);
+      return;
+    }
+    if ("speechSynthesis" in window) {
+      const u = (utterance = new SpeechSynthesisUtterance(text));
+      u.lang = "en-US";
+      u.pitch = 1.15;
+      u.rate = 1.08;
+      u.voice =
+        speechSynthesis
+          .getVoices()
+          .find((v) => v.localService && /^en[-_]/i.test(v.lang)) || null;
+      u.onend = u.onerror = () => {
+        if (utterance === u) utterance = null;
+      };
+      speechSynthesis.speak(u);
+    }
+  }
+  function mouth() {
+    if (!meter)
+      return utterance && speechSynthesis.speaking
+        ? 0.45 + 0.3 * Math.sin(now() / 58)
+        : 0;
+    meter.getFloatTimeDomainData(samples);
+    let power = 0;
+    for (const x of samples) power += x * x;
+    return Math.min(1, Math.sqrt(power / samples.length) * 8);
+  }
+  function prime() {
+    adventure.unlock();
+    if (area === "pin") void bank(0);
+  }
+  for (const event of ["pointerdown", "touchend", "keydown", "click"])
+    document.addEventListener(event, prime, { capture: true, passive: true });
+  window.addEventListener("pagehide", hush);
+  window.addEventListener("birthday-sound", () => {
+    if (!adventure.sound) stopSound();
+    master.checked = adventure.sound;
+  });
+  // Fit the visitor into unused scenery. Never resize the game or its camera.
+  function layout() {
+    document
+      .querySelectorAll(".underCat")
+      .forEach((el) => el.classList.remove("underCat"));
+    if (bar.hidden) return;
+    const front = document.querySelector(".front:not([hidden])"),
+      story = document.querySelector(".story");
+    const scope = story || front || document.body;
+    const blocks = [];
+    for (const el of scope.querySelectorAll(
+      "button,input,textarea,summary,.dial,.dots,.reply,.keypanel,.factory-play,.factory-hand,.factory-actions,.factory-status,.stage,.gesture,.direction,.factory-help,.objective,.ingredients,progress,.paper,.letter h2,.question,.votes,.optional,.folder,.front:not(.award) article,.award article svg>rect:first-of-type,.admit,.factory-feedback,.factory-banner",
+    )) {
+      if (
+        bar.contains(el) ||
+        el.closest("[hidden]") ||
+        getComputedStyle(el).visibility === "hidden"
+      )
+        continue;
+      const r = el.getBoundingClientRect();
+      if (r.width && r.height) blocks.push(r);
+    }
+    const W = innerWidth,
+      H = innerHeight;
+    function fit(w, h, settings = false) {
+      if (w > W - 8 || h > H - 8) return null;
+      const xs = [6, W - w - 6],
+        ys = [6, H - h - 6];
+      for (const r of blocks) {
+        xs.push(r.right + 6, r.left - w - 6);
+        ys.push(r.bottom + 6, r.top - h - 6);
+      }
+      let best = null,
+        score = Infinity;
+      for (const x of xs)
+        for (const y of ys) {
+          if (x < 3 || y < 3 || x + w > W - 3 || y + h > H - 3) continue;
+          const cost = settings
+            ? W - x - w + y
+            : (bar.dataset.side === "right" ? W - x - w : x) +
+              0.48 * (H - y - h);
+          if (
+            cost >= score ||
+            blocks.some(
+              (r) =>
+                x < r.right + 3 &&
+                x + w > r.left - 3 &&
+                y < r.bottom + 3 &&
+                y + h > r.top - 3,
+            )
+          )
+            continue;
+          best = { x, y };
+          score = cost;
+        }
+      return best;
+    }
+    const gear = fit(30, 30, true);
+    menu.style.visibility = gear ? "visible" : "hidden";
+    if (gear) {
+      menu.style.left = gear.x + "px";
+      menu.style.top = gear.y + "px";
+      blocks.push({
+        left: gear.x,
+        top: gear.y,
+        right: gear.x + 30,
+        bottom: gear.y + 30,
+      });
+    }
+    if (quip.hidden) return;
+    quip.style.visibility = "hidden";
+    for (const [size, width, stack] of [
+      [142, 212, true],
+      [116, 180, true],
+      [100, 190, false],
+      [80, 156, true],
+      [64, 166, false],
+      [52, 126, true],
+      [46, 134, false],
+      [42, 140, false],
+      [38, 112, false],
+      [68, 98, true],
+      [48, 82, true],
+      [32, 208, false],
+      [30, 160, false],
+      [0, 185, false],
+      [0, 135, false],
+    ]) {
+      quip.style.setProperty("--cat", size + "px");
+      quip.style.setProperty("--words", width + "px");
+      quip.classList.toggle("stack", stack);
+      quip.classList.toggle("compact", size <= 48 || width < 120);
+      actor.hidden = !size;
+      const r = quip.getBoundingClientRect(),
+        spot = fit(r.width, r.height);
+      if (!spot) continue;
+      for (const title of scope.querySelectorAll(
+        ".factory-head h1,.response,.exhibit,.intro h1",
+      )) {
+        const t = title.getBoundingClientRect();
+        if (
+          t.left < spot.x + r.width &&
+          t.right > spot.x &&
+          t.top < spot.y + r.height &&
+          t.bottom > spot.y
+        )
+          title.classList.add("underCat");
+      }
+      quip.style.left = spot.x + "px";
+      quip.style.top = spot.y + "px";
+      quip.style.visibility = "visible";
+      return;
+    }
+  }
+  let pendingLayout = 0;
+  function schedule() {
+    if (!pendingLayout)
+      pendingLayout = requestAnimationFrame(() => {
+        pendingLayout = 0;
+        layout();
+      });
+  }
+  window.addEventListener("resize", schedule);
+  document.addEventListener("scroll", schedule, true);
+  // Ignore animated canvases and text updates. Recheck when controls change.
+  new MutationObserver((records) => {
+    if (
+      records.some(
+        (r) =>
+          !bar.contains(r.target) &&
+          [...r.addedNodes, ...r.removedNodes].some((n) => n.nodeType === 1),
+      )
+    )
+      schedule();
+  }).observe(document.body, { childList: true, subtree: true });
+  document.addEventListener("click", schedule);
   function stopSound() {
+    hush();
     for (const o of voices) {
       try {
         o.stop();
@@ -164,6 +402,9 @@ supervisor = (() => {
     timers = [];
     priority = 0;
     quip.hidden = true;
+    document
+      .querySelectorAll(".underCat")
+      .forEach((el) => el.classList.remove("underCat"));
     line.textContent = "";
     actor.replaceChildren();
     stopSound();
@@ -173,7 +414,7 @@ supervisor = (() => {
       ? "right"
       : "left";
     bar.hidden = area === "quiet";
-    document.body.classList.toggle("supervised", !bar.hidden);
+    schedule();
     bar.classList.toggle("off", !show.checked);
     menu.open = false;
   }
@@ -245,23 +486,36 @@ supervisor = (() => {
     next = t + 17000 + Math.random() * 5000;
     quip.hidden = false;
     quip.className = "quip arriving";
-    line.hidden = true;
-    act(actor, "walk", slow);
+    line.hidden = false;
+    line.style.visibility = "hidden";
+    line.textContent = s;
+    if (window.catLines?.[s]) void bank(window.catLines[s][0]);
+    if (history.length % 4 === 0) quip.classList.add("peeking");
+    layout();
+    act(actor, quip.classList.contains("peeking") ? "side" : "walk", slow);
     sound("enter");
     later(430, () => {
       act(actor, pose, slow);
       line.hidden = false;
       line.textContent = s;
       line.setAttribute("aria-label", s + " Dismiss comment");
-      sound("pop");
-      later(240, () => sound(pose));
+      line.style.visibility = "";
+      layout();
+      speak(s);
     });
-    later(430 + Math.min(5300, 3100 + s.length * 28), () => {
-      quip.className = "quip leaving";
-      line.hidden = true;
-      act(actor, "walk", slow);
-      later(440, clear);
-    });
+    later(
+      430 +
+        Math.max(
+          (window.catLines?.[s]?.[2] || 0) * 1000 + 300,
+          Math.min(5300, 3100 + s.length * 28),
+        ),
+      () => {
+        quip.className = "quip leaving";
+        line.hidden = true;
+        act(actor, "walk", slow);
+        later(440, clear);
+      },
+    );
   }
   function activity() {
     last = now();
@@ -387,19 +641,29 @@ supervisor = (() => {
           50, 52, 51, 56, 47, 43, 64, 46, 39, 45, 53, 46, 48, 52, 49, 49,
         ][i];
         const close = [3, 4, 6, 8, 15].includes(i) ? 0 : blink * 0.92;
+        const jaw = [
+          65, 65, 64, 67, 61, 57, 77, 61, 57, 61, 67, 62, 65, 66, 64, 60,
+        ][i];
+        const opening = mouth();
         const cuts = [
           0,
           eye - 22,
           eye - 10,
           eye + 10,
           eye + 22,
+          jaw,
+          jaw + 5,
+          jaw + 15,
           82,
           110,
           150,
-        ].filter((v, j, a) => !j || v > a[j - 1]);
+        ]
+          .sort((a, b) => a - b)
+          .filter((v, j, a) => !j || v > a[j - 1]);
         const Y = (v) =>
           v +
           (150 - v) * 0.009 * b +
+          opening * 4 * Math.max(0, 1 - Math.abs(v - jaw - 5) / 6) +
           nod * Math.max(0, 1 - v / 110) +
           (v === eye - 10 ? 9 * close : v === eye + 10 ? -9 * close : 0);
         const head =
@@ -469,7 +733,44 @@ supervisor = (() => {
               );
           }
         }
-        if (!still && !light && (!slow || host !== actor)) setTimeout(draw, 50);
+        // Open the closed smiles at their individual muzzle landmarks. Open-mouth
+        // poses already use the audio-driven jaw deformation above.
+        const lips = [
+          [77, 66],
+          [78, 65],
+          [84, 64],
+          [76, 71],
+          null,
+          null,
+          [78, 78],
+          null,
+          null,
+          null,
+          [79, 66],
+          [83, 64],
+          [87, 62],
+        ][i];
+        if (lips && opening > 0.08) {
+          const [mx, my] = lips,
+            x = mx + head * Math.max(0, 1 - my / 95),
+            y = Y(my) + bounce;
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.scale(1, opening);
+          ctx.beginPath();
+          ctx.moveTo(-5, 0);
+          ctx.quadraticCurveTo(0, -1, 5, 0);
+          ctx.bezierCurveTo(4, 7, -4, 7, -5, 0);
+          ctx.fillStyle = "#431e1b";
+          ctx.fill();
+          ctx.clip();
+          ctx.fillStyle = "#bf6563";
+          ctx.beginPath();
+          ctx.ellipse(0, 5, 3, 2, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+        if (!still) setTimeout(draw, light || slow ? 100 : 50);
       }
       draw();
     }
@@ -515,6 +816,12 @@ supervisor = (() => {
       if (e.key === "Escape") finish();
     }
     document.addEventListener("keydown", escape);
+    const toggle = document.createElement("button");
+    toggle.className = "filmSound";
+    toggle.textContent = adventure.sound ? "Sound on" : "Sound off";
+    toggle.onclick = () => adventure.toggle(toggle);
+    film.append(toggle);
+    if (cat) void bank(9);
     skip.onclick = finish;
     skip.focus();
     sound("end");
@@ -523,7 +830,7 @@ supervisor = (() => {
       msg.textContent = s;
       if (cat) {
         act(star, p);
-        sound(p);
+        speak(s);
       }
     }
     at(2700, () => beat("side", "Wait... you’re still here?", "peek"));
@@ -537,6 +844,7 @@ supervisor = (() => {
       if (cat) beat("pull", "", "tug");
     });
     at(10450, () => {
+      hush();
       reveal();
       film.className = cat ? "open" : "open textOnly";
       msg.textContent = "";
