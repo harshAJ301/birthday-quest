@@ -1,79 +1,125 @@
-"""Run with Python and Playwright Chromium installed. No feedback is submitted."""
+"""End-to-end Chromium regression. Only the local response exposes game inputs.
+Run from the repository with Python Playwright and optionally CHROMIUM set.
+"""
 import os
 import threading
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from concurrent.futures import ThreadPoolExecutor
 from playwright.sync_api import sync_playwright
 
 root = Path(__file__).resolve().parents[1]
 server = ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, directory=root))
 threading.Thread(target=server.serve_forever, daemon=True).start()
 url = f"http://127.0.0.1:{server.server_port}/"
-errors = []
 
-with sync_playwright() as pw:
-    browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM"))
-    for width, height in [(1366, 768), (390, 844), (844, 390)]:
-        mobile = width == 390
+def play(case):
+    width, height, random_value, expected = case
+    errors = []
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM"))
         page = browser.new_page(viewport=dict(width=width, height=height),
-                                reduced_motion="reduce" if mobile else "no-preference")
+                                reduced_motion="reduce" if width == 390 else "no-preference")
+        page.set_default_timeout(25000)
         page.on("pageerror", lambda e: errors.append(str(e)))
         page.route("https://**", lambda route: route.abort())
+        def expose(route):
+            html = route.fetch().text().replace("welcome();raf=requestAnimationFrame(frame);", """
+              window.game={
+                stage(i){stage=i;enter('countdown');enter('active')},
+                catch(name){drops=[{name,x:basket,y:.8,v:0}];update(.01,performance.now())},
+                input,update,wicks,start,ends,handle,certificate,
+                get model(){return model}
+              };welcome();raf=requestAnimationFrame(frame);""")
+            route.fulfill(body=html,content_type="text/html")
+        def choose(route):
+            # Select different random plans deterministically, then restore normal randomness.
+            js=route.fetch().text()
+            route.fulfill(body=f"window.realRandom=Math.random;Math.random=()=>{random_value};"+js+
+                          ";Math.random=window.realRandom",content_type="text/javascript")
+        page.route(url,expose)
+        page.route("**/supervisor.js?*",choose)
         page.goto(url)
-        page.clock.install()
-        run = page.clock.run_for
-        js = page.evaluate
-        visible = page.is_visible
-        def comment():
-            run(550)
-            assert visible(".quip button")
-            return page.inner_text(".quip button")
+        js,wait,click=page.evaluate,page.wait_for_timeout,page.click
+        js("""window.visits=[];window.beats=[];
+          new MutationObserver(rs=>{for(const r of rs){
+            if(r.attributeName==='hidden'&&r.target.matches('.quip')&&r.oldValue!==null&&!r.target.hidden)
+              visits.push(r.target.dataset.visit);
+            if(r.target.matches?.('.aside19')&&r.target.textContent){
+              if(!beats.length&&document.querySelector('.star19 canvas'))visits.push('ending');
+              beats.push(r.target.textContent);
+            }
+          }}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeOldValue:true,attributeFilter:['hidden']})""")
+        if width==390:
+            page.keyboard.type('0000'*5)
+        page.keyboard.type('1234')
+        wait(5000)
+        click('[data-do=report]')
+        click('[data-do=appeal]')
+        for _ in range(3):
+            click('[data-do=plead]:enabled')
+        click('[data-do=bake]')
+        page.get_by_text('Start Baking').click()
+        page.get_by_text('Play Without Camera',exact=True).click()
+        js("game.stage(0)")
+        wait(12500)
+        if width==390:
+            js("game.catch('potato')")
+        js("for(const food of ['strawberry','cherry','chocolate'])for(let i=0;i<3;i++)game.catch(food)")
+        assert js("game.model.counts")==[3,3,3]
+        wait(12500)
+        js("game.stage(1)")
+        click('button:text-is("Toppings")')
+        js("for(let x of [.46,.5,.54])for(let pressed of [true,false])game.input({x,y:.61,pressed,active:true})")
+        click('button:text-is("Cake Ready")')
+        wait(12500)
+        js("""game.stage(2);for(const w of game.wicks){
+          game.input({...w,active:true,pointing:true});
+          for(let j=0;j<14;j++)game.update(.062,performance.now())
+        }""")
+        assert all(js('game.model.lit'))
+        js('game.stage(3)')
+        click('button:text-is("Blow Out Candles")')
+        js("""game.stage(4);for(const e of game.ends){
+          game.input({...game.handle,pressed:true});
+          for(let j=0;j<=20;j++)game.input({x:.5+(e.x-.5)*j/20,y:.58+(e.y-.58)*j/20,pressed:true});
+          game.input({...e,pressed:false})
+        }""")
+        assert js('game.model.cuts')==2
+        wait(4700)
+        js('game.stage(5)')
+        click('button:text-is("Celebrate")')
+        page.wait_for_selector('.to-verdict')
+        wait(4300)
+        if width==390:
+            click('button:text-is("Replay Game")')
+            js("supervisor.zone('active');for(let i=0;i<100;i++)supervisor.say('place');game.certificate()")
+        click('.to-verdict')
+        if width==844:
+            wait(3100)
+            click('#credits19 button:text-is("Skip Animation")')
+        page.wait_for_selector('#credits19',state='detached')
+        if width!=844:
+            assert js('beats')==["Wait... you're still here?","Ohhh, the birthday wish!","I knew we forgot something.","Give me a second. Very professional operation, this."]
+        click('[data-do=letter]')
+        page.wait_for_selector('.reading')
+        assert not page.is_visible('#supervisor')
+        click('[data-do=question]')
+        for vote in page.locator('[data-do=vote]').all():
+            vote.click()
+        click('[data-do=feedback]')
+        click('[data-do=back]')
+        click('[data-do=feedback]')
+        click('[data-do=skip]')
+        click('[data-do=release]')
+        page.wait_for_selector('.farewell')
+        assert not page.is_visible('#supervisor')
+        visits=js('visits')
+        print(width,visits,errors,flush=True)
+        assert len(visits)==expected==len(set(visits)) and not errors
+        browser.close()
 
-        page.keyboard.type("0000")
-        comment()
-        page.keyboard.type("0000")
-        previous = comment()
-        page.keyboard.type("0000")
-        assert previous != comment()
-        page.click(".quip button")
-        js("supervisor.say('catch')")
-        assert not visible(".quip")
-        js("supervisor.reset();supervisor.phase('active', 0, 0, false)")
-        run(27500)
-        comment()
-        js("supervisor.phase('paused', 0, 0, false)")
-        run(30000)
-        assert not visible(".quip")
-        if mobile:
-            page.click("summary")
-            page.get_by_label("Show assistant").uncheck()
-        js("supervisor.ending(adventure.verdict)")
-        run(3400)
-        assert "still here" in page.inner_text(".aside19")
-        assert visible(".star19 canvas") != mobile
-        if mobile:
-            page.click("#credits19 button")
-        else:
-            run(8300)
-        assert not visible("#credits19")
-        assert page.locator(".night").count() == 1
-        page.click("[data-do=letter]")
-        run(1500)
-        assert visible(".reading") and not visible("#supervisor")
-        page.click("[data-do=question]")
-        page.locator("[data-do=vote]").first.click()
-        if not mobile:
-            comment()
-        page.click("[data-do=feedback]")
-        assert not visible("#supervisor")
-        page.click("[data-do=skip]")
-        run(700)
-        page.click("[data-do=release]")
-        run(3600)
-        assert visible(".farewell") and not visible("#supervisor")
-        page.close()
-        print(width, height, "passed")
-    browser.close()
+with ThreadPoolExecutor(3) as pool:
+    list(pool.map(play,[(1366,768,.48,7),(390,844,.1,7),(844,390,.92,6)]))
 server.shutdown()
-assert not errors, errors

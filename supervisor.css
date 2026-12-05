@@ -345,3 +345,137 @@
   padding: 4px 6px;
   border-radius: 11px;
 }
+@media (prefers-reduced-motion: no-preference) {
+  .peekIn .actor {
+    animation: peekCat 0.45s ease-out;
+  }
+  .inspect .actor {
+    animation: inspect19 0.68s ease-out;
+  }
+  .stroll .actor {
+    animation: arrive19 0.44s ease-out;
+  }
+  .stroll [data-pose="walk"] {
+    scale: -1 1;
+  }
+  .tiptoe .actor {
+    animation: tip19 0.48s ease-out;
+  }
+  .spring .actor {
+    animation: spring19 0.53s ease-out;
+  }
+  .lean .actor {
+    animation: lean19 0.49s ease-out;
+  }
+  .duck .actor {
+    animation: duck19 0.44s ease-in forwards;
+  }
+  .retreat .actor {
+    animation: depart19 0.45s ease-in forwards;
+  }
+  .scurry .actor {
+    animation: scurry19 0.42s forwards;
+  }
+  .backAway .actor {
+    animation: back19 0.45s ease-in forwards;
+  }
+  .bow .actor {
+    animation: bow19 0.45s forwards;
+    transform-origin: bottom;
+  }
+  .slip .actor {
+    animation: slip19 0.44s ease-in forwards;
+  }
+  .cross .star19 {
+    transition:
+      left 0.38s ease-in,
+      translate 0.38s ease-in;
+  }
+  .tug .star19 {
+    animation: tug19 0.18s ease-in-out 2;
+  }
+}
+@keyframes inspect19 {
+  0% {
+    translate: 0 100%;
+  }
+  55% {
+    rotate: -13deg;
+  }
+  80% {
+    rotate: 7deg;
+  }
+}
+@keyframes tip19 {
+  0% {
+    translate: -100% 24%;
+    rotate: -8deg;
+  }
+  48% {
+    translate: -45% -6%;
+    rotate: 6deg;
+  }
+}
+@keyframes spring19 {
+  0% {
+    translate: 0 110%;
+    scale: 1 0.8;
+  }
+  60% {
+    translate: 0 -7%;
+    scale: 0.93 1.06;
+  }
+  82% {
+    scale: 1.05 0.95;
+  }
+}
+@keyframes lean19 {
+  from {
+    translate: 100% 0;
+    rotate: 28deg;
+  }
+  70% {
+    rotate: -8deg;
+  }
+}
+@keyframes duck19 {
+  30% {
+    rotate: -10deg;
+  }
+  to {
+    translate: 0 125%;
+    opacity: 0;
+  }
+}
+@keyframes scurry19 {
+  20% {
+    translate: 7% -5%;
+  }
+  to {
+    translate: -140% 0;
+    opacity: 0;
+  }
+}
+@keyframes back19 {
+  to {
+    scale: 0.65;
+    translate: 90% 25%;
+    opacity: 0;
+  }
+}
+@keyframes bow19 {
+  48% {
+    transform: skewX(-12deg) scaleY(0.75);
+  }
+  to {
+    translate: 0 110%;
+    opacity: 0;
+  }
+}
+@keyframes slip19 {
+  to {
+    translate: 130% 15%;
+    rotate: 22deg;
+    opacity: 0;
+  }
+}

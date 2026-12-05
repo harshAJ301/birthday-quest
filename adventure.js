@@ -77,7 +77,7 @@ const adventure=(()=>{
     if(good){burst(target,true);chime()}else note(155,.31,'sawtooth',.06,76,.025);
   }
   async function report(b){
-    supervisor.zone('office');supervisor.say('report',2);
+    supervisor.zone('office',true);supervisor.say('report');
     b.disabled=true;const cover=$('.folder');cover.style.transformOrigin='left';
     fx(cover,[{transform:'perspective(900px) rotateY(0)'},{transform:'perspective(900px) rotateY(-105deg)',opacity:0}],450);
     await wait(430);
@@ -93,11 +93,11 @@ const adventure=(()=>{
       if(i===5)fx(cell,[{color:'red',translate:'-4px'},{translate:'4px'},{translate:'-3px'},{translate:'0'}],320);
       await wait(260);
     }
-    note(1020,.27);await stamp('REJECTED');supervisor.say('reject',2);$('.next').innerHTML='<p>Unfortunately, our investigation has raised more questions than answers.</p>'+button('appeal','Appeal the Decision');
+    note(1020,.27);await stamp('REJECTED');$('.next').innerHTML='<p>Unfortunately, our investigation has raised more questions than answers.</p>'+button('appeal','Appeal the Decision');
   }
   const answers=['Obviously, yes.','No, but I deserve compensation.'];
   function appeal(){
-    if(attempt===0){supervisor.zone('appeal');supervisor.say('appeal',2)};
+    if(attempt===0){supervisor.zone('appeal',true);supervisor.say('appeal')};
     show(`<article class="paper">${tag('Form 19-B   /   Attempt '+(attempt+1)+' of 3')}<h2>Official Birthday Appeal</h2><p class="lead">Do you deserve a birthday cake?</p>
       <div class="choices">${answers.map((a,i)=>button('plead',a,'a'+i)).join('')}</div>
       <p class="reply19" role="status"></p><div class="imprint"></div></article>`);
@@ -114,7 +114,7 @@ const adventure=(()=>{
     if(i<2)appeal();else approval();
   }
   async function approval(){
-    supervisor.zone('approval');supervisor.say('approve',3);
+    supervisor.zone('approval',true);supervisor.say('approve');
     show('<article class="paper">'+tag('Department ruling   /   Case closed')+'<h2>Notice of Approval</h2><div class="imprint"></div><div class="next" aria-live="polite"></div></article>');
     await wait(540);await stamp('BIRTHDAY APPROVED — UNFORTUNATELY',true);
     await wait(520);$('.next').innerHTML='<p>Due to budget cuts, nobody made you a cake.</p>';
@@ -256,7 +256,7 @@ const adventure=(()=>{
       <div class="response" role="status"></div><div class="exhibit" aria-hidden="true"></div>
       ${button('feedback','Continue')}<small class="optional">Optional. You can continue without voting.</small></article>`);
     $('.votes').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.textContent===selected));
-    if(selected)catchup(votes.indexOf(selected),false);
+    if(selected)catchup(votes.indexOf(selected),false);supervisor.say('verdict');
   }
   function catchup(i,animate){
     $('.response').textContent=responses[i];
@@ -270,7 +270,7 @@ const adventure=(()=>{
   function vote(b){
     const next=b.textContent;selected=selected===next?'':next;
     $('.votes').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.textContent===selected));
-    supervisor.vote(votes.indexOf(selected));if(selected)catchup(votes.indexOf(selected),true);
+    if(selected)catchup(votes.indexOf(selected),true);
     else{$('.response').textContent='';$('.exhibit').replaceChildren()}
   }
   function feedback(){

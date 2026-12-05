@@ -55,11 +55,37 @@ with sync_playwright() as pw:
           }
           return entries.length
         }""")
-        assert count == 96
+        assert count == 34
         page.reload()
         assert not page.evaluate("adventure.sound")
         press()
         assert not page.evaluate("adventure.sound")
+        # Muted visits still count, even after a bakery replay.
+        for _ in range(3):
+            press()
+        page.wait_for_timeout(550)
+        assert page.is_visible(".quip button")
+        page.click(".quip button")
+        page.evaluate("supervisor.reset();supervisor.pin(true)")
+        assert not page.is_visible(".quip")
+        page.click("#entrySound")
+        # Sample the actual master output during each spoken beat, after the
+        # closing chord has decayed. Check that the same actor remains mounted.
+        page.evaluate("""() => {
+          const m=adventure.audio.createAnalyser();adventure.output.connect(m);
+          window.levels={};window.stars=new Set();
+          window.sample=setInterval(()=>{
+            const el=document.querySelector('.aside19');
+            if(!el?.textContent)return;
+            const a=new Float32Array(2048);m.getFloatTimeDomainData(a);
+            levels[el.textContent]=Math.max(levels[el.textContent]||0,...a);
+            stars.add(document.querySelector('.star19'));
+          },30);
+          supervisor.ending(adventure.verdict);
+        }""")
+        page.wait_for_selector('#credits19',state='detached')
+        assert page.evaluate("clearInterval(sample);stars.size===1 && Object.keys(levels).length===4 && Object.values(levels).every(v=>v>.02)")
+        assert not page.is_visible("#supervisor")
         assert not errors, errors
         print(engine.name, "speech peak", peak, "clips checked", count, "mute persisted")
         browser.close()

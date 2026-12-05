@@ -1,69 +1,5 @@
-// Each line pairs an acting direction with alternatives for one observed event.
 supervisor = (() => {
-  const script = {
-    wrong:
-      "side|It’s four digits, not JEE Advanced.|Take your time. We only have an entire year.",
-    again:
-      "palm|Impressive. Incorrect again.|The keypad is beginning to lose confidence in you.",
-    first:
-      "shock|Who leaked the password?|Suspiciously competent.|First try? I had a whole speech prepared.",
-    in: "roll|Finally. I was considering retirement.|Against all expectations, we’re in.",
-    report:
-      "side|I’ve reviewed the evidence. It’s not looking good.|This investigation may take several years.",
-    reject:
-      "shake|Understandable. Moving on.|The department rarely makes mistakes.",
-    appeal:
-      "fold|Confidence is not a legal argument.|The paperwork is more mature than the applicant.",
-    approve:
-      "roll|Standards have clearly fallen.|Approved under extremely questionable circumstances.|The department apologizes to society.",
-    camera:
-      "neutral|Oh great. Now I can witness the disaster.|This should be interesting.",
-    hand: "clap|Congratulations. Your hands work.|A groundbreaking scientific discovery.",
-    cal: "approve|Suspiciously competent. Investigation required.|Clearly, the instructions were too easy.",
-    recover:
-      "neutral|Even the technology needs a moment.|Take your time. I’ll supervise from here.",
-    miss: "point|The basket is right there.|Gravity is doing most of the work.|Interesting interpretation of collecting.",
-    repeat:
-      "palm|The floor has collected quite enough, thanks.|I’ll put the floor on payroll.",
-    wrongFood:
-      "laugh|Are we making a cake or dinner?|The recipe would like a word.",
-    catch: "smug|Beginner’s luck. Obviously.|I see you’ve met the basket.",
-    basket:
-      "clap|The pantry survives another shift.|Nine ingredients. I counted twice.",
-    clean:
-      "approve|Clearly, the game was too easy.|I demand an independent investigation.|Fine. That was mildly impressive.",
-    decorate:
-      "fold|Please remember that people are supposed to eat this.|Artistic freedom was a dangerous decision.",
-    place:
-      "side|Interesting artistic decisions…|Look at you, pretending to be a professional.",
-    many: "shock|Would you like some cake with those toppings?|The cake is requesting additional structural support.|Moderation has officially left the building.",
-    cake: "approve|Unfortunately, that actually looks good.|I had prepared several insults. Now what?",
-    fast: "side|Suspicious efficiency detected.|My break was supposed to last longer.",
-    lit: "shock|Fire department officially on standby.|Please do not burn down my workplace.",
-    wick: "shake|The candle is beginning to question its existence.|At this rate, we’ll need another birthday.",
-    fire: "clap|Congratulations. Controlled fire has been achieved.|Human civilization advances once again.|I was expecting considerably more property damage.",
-    out: "smug|Finally, a useful contribution.|Consider the fire department uninvited.",
-    quick:
-      "shock|Well. That was unnecessarily efficient.|The candles never stood a chance.",
-    rival:
-      "side|The candles put up quite a fight.|That rivalry was getting personal.",
-    cut: "fold|This is why we have insurance.|Please keep all ten fingers.",
-    slice:
-      "smug|Surprisingly, nobody got injured.|The kitchen has survived another day.",
-    precise:
-      "approve|Fine. I’ll admit that was impressive.|Unfortunately, I have nothing to complain about.",
-    party:
-      "laugh|Against all expectations, you survived.|Property damage was surprisingly minimal.|I suppose congratulations are legally required.",
-    award:
-      "point|Qualifications these days mean absolutely nothing.|Please do not show this to an actual chef.|Gordon Ramsay has been warned.",
-    perfect:
-      "clap|No mistakes? That’s extremely inconvenient for my job.|I spent all this time preparing insults.|Fine. You win. Temporarily.|Fine. You’re competent. Don’t make it a habit.",
-    idle: "yawn|Should I come back tomorrow?|Are we taking a commercial break?|The suspense is absolutely unbearable.|I’ll just sit here and reconsider my career choices.",
-    v0: "side|Your standards are concerning.|I’ll file that under charitable donations.",
-    v1: "approve|Finally, an accurate assessment.|At last, a qualified critic.",
-    v2: "smug|Unfortunately, we don’t offer refunds.|I’d like my shift back too.",
-    v3: "fold|I’ve been saying this for years.|Finally. Someone read my incident reports.",
-  };
+  const script = window.catScript || {};
   const bar = document.createElement("aside");
   bar.id = "supervisor";
   bar.innerHTML =
@@ -84,25 +20,10 @@ supervisor = (() => {
     mute.checked = localStorage.catMute === "1";
   } catch {}
   const reduced = matchMedia("(prefers-reduced-motion: reduce)"),
-    history = [],
-    counts = new Map(),
     voices = new Set();
-  let calibrationRuns = 0,
-    kitchenAudio,
-    area = "pin",
-    group = "pin",
-    priority = 0,
-    next = 0,
+  let area = "pin",
     timers = [],
-    attempts = 0,
     slow = false,
-    last = 0,
-    idleTimer,
-    loss = 0,
-    seen = false,
-    errors = [],
-    tracked = false,
-    position,
     scene = null;
   const now = () => performance.now(),
     later = (ms, f) => timers.push(setTimeout(f, ms));
@@ -119,7 +40,7 @@ supervisor = (() => {
     const a = adventure.audio;
     if (!a || !audible()) return Promise.resolve(null);
     if (!banks.has(id)) {
-      const pending = fetch("voice/" + id + ".mp3")
+      const pending = fetch("voice/" + id + ".mp3?v=comedy1")
         .then((r) => {
           if (!r.ok) throw Error("voice");
           return r.arrayBuffer();
@@ -355,38 +276,22 @@ supervisor = (() => {
     }
     voices.clear();
   }
-  function sound(name) {
-    const a = adventure.audio || kitchenAudio;
-    if (!adventure.sound || !a || mute.checked || document.hidden) return;
-    const notes =
-      {
-        enter: [310, 390],
-        pop: [720],
-        laugh: [620, 520, 620],
-        palm: [108],
-        shake: [300, 205],
-        clap: [830, 830, 830],
-        shock: [330, 660],
-        roll: [290, 190],
-        end: [392, 294, 196],
-      }[name] || [];
+  function closingChord() {
+    const a = adventure.audio;
+    if (!adventure.sound || !a || document.hidden) return;
+    const notes = [392, 294, 196];
     notes.forEach((f, i) => {
-      const t =
-          a.currentTime +
-          i * (name === "clap" ? 0.48 : name === "end" ? 0.21 : 0.115),
-        d = name === "end" ? 0.86 : name === "clap" ? 0.048 : 0.14;
+      const t = a.currentTime + i * 0.21,
+        d = 0.86;
       const o = a.createOscillator(),
         g = a.createGain();
-      o.type = name === "clap" ? "sawtooth" : "sine";
+      o.type = "sine";
       o.frequency.setValueAtTime(f, t);
-      o.frequency.exponentialRampToValueAtTime(
-        f * (name === "clap" ? 0.19 : 0.92),
-        t + d,
-      );
+      o.frequency.exponentialRampToValueAtTime(f * 0.92, t + d);
       g.gain.setValueAtTime(0, t);
       g.gain.linearRampToValueAtTime(0.034, t + 0.006);
       g.gain.exponentialRampToValueAtTime(0.0001, t + d);
-      o.connect(g).connect(a.destination);
+      o.connect(g).connect(adventure.output);
       voices.add(o);
       o.onended = () => {
         voices.delete(o);
@@ -400,8 +305,8 @@ supervisor = (() => {
   function clear() {
     timers.forEach(clearTimeout);
     timers = [];
-    priority = 0;
-    quip.hidden = true;
+
+    if (!quip.hidden) quip.hidden = true;
     document
       .querySelectorAll(".underCat")
       .forEach((el) => el.classList.remove("underCat"));
@@ -418,11 +323,9 @@ supervisor = (() => {
     bar.classList.toggle("off", !show.checked);
     menu.open = false;
   }
-  function zone(a, g = a, keep = false) {
+  function zone(a, keep = false) {
     if (!keep) clear();
     area = a;
-    group = g;
-    clearInterval(idleTimer);
     sync();
   }
   show.onchange = mute.onchange = () => {
@@ -442,16 +345,13 @@ supervisor = (() => {
     "pointerdown",
     (e) => {
       if (!menu.contains(e.target)) menu.open = false;
-      activity();
     },
     true,
   );
   document.addEventListener("keydown", (e) => {
-    activity();
     if (e.key === "Escape") menu.open = false;
   });
   document.addEventListener("visibilitychange", () => {
-    activity();
     if (document.hidden) clear();
   });
   document.addEventListener(
@@ -462,141 +362,115 @@ supervisor = (() => {
       }),
     true,
   );
-  function say(key, p = 1) {
-    const t = now(),
-      n = counts.get(group) || 0;
+  // One ledger for the lifetime of this adventure. Only Replay Adventure
+  // reloads the document. Bakery replay resets performance, never visits.
+  const used = new Set(),
+    pick = (a) => a[Math.floor(Math.random() * a.length)];
+  const plan = {
+    office: pick(["report", "appeal", "approve"]),
+    early: Math.random() < 0.62,
+    mirror: Math.random() < 0.45,
+    catchAt: pick([2, 3, 4, 5]),
+    toppingAt: pick([1, 2, 3, Infinity]),
+    finish: pick(["slice", "celebration", "award"]),
+  };
+  const routines = {
+    pin: ["peekIn", "side", "roll", "duck"],
+    office: ["inspect", "fold", "palm", "retreat"],
+    early: ["stroll", "walk", "laugh", "scurry"],
+    decor: ["tiptoe", "neutral", "smug", "backAway"],
+    finish: ["spring", "shock", "clap", "bow"],
+    verdict: ["lean", "side", "point", "slip"],
+  };
+  function claim(slot) {
+    if (!show.checked || document.hidden || used.size >= 7 || used.has(slot))
+      return false;
+    used.add(slot);
+    return true;
+  }
+  let lastVisit = -Infinity;
+  function visit(slot, key) {
+    const choices = script[key];
+    if (!choices || scene || area === "quiet" || used.has(slot) || !quip.hidden)
+      return;
     if (
-      !show.checked ||
-      document.hidden ||
-      area === "quiet" ||
-      scene ||
-      p < priority ||
-      (p === 1 && (slow || t < next || n >= 3)) ||
-      (n >= 5 && p < 3)
+      ["early", "decor", "finish"].includes(slot) &&
+      now() - lastVisit < 12000
     )
       return;
-    const [pose, ...lines] = script[key].split("|"),
-      old = Math.min(...lines.map((x) => history.lastIndexOf(x))),
-      pool = lines.filter((x) => history.lastIndexOf(x) === old),
-      s = pool[Math.floor(Math.random() * pool.length)];
-    clear();
-    priority = p;
-    history.push(s);
-    counts.set(group, n + 1);
-    next = t + 17000 + Math.random() * 5000;
+    if (!claim(slot)) return;
+    lastVisit = now();
+    const [pose, s] = pick(choices),
+      [entrance, first, exitPose, exit] = routines[slot];
+    const duration = window.catLines?.[s]?.[2] || 2.5;
     quip.hidden = false;
-    quip.className = "quip arriving";
+    quip.dataset.visit = slot;
+    quip.className = "quip " + entrance;
     line.hidden = false;
     line.style.visibility = "hidden";
     line.textContent = s;
+    line.setAttribute("aria-label", s + " Dismiss comment");
     if (window.catLines?.[s]) void bank(window.catLines[s][0]);
-    if (history.length % 4 === 0) quip.classList.add("peeking");
     layout();
-    act(actor, quip.classList.contains("peeking") ? "side" : "walk", slow);
-    sound("enter");
-    later(430, () => {
+    act(actor, first, slow);
+    later(450, () => {
       act(actor, pose, slow);
-      line.hidden = false;
-      line.textContent = s;
-      line.setAttribute("aria-label", s + " Dismiss comment");
       line.style.visibility = "";
       layout();
       speak(s);
     });
-    later(
-      430 +
-        Math.max(
-          (window.catLines?.[s]?.[2] || 0) * 1000 + 300,
-          Math.min(5300, 3100 + s.length * 28),
-        ),
-      () => {
-        quip.className = "quip leaving";
-        line.hidden = true;
-        act(actor, "walk", slow);
-        later(440, clear);
-      },
+    // A second acting beat lands on the punchline, within the same visit.
+    later(450 + duration * 610, () =>
+      act(actor, exitPose === pose ? "flat" : exitPose, slow),
     );
+    later(450 + Math.max(3200, duration * 1000 + 440, s.length * 62), () => {
+      line.style.visibility = "hidden";
+      quip.className = "quip " + exit;
+      if (["scurry", "retreat"].includes(exit)) act(actor, "walk", slow);
+      later(460, clear);
+    });
   }
-  function activity() {
-    last = now();
-  }
-  function motion(p) {
-    if (
-      !position ||
-      Math.hypot(position.x - p.x, position.y - p.y) > 0.034 ||
-      position.pressed !== p.pressed
-    ) {
-      position = p;
-      activity();
-    }
-  }
-  function reset() {
-    calibrationRuns = 0;
-    errors = Array(6).fill(0);
-    loss = 0;
-    seen = false;
+  let catches = 0,
+    toppings = 0,
+    errors = [],
     tracked = false;
-    counts.clear();
-    next = 0;
-    slow = false;
+  function reset() {
+    catches = toppings = 0;
+    errors = Array(6).fill(0);
+    tracked = false;
   }
   reset();
   sync();
   function fault(i) {
     return ++errors[i];
   }
-  function phase(s, i, age, resume) {
-    const g = "game" + i;
+  function say(key) {
+    if (["report", "appeal", "approve"].includes(key)) {
+      if (key === plan.office || key === "approve") visit("office", key);
+    } else if (key === "verdict") visit("verdict", key);
+    else if (key === "place" || key === "many") {
+      if (++toppings === plan.toppingAt || key === "many") visit("decor", key);
+    } else if (plan.early) {
+      if (key === "catch" && ++catches === plan.catchAt)
+        visit("early", "catch");
+      if (key === "wrongFood" || key === "miss") visit("early", key);
+      if (key === "mirror" && plan.mirror) visit("early", key);
+    }
+  }
+  function phase(s, i) {
     if (s === "transition") return;
-    if (s === "watch" && i !== 3) {
-      zone(s, g, area === "complete");
-      return;
-    }
-    zone(s, g);
-    if (s === "lost" || s === "error") {
-      loss++;
-      tracked = true;
-    }
-    if (s === "calibration") {
-      seen = false;
-      calibrationRuns++;
-      if (calibrationRuns === 1 || loss >= 2)
-        say(loss >= 2 ? "recover" : "camera", 2);
-    }
-    if (s === "active") {
-      activity();
-      position = null;
-      if (i !== 3)
-        idleTimer = setInterval(() => {
-          if (!document.hidden && !menu.open && now() - last > 26000) {
-            say("idle");
-            activity();
-          }
-        }, 1500);
-      if (resume && loss >= 2 && i !== 3) say("recover");
-      if (!resume && [1, 4].includes(i)) say(i === 1 ? "decorate" : "cut", 2);
-    }
-    if (s === "complete") {
-      // The wish stays quiet. A clean lighting result is acknowledged after the wish.
-      if (i === 2) return;
-      const key = [
-        errors[0] ? "basket" : "clean",
-        age < 13 ? "fast" : "cake",
-        null,
-        errors[3] >= 2
-          ? "rival"
-          : age < 5
-            ? "quick"
-            : !errors[2] && !tracked
-              ? "fire"
-              : "out",
-        errors[4] || tracked ? "slice" : "precise",
-      ][i];
-      say(key, 3);
-    }
-    if (s === "celebration")
-      say(!tracked && !errors.some(Boolean) ? "perfect" : "party", 3);
-    if (s === "certificate") say("award", 3);
+    const carry =
+      !quip.hidden &&
+      ["active", "complete", "watch", "celebration"].includes(s) &&
+      i !== 3;
+    zone(s, carry);
+    if (s === "lost" || s === "error") tracked = true;
+    if (s === "complete" && i === 1) visit("decor", "cake");
+    if (s === "complete" && i === 4 && plan.finish === "slice")
+      visit("finish", "slice");
+    if (s === "celebration" && plan.finish !== "award")
+      visit("finish", !tracked && !errors.some(Boolean) ? "perfect" : "slice");
+    if (s === "certificate") visit("finish", "award");
   }
   // Animate small regions of the atlas at 20 Hz. No work runs between visits.
   const poses =
@@ -782,7 +656,8 @@ supervisor = (() => {
     slow = false;
     zone("quiet");
     const film = (scene = document.createElement("section")),
-      cat = show.checked;
+      wantsCat = show.checked;
+    let cat = false;
     film.id = "credits19";
     film.setAttribute("role", "dialog");
     film.setAttribute("aria-label", "Closing credits");
@@ -821,10 +696,10 @@ supervisor = (() => {
     toggle.textContent = adventure.sound ? "Sound on" : "Sound off";
     toggle.onclick = () => adventure.toggle(toggle);
     film.append(toggle);
-    if (cat) void bank(9);
+    if (wantsCat) void bank(6);
     skip.onclick = finish;
     skip.focus();
-    sound("end");
+    closingChord();
     function beat(p, s, where) {
       film.className = where + (cat ? "" : " textOnly");
       msg.textContent = s;
@@ -833,14 +708,22 @@ supervisor = (() => {
         speak(s);
       }
     }
-    at(2700, () => beat("side", "Wait... you’re still here?", "peek"));
-    at(4490, () => beat("flat", "Oh. You expected a birthday wish?", "inside"));
-    at(6350, () => beat("shock", "The audacity.", "inside"));
-    at(7560, () => beat("roll", "Fine. Give me a second.", "inside"));
-    at(9070, () => {
+    const endingLines = script.end || [
+      ["side", "Wait... you're still here?"],
+      ["shock", "Ohhh, the birthday wish!"],
+      ["palm", "I knew we forgot something."],
+      ["roll", "Give me a second. Very professional operation, this."],
+    ];
+    [2200, 3730, 5330, 6910].forEach((ms, i) =>
+      at(ms, () => {
+        if (i === 0) cat = wantsCat && claim("ending");
+        beat(...endingLines[i], i ? "inside" : "peek");
+      }),
+    );
+    at(9670, () => {
       if (cat) beat("walk", "", "cross");
     });
-    at(9880, () => {
+    at(10060, () => {
       if (cat) beat("pull", "", "tug");
     });
     at(10450, () => {
@@ -852,30 +735,14 @@ supervisor = (() => {
     at(11600, finish);
   }
   return {
-    audio: (a) => (kitchenAudio = a),
     zone,
     say,
     reset,
     phase,
     fault,
-    motion,
-    activity,
     ending,
     quality: (v) => (slow = v),
-    pin: (ok) =>
-      say(ok ? (attempts ? "in" : "first") : attempts++ ? "again" : "wrong", 3),
-    hand: () => {
-      if (!seen) {
-        seen = true;
-        later(1050, () => {
-          if (area === "calibration") say("hand", 2);
-        });
-      }
-    },
-    calibrated: () => say(loss || calibrationRuns > 1 ? "hand" : "cal", 3),
-    vote: (i) => {
-      clear();
-      if (i >= 0) say("v" + i, 3);
-    },
+    pin: (ok) => visit("pin", ok ? "right" : "wrong"),
+    calibrated: () => say("mirror"),
   };
 })();
