@@ -86,11 +86,13 @@ shock none Nisha, where were you when I needed you?
 approve stamp Case closed!`,
     form: `
 point form Anything else you'd like to say about this masterpiece?
-clap quotes Masterpiece.
 side whisper If you don't know what to write, I've got a suggestion.
 shock complaint PAY THE CAT.
 smug none Just a suggestion.
 approve none Write whatever you want. Or skip it. I won't judge.`,
+    decline: `
+approve none Fair enough.
+smug complaint I'll file my salary complaint myself.`,
     bye: `
 neutral close Well, that was fun.
 roll none Anyway, that's enough office gossip.

@@ -824,7 +824,7 @@ supervisor = (() => {
     document.querySelector(".story").inert = false;
     desk.focus({ preventScroll: true });
   }
-  function perform(key, done, visible) {
+  function perform(key, done, visible, cues = window.performances[key]) {
     if (scene) return;
     zone("quiet");
     if (!visible && key !== "ending") {
@@ -879,7 +879,6 @@ supervisor = (() => {
       },
       { signal },
     );
-    const cues = window.performances[key];
     const preload = (i) => {
       if (visible && cues[i]) void bank(window.catLines[cues[i][2]][0]);
     };
@@ -974,7 +973,7 @@ supervisor = (() => {
     formPlayed = true;
     perform("form", ready, reviewVisible);
   }
-  function goodbye(done) {
+  function goodbye(done, declined) {
     const visible = reviewVisible;
     reviewVisible = false;
     perform(
@@ -984,6 +983,7 @@ supervisor = (() => {
         done();
       },
       visible,
+      declined ? [...window.performances.decline, ...window.performances.bye] : window.performances.bye,
     );
   }
   return {

@@ -183,3 +183,11 @@ body.story-open:has(.night.settled)>main{display:none}
 .night .folding:before,.night .folding:after{content:'';position:absolute;inset:0 0 50%;background:var(--grain),linear-gradient(#e7cba1,#fff7dc);border:1px solid #b39051;box-shadow:0 3px 9px #351a1544;transform-origin:bottom;animation:turnPaper .58s both;pointer-events:none}
 .night .folding:after{inset:50% 0 0;transform-origin:top;animation-delay:.16s}
 @keyframes turnPaper{0%{opacity:0;transform:perspective(800px) rotateX(0)}20%{opacity:1}100%{transform:perspective(800px) rotateX(180deg)}}
+.story .responseForm p,.story .responseForm details,.story .responseForm label.timing{font:16px/1.45 Georgia,serif;margin:12px 0}
+.responseForm details,.responseForm .timing{text-align:left}
+.responseForm summary,.responseForm .timing{cursor:pointer}
+.responseForm pre{white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.5 Georgia,serif;text-align:left}
+.responseForm .timing{display:block}
+.responseForm .timing input{width:19px;height:19px;vertical-align:middle;accent-color:#14524b}
+.story .deliveryPanel{margin:18px auto;padding:12px;background:#071a33df;color:#fff1cc;border-radius:10px;font:16px/1.4 Georgia,serif}
+.story .deliveryPanel .delivery{color:inherit}

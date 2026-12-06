@@ -55,8 +55,8 @@ def play(case):
         wait(5000)
         click('[data-do=report]')
         click('[data-do=appeal]')
-        for _ in range(3):
-            click('[data-do=plead]:enabled')
+        for choice in [0,1,0]:
+            click(f'[data-do=plead].a{choice}:enabled')
         click('[data-do=bake]')
         page.get_by_text('Start Baking').click()
         page.get_by_text('Play Without Camera',exact=True).click()
@@ -106,9 +106,17 @@ def play(case):
             click(".skip19")
         click('[data-do=feedback]')
         click('.form .skip19')
+        report=page.locator('.responseForm pre').text_content()
+        for value in ['First selected answer: Obviously, yes.', 'Second selected answer: No, but I deserve compensation.',
+                      'Additional attempts: 3. Obviously, yes.', 'Appeal attempts: 3', 'Final result: Approved',
+                      'Control method: Manual', 'Cake shape: Round', 'Tier 1 — Vanilla', 'Strawberry × 3',
+                      'Candle lighting: Manual hover or touch', 'Candle blowing: Button',
+                      'Cake completed: Yes', 'Certificate earned: Yes', 'Grand celebration']:
+            assert value in report, (value,report)
         click('[data-do=back]')
         click('[data-do=feedback]')
         click('[data-do=skip]')
+        page.get_by_text('Fair enough.',exact=True).wait_for()
         click('.bye .skip19')
         click('[data-do=release]')
         page.wait_for_selector('.farewell')

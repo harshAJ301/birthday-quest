@@ -78,7 +78,7 @@ with sync_playwright() as pw:
           if(trimmed.size)throw Error('Missing trimmed takes')
           return entries.length
         }""")
-        assert count == 134
+        assert count == 136
         page.reload()
         assert not page.evaluate("adventure.sound")
         press()

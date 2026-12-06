@@ -324,3 +324,17 @@ window.bankLengths = {
   early0: 29.343,
   early9: 3.917125,
 };
+
+Object.assign(window.catLines, {
+  "Fair enough.": [
+    "decline",
+    0.2,
+    0.8551666666666666
+  ],
+  "I'll file my salary complaint myself.": [
+    "decline",
+    1.2551666666666668,
+    2.042625
+  ]
+});
+window.bankLengths.decline = 3.4977916666666666;
