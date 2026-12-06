@@ -1,7 +1,15 @@
 // Only the public Formspree form URL belongs here. Configure the recipient in Formspree.
 const birthdayContent = {
-  title:'Happy 19th Birthday!',
-  message:'Wishing you a wonderful birthday filled with happiness, laughter and plenty of good cake. Have an amazing year ahead!',
+  title:'Happyyyy Birthday Nisha.....!!!!',
+  message:`Finally 19 huhh?? 😂
+
+I hope this year brings you lots of happiness and all the things you've been wishing for.....!!
+
+Keep smiling, take care of yourself and enjoy your dayyy!!
+
+And hopefully this stupid website made you laugh at least once.....😭😂
+
+Once again, Happyyyy Birthdayyyy!! :)`,
   feedbackURL:'https://formspree.io/f/xoewqlzv'
 };
 const adventure=(()=>{
@@ -278,58 +286,37 @@ const adventure=(()=>{
     else{$('.response').textContent='';$('.exhibit').replaceChildren()}
   }
   function feedback(){supervisor.form(renderFeedback)}
-  let queued=null,accepted=false;
-  const configured=()=>/^https:\/\/formspree\.io\/f\/[a-z0-9]+$/i.test(birthdayContent.feedbackURL);
+  let accepted=false;
   function renderFeedback(){
     supervisor.zone('quiet');
     rustle();
-    show(`<article class="letter notepaper responseForm">${tag('Correspondence   /   Optional')}
+    show(`<article class="letter notepaper responseForm">
       <label for="complaints">Any complaints, compliments or suggestions for the developer?</label>
-      <textarea id="complaints" rows="4" placeholder="Your note is optional" autocomplete="off" spellcheck="false"></textarea>
-      <p class="included"></p>${button('back','Change answer','plain')}
-      <p>Sharing sends the developer one email through Formspree with your appeal answers, bakery results, verdict, optional note, lantern status and submission time. Camera and microphone data stay on your device.</p>
-      <details><summary>Review my answers</summary><pre></pre></details>
-      <label class="timing"><input type="checkbox" id="afterLantern"> Wait until I finish the lantern finale to send. Closing early means nothing is sent.</label>
-      <p class="when">Sending now records the lantern as pending.</p>
+      <textarea id="complaints" rows="3" placeholder="Write a note (optional)" autocomplete="off" spellcheck="false"></textarea>
+      <div class="answerLine"><span></span> ${button('back','Change answer','plain')}</div>
+      <p id="sharingNotice">Your answers and submitted feedback will be shared with the developer.</p>
       <div role="status" class="delivery"></div>
-      ${button('send','Share and send now')} ${button('skip','Continue without sharing','plain')}</article>`);
+      <button data-do="send" aria-describedby="sharingNotice">Submit Feedback</button>
+      ${button('skip','Skip','plain')}</article>`);
     $('textarea').value=draft;
-    $('.included').textContent=selected?'Selected — '+selected:'No answer selected';
-    $('pre').textContent=responses19.summary(selected);
-    $('#afterLantern').onchange=()=>{
-      const later=$('#afterLantern').checked;
-      $('[data-do=send]').textContent=later?'Share after the finale':'Share and send now';
-      $('.when').textContent=later?'One email will be sent when the final birthday message appears.':'Sending now records the lantern as pending.';
-    };
-    if(!configured()){
-      $('.delivery').textContent='Sharing is unavailable. Nothing will be sent.';
-      $('[data-do=send]').disabled=true;
-      $('#afterLantern').disabled=true;
-    }
+    $('.answerLine span').textContent=selected||'No answer selected';
   }
   function back(){if(!busy&&!accepted){draft=$('textarea').value;question()}}
-  function send(){
-    if(busy||accepted||finished||!configured())return;
-    const response={answer:responses19.summary(selected),note:$('textarea').value};
-    if($('#afterLantern').checked){
-      queued=response;
-      leaveReview(false);
-    }else transmit(response,false);
-  }
-  async function transmit(response,finale){
-    if(busy||accepted||!response)return;
+  async function send(){
+    if(busy||accepted||finished)return;
+    const payload=responses19.payload(responses19.summary(selected),$('textarea').value);
     busy=true;
     const id=++epoch,controller=request=new AbortController();
     const timer=setTimeout(()=>controller.abort(),12000);
-    const status=$('.delivery'),submit=$('[data-do=send],[data-do=retry]');
-    const fields=scene.querySelectorAll('textarea,#afterLantern,[data-do=back],[data-do=send],[data-do=retry],[data-do=skip],[data-do=discard]');
+    const status=$('.delivery'),submit=$('[data-do=send]');
+    const fields=scene.querySelectorAll('.responseForm textarea,.responseForm button');
     fields.forEach(x=>x.disabled=true);
     status.textContent='Sending your response…';
     try{
       const res=await fetch(birthdayContent.feedbackURL,{
         method:'POST',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',
         headers:{Accept:'application/json'},
-        body:new URLSearchParams(responses19.payload(response.answer,response.note,finale)),signal:controller.signal
+        body:new URLSearchParams(payload),signal:controller.signal
       });
       const data=await res.json();
       if(!res.ok||data.ok!==true||data.errors?.length)throw Error('Unconfirmed submission');
@@ -338,14 +325,12 @@ const adventure=(()=>{
       busy=false;
       fields.forEach(x=>x.disabled=false);
       submit.textContent='Retry';
-      status.textContent='Formspree did not confirm receipt. Your response is still here. If the connection dropped after sending, retrying could send a second copy.';
-      if(!finale)$('[data-do=skip]').textContent='Continue without sending';
+      status.textContent='Submission could not be confirmed. Your note is still here. You can retry or skip.';
       return;
     }finally{clearTimeout(timer);if(request===controller)request=null}
     if(epoch!==id)return;
-    accepted=true;busy=false;queued=null;
-    status.textContent='Formspree accepted your response for email delivery.';
-    if(finale){$('.deliveryActions').remove();return}
+    accepted=true;busy=false;
+    status.textContent='Feedback submitted. Thank you!';
     await wait(1500);
     if(epoch===id)leaveReview(false);
   }
@@ -355,11 +340,6 @@ const adventure=(()=>{
     epoch++;selected=draft='';finished=true;
     const input=$('textarea');if(input)input.value='';
     supervisor.goodbye(lantern,declined);
-  }
-  function retry(){if(queued)transmit(queued,true)}
-  function discard(){
-    if(busy)return;
-    queued=null;$('.deliveryPanel')?.remove();
   }
   async function lantern(){
     desk.inert=true;fx(desk,[{opacity:1},{opacity:0,transform:'translateY(25px)'}],550);await wait(540);
@@ -372,15 +352,11 @@ const adventure=(()=>{
     desk.classList.add('lifting');note(440,1.5);note(659,1.8,'sine',.34);note(880,2,'sine',.78);
     await wait(3400);desk.classList.remove('lifting');
     show('<div class="farewell"><h1>Happy 19th Birthday!</h1><p>Enjoy your day.</p><p>The kitchen is officially closed.</p></div>');
-    if(queued){
-      desk.insertAdjacentHTML('beforeend',`<div class="deliveryPanel"><p class="delivery" role="status"></p><div class="deliveryActions">${button('retry','Retry')} ${button('discard','Continue without sending','quiet')}</div></div>`);
-      retry();
-    }
     await wait(4600);desk.insertAdjacentHTML('beforeend',button('restart','Replay Adventure','quiet'));
   }
   function restart(){epoch++;request?.abort();selected=draft='';stopLake();location.reload()}
-  window.addEventListener('pagehide',()=>{if(scene?.matches('.night')){epoch++;queued=null;request?.abort();stopLake();selected=draft='';const t=$('textarea');if(t)t.value=''}});
+  window.addEventListener('pagehide',()=>{if(scene?.matches('.night')){epoch++;request?.abort();stopLake();selected=draft='';const t=$('textarea');if(t)t.value=''}});
   window.addEventListener('pageshow',e=>{if(e.persisted&&scene?.matches('.night')){scene.remove();scene=null;verdict()}});
-  const actions={report,appeal,plead,letter,vote,send,skip,release,question,feedback,back,retry,discard,restart,bake:()=>{supervisor.zone('quiet');dispose();openFactory(app)},sound:b=>{unlock();setSound(!enabled);key()}};
+  const actions={report,appeal,plead,letter,vote,send,skip,release,question,feedback,back,restart,bake:()=>{supervisor.zone('quiet');dispose();openFactory(app)},sound:b=>{unlock();setSound(!enabled);key()}};
   return {office,verdict,duck,preload,toggle:actions.sound,get sound(){return enabled},set sound(v){setSound(v)},unlock,get output(){return output},get audio(){return ctx}};
 })();

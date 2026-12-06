@@ -183,11 +183,33 @@ body.story-open:has(.night.settled)>main{display:none}
 .night .folding:before,.night .folding:after{content:'';position:absolute;inset:0 0 50%;background:var(--grain),linear-gradient(#e7cba1,#fff7dc);border:1px solid #b39051;box-shadow:0 3px 9px #351a1544;transform-origin:bottom;animation:turnPaper .58s both;pointer-events:none}
 .night .folding:after{inset:50% 0 0;transform-origin:top;animation-delay:.16s}
 @keyframes turnPaper{0%{opacity:0;transform:perspective(800px) rotateX(0)}20%{opacity:1}100%{transform:perspective(800px) rotateX(180deg)}}
-.story .responseForm p,.story .responseForm details,.story .responseForm label.timing{font:16px/1.45 Georgia,serif;margin:12px 0}
-.responseForm details,.responseForm .timing{text-align:left}
-.responseForm summary,.responseForm .timing{cursor:pointer}
-.responseForm pre{white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.5 Georgia,serif;text-align:left}
-.responseForm .timing{display:block}
-.responseForm .timing input{width:19px;height:19px;vertical-align:middle;accent-color:#14524b}
-.story .deliveryPanel{margin:18px auto;padding:12px;background:#071a33df;color:#fff1cc;border-radius:10px;font:16px/1.4 Georgia,serif}
-.story .deliveryPanel .delivery{color:inherit}
+
+@font-face{
+  font-family:Kalam;
+  src:url(scenes/kalam.woff2) format('woff2');
+  font-display:swap;
+}
+.story.night:has(.reading,.responseForm){padding:62px 12px 18px}
+.story.night:has(.reading,.responseForm) .volume{position:absolute;top:9px}
+.night .desk:has(.reading){width:min(660px,100%)}
+.night .reading .engraving{width:min(48%,190px);margin:0 auto 10px}
+.night .reading h2{font:400 clamp(22px,4.2vmin,34px)/1.25 Kalam,cursive;margin:0;text-transform:none;letter-spacing:0}
+.night .reading .prose{max-width:100%;text-align:left;font:clamp(18px,2.65vmin,23px)/1.38 Kalam,"Apple Color Emoji","Segoe UI Emoji",LetterEmoji,"Segoe Print",cursive;margin:1em auto}
+.night .reading .prose p{font:inherit;margin:0 0 .85em;line-height:inherit}
+.night .reading .prose p:last-child{margin-bottom:0}
+.night .responseForm label{display:block;margin:0 auto 10px;font:italic clamp(20px,3.1vmin,26px)/1.22 Georgia,serif}
+.night .responseForm textarea{display:block;width:100%;height:clamp(84px,15dvh,140px);margin:8px auto;resize:vertical;font-size:17px}
+.night .answerLine{font:15px/1.35 Georgia,serif}
+.night .responseForm .plain{border:0;background:none;box-shadow:none;text-decoration:underline;text-underline-offset:3px;padding:4px 8px;min-height:36px;font:15px Georgia,serif}
+.night .responseForm [data-do=skip]{display:block;margin:3px auto 0;min-height:40px;padding-inline:20px}
+.night #sharingNotice{max-width:42ch;margin:6px auto 14px;font:15px/1.4 Georgia,serif}
+.night .responseForm .delivery:empty{display:none}
+@media(max-width:600px){
+  .night .letter:is(.reading,.responseForm){padding:24px 24px 18px}
+  .night .reading .prose{margin:.85em auto}
+  .night .reading .prose p{margin-bottom:.75em}
+  .night .desk:has(.responseForm) .theatre19.resting,
+  .night .desk:has(.responseForm) .resting .player{width:68px}
+}
+@font-face{font-family:LetterEmoji;src:url(scenes/letter-emoji.ttf);unicode-range:U+1F602,U+1F62D;font-display:swap}
+@media(max-width:600px){.night .reading .prose p{text-wrap:balance}}

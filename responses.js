@@ -30,14 +30,13 @@ const responses19 = (() => {
     });
     return report.concat('', 'Birthday Verdict','Selected answer: '+(verdict || 'Skipped')).join('\n');
   }
-  function payload(answer, note, completed) {
+  function payload(answer, note) {
     const written = note.length > 0;
     const time = new Date().toLocaleString('en-IN',{timeZone:'Asia/Kolkata',dateStyle:'long',timeStyle:'medium'});
     return {
       subject:'Birthday Adventure — New Response',
       message:[answer,'','Written Feedback',written?note:'(Skipped)','','Experience Status',
         'Written feedback skipped: '+yes(!written),
-        'Lantern finale: '+(completed?'Completed':'Pending at submission'),
         'Submission date and time: '+time+' IST'].join('\n')
     };
   }

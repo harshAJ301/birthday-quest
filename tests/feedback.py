@@ -50,6 +50,17 @@ def exercise(browser, mobile, case):
         target=page.locator('[data-do="'+action+'"]')
         target.tap() if mobile else target.click()
     press('letter')
+    expected = ["Happyyyy Birthday Nisha.....!!!!", "Finally 19 huhh?? 😂",
+                "I hope this year brings you lots of happiness and all the things you've been wishing for.....!!",
+                "Keep smiling, take care of yourself and enjoy your dayyy!!",
+                "And hopefully this stupid website made you laugh at least once.....😭😂",
+                "Once again, Happyyyy Birthdayyyy!! :)"]
+    page.wait_for_selector(".reading")
+    assert page.locator(".reading h2,.reading .prose p").all_text_contents()==expected
+    assert not page.is_visible(".theatre19")
+    if case==0:
+        assert page.evaluate("document.fonts.load('20px Kalam').then(f=>f.length===1)")
+        assert page.evaluate("document.fonts.load('20px LetterEmoji','😂😭').then(f=>f.length===1)")
     press('question')
     choice=votes[case%4]
     page.get_by_text(choice,exact=True).click()
@@ -59,27 +70,26 @@ def exercise(browser, mobile, case):
     press('back')
     press('feedback')
     assert page.input_value('textarea')==value and not sent
-    late=case in (1,3)
-    if late:
-        page.check('#afterLantern')
+    assert page.inner_text('#sharingNotice')=='Your answers and submitted feedback will be shared with the developer.'
+    assert page.inner_text('[data-do=send]')=='Submit Feedback'
+    assert page.inner_text('[data-do=skip]')=='Skip'
+    assert 'Formspree' not in page.inner_text('.responseForm')
+    assert not page.locator('.responseForm input').count()
+    assert page.evaluate("document.querySelector('.volume').getBoundingClientRect().bottom <= document.querySelector('.responseForm').getBoundingClientRect().top")
     if case==4:
         press('skip')
     else:
         page.eval_on_selector('[data-do=send]', 'b=>{b.click();b.click()}')
-        if case==2:
+        if case in (2,3):
             page.get_by_text('Retry',exact=True).wait_for()
+            assert 'could not be confirmed' in page.inner_text('.delivery')
             assert page.input_value('textarea')==note
             press('send')
     page.wait_for_selector('[data-do=release]')
-    if late or case==4:
+    if case==4:
         assert not sent
     press('release')
     page.wait_for_selector('.farewell')
-    if case==3:
-        page.get_by_text('Retry',exact=True).wait_for()
-        press('retry')
-    if late:
-        page.get_by_text('Formspree accepted your response for email delivery.').wait_for()
     assert not errors,errors
     assert len(sent)==[1,1,2,2,0][case],sent
     for payload in sent:
@@ -89,7 +99,7 @@ def exercise(browser, mobile, case):
         assert 'Selected answer: '+choice in body
         assert 'Control method: Camera, Manual' in body
         assert 'Candle blowing: Microphone' in body
-        assert 'Lantern finale: '+('Completed' if late else 'Pending at submission') in body
+        assert 'Lantern finale:' not in body
         assert 'Submission date and time:' in body
         assert 'Written feedback skipped: '+('No' if value else 'Yes') in body
         assert '\nWritten Feedback\n'+(value or '(Skipped)')+'\n\nExperience Status' in body

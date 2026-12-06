@@ -106,7 +106,7 @@ def play(case):
             click(".skip19")
         click('[data-do=feedback]')
         click('.form .skip19')
-        report=page.locator('.responseForm pre').text_content()
+        report=js("responses19.summary('')")
         for value in ['First selected answer: Obviously, yes.', 'Second selected answer: No, but I deserve compensation.',
                       'Additional attempts: 3. Obviously, yes.', 'Appeal attempts: 3', 'Final result: Approved',
                       'Control method: Manual', 'Cake shape: Round', 'Tier 1 — Vanilla', 'Strawberry × 3',
