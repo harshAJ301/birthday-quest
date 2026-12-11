@@ -1,0 +1,54 @@
+/* The camera fills the scene. Gameplay art retains its original aspect ratio. */
+#app.ar .factory-screen{position:fixed;inset:0;width:100%;height:100dvh;max-width:none;padding:0;isolation:isolate;color:#ecffff;background:#061418;font:14px/1.4 system-ui,sans-serif;--glass:linear-gradient(110deg,#041a20e8,#07383e85);--edge:#62ded9a6}
+#app.ar .factory-grid,#app.ar .factory-center{display:contents}
+#app.ar .factory-play{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:0;box-shadow:none}
+#app.ar .factory-play video{inset:0;clip-path:none;object-fit:cover;width:100%;height:100%}
+#app.ar .counter,#app.ar .room-name,#app.ar .looking-glass{display:none!important}
+#app.ar .factory-play:after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(0deg,#02141a9c,transparent 14%,transparent 78%,#031219b8),repeating-linear-gradient(0deg,transparent 0 53px,#68c7d613 54px),repeating-linear-gradient(90deg,transparent 0 53px,#68c7d613 54px);z-index:0}
+#app.ar .factory-play canvas:not(.hand-light):not(.shape-preview){inset:50% auto auto 50%;transform:translate(-50%,-50%);width:min(100vw,156.25dvh);height:min(64vw,100dvh)}
+#app.ar[data-state=calibration] .factory-play canvas:not(.shape-preview){inset:0;transform:none;width:100%;height:100%}
+#app.ar .factory-head,#app.ar .factory-side,#app.ar .factory-stagebar,#app.ar .factory-actions,#app.ar .factory-status{position:absolute;z-index:6;margin:0}
+#app.ar .factory-head{inset:10px 14px auto;display:flex;justify-content:space-between;align-items:center;gap:8px;pointer-events:none}
+#app.ar .factory-head h1{font:500 clamp(18px,2vw,32px)/1 Georgia,serif;text-shadow:0 2px 8px #001}
+#app.ar .factory-head em{color:#9ffff2}
+#app.ar .top-tools{pointer-events:auto;flex-wrap:wrap;justify-content:flex-end}
+#app.ar .factory-screen button{border:1px solid var(--edge);border-radius:2px;background:#04242ddd;box-shadow:none;color:#e6fffe;font:600 12px/1.25 system-ui;padding:7px 9px}
+#app.ar button[aria-pressed=true],#app.ar button:hover{background:#195454;color:#f0ffd9}
+#app.ar .factory-side{display:block;top:24%;width:clamp(130px,15vw,215px);max-height:52dvh;overflow:auto;padding:12px;background:var(--glass);border:0;border-top:1px solid var(--edge);border-left:2px solid #79ebe2;border-radius:0;color:#f0ffff;transform:none;box-shadow:none}
+#app.ar .factory-side:first-child{left:12px}
+#app.ar .factory-ticket{right:12px}
+#app.ar .factory-side h2{font:550 clamp(15px,1.5vw,22px)/1.1 system-ui;letter-spacing:0;border:0;margin:6px 0;padding:0}
+#app.ar .factory-label,#app.ar .factory-help{color:#aaffed}
+#app.ar progress{accent-color:#96ffba}
+#app.ar .factory-stagebar{top:64px;left:14px;display:flex;align-items:center;color:#d2fffa;font:600 12px monospace;text-shadow:0 1px 4px black}
+#app.ar .steps i.on{background:#66ecdf}
+#app.ar .factory-actions{bottom:30px;left:50%;transform:translateX(-50%);width:max-content;max-width:96%;justify-content:center}
+#app.ar .factory-status{bottom:4px;left:50%;transform:translateX(-50%);width:max-content;max-width:96%;font:12px monospace;color:white;text-shadow:0 1px 4px black;text-align:center}
+#app.ar .confectioner{top:15%;left:20%;width:60%;border:0;border-top:1px solid var(--edge);border-radius:0;background:var(--glass);box-shadow:none}
+#app.ar .factory-play canvas.shape-preview{position:static;width:44px;height:24px;vertical-align:middle;margin-right:3px}
+#app.ar .factory-feedback{top:12%;z-index:4;background:#05282cd9;color:#c9ffef}
+#app.ar .mirror-controls{bottom:13%}
+@media(max-width:760px){
+ #app.ar .factory-head{inset:4px 6px auto;align-items:flex-start}
+ #app.ar .factory-head h1{max-width:95px;font-size:17px}
+ #app.ar .top-tools{max-width:75%;gap:2px}
+ #app.ar .factory-screen button{padding:5px;font-size:11px}
+ #app.ar .factory-stagebar{top:60px;font-size:10px;left:6px}
+ #app.ar .factory-side{top:84px;width:46%;max-height:21dvh;font-size:12px;padding:5px 7px}
+ #app.ar .factory-side:first-child{left:6px}
+ #app.ar .factory-ticket{right:6px}
+ #app.ar .factory-hand{display:none}
+ #app.ar[data-state=watch] .factory-hand{display:flex;height:30px}
+ #app.ar .factory-side li{display:inline-block;font-size:11px;margin-right:4px}
+ #app.ar .confectioner{top:auto;bottom:11%;left:3%;width:94%}
+ #app.ar .factory-feedback{top:37%;font-size:12px}
+}
+@media(max-height:500px) and (orientation:landscape){
+ #app.ar .factory-hand{height:32px}
+ #app.ar .factory-side{top:28%;width:16%;max-height:50dvh}
+ #app.ar .factory-stagebar{top:40px}
+ #app.ar .confectioner{top:12%;bottom:auto;left:20%;width:60%}
+}
+#app.ar .factory-ticket:after{content:'';display:block;height:1px;background:linear-gradient(90deg,transparent,#a4ffed,transparent);transform-origin:left;animation:ar-scan 4s ease-in-out infinite}
+@keyframes ar-scan{0%,100%{transform:scaleX(.1);opacity:.3}50%{transform:scaleX(1);opacity:.95}}
+@media(prefers-reduced-motion:reduce){#app.ar .factory-ticket:after{animation:none}}
