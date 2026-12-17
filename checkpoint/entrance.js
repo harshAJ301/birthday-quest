@@ -10,38 +10,34 @@
   const events = new AbortController(),
     on = (el, type, fn) =>
       el.addEventListener(type, fn, { signal: events.signal });
-  let code = "",
-    fails = 0,
-    opened = false,
-    booting = false,
-    started = false,
-    previous = "",
-    reactionTimer,
-    bootTimers = [],
-    look = 0;
-  const catAttempt = Math.random() < 0.55 ? 1 : 2;
-  app.innerHTML = `<section class="bunker" aria-labelledby="vaultTitle">
-<div class="heading"><div class="eyebrow">Department of Excessive Security</div><h1 id="vaultTitle">The Birthday Vault</h1></div>
-<div class="equipment">
-<div class="mechanism" aria-hidden="true">
-<div class="watcher"><img src="checkpoint/camera.webp" alt=""><i></i></div>
-<div class="port"><div class="insideOffice"><span>CONFIDENTIAL</span></div>
-<div class="door"><img class="face" src="checkpoint/door.webp" alt=""><div class="wheel"></div></div>
-<div class="locks">${[0, 90, 180, 270].map((a, i) => '<span style="--a:' + a + "deg;--delay:" + (i * 145 + 200) + 'ms"><i></i></span>').join("")}</div></div>
-<div class="receipt"><small>SECURITY DIVISION</small><strong></strong><span></span></div>
-<img class="calculator" src="checkpoint/calculator.webp" alt="">
-</div>
-<section class="keypanel" aria-label="Vault controls">
-<img class="beacon" src="checkpoint/light.webp" alt="">
-<div class="plate"><i></i> ACCESS TERMINAL <span>V–019</span><i></i></div>
-<div class="crt"><div class="readout"><span class="led"></span><b>System online</b><div class="eyes" aria-hidden="true"><i></i><i></i></div></div>
-<h2>Enter your 4-digit PIN</h2><div class="dots" role="img">${"<i></i>".repeat(4)}</div></div>
-<div class="dial" role="group" aria-label="Numeric keypad"></div>
-<div class="slot"><span></span> AUTHORIZED PERSONNEL ONLY <span></span></div>
-</section></div>
-<div class="dispatch"><p class="reply" role="status" aria-live="polite"></p><button class="skipBoot" hidden>Skip intro</button></div>
-<footer><span>Security budget <b>₹0</b></span><i></i><span>Threat level <b>Someone turning 19</b></span></footer>
-</section>
+  let started = false, revealed = false, unlocked = false, previous = "";
+  app.innerHTML = `<section class="chapter" aria-labelledby="chapterTitle">
+    <div class="nightSilk" aria-hidden="true"></div>
+    <div class="stardust" aria-hidden="true"></div>
+    <div class="chapterText">
+      <h1 id="chapterTitle"><span>The</span> Nineteenth Chapter</h1>
+      <p>A little surprise awaits...</p>
+    </div>
+    <div class="stationery">
+      <div class="envelopeBack"></div>
+      <img class="flap" src="checkpoint/envelope.webp" alt="">
+      <section class="invitation" hidden>
+        <div class="engraved" aria-hidden="true"></div>
+        <h2>A little secret before we begin.</h2>
+        <div class="secretDigits" role="group" aria-label="Four-digit PIN">
+          ${[1,2,3,4].map(i=>`<input type="password" inputmode="numeric" autocomplete="off" pattern="[0-9]*" aria-label="Digit ${i} of 4">`).join("")}
+        </div>
+        <p class="reply" role="status"></p>
+      </section>
+      <img class="pocket" src="checkpoint/envelope.webp" alt="">
+      <button class="breakSeal" aria-label="Open invitation">
+        <img class="sash first" src="checkpoint/ribbon.webp" alt="">
+        <img class="sash last" src="checkpoint/ribbon.webp" alt="">
+        <img class="wax" src="checkpoint/ribbon.webp" alt="">
+        <span>Open invitation</span>
+      </button>
+    </div>
+  </section>
 <dialog class="recommend" aria-labelledby="bigTitle"><div class="recommendBody">
 <div class="advisory">Bureau advisory &nbsp; / &nbsp; 019</div>
 <img src="checkpoint/laptop.webp" alt="" class="laptop">
@@ -52,13 +48,14 @@
 <input hidden readonly aria-label="Website link" value="${live}">
 <p class="copyStatus" role="status"></p>
 <button class="continueMobile">Continue on Mobile Anyway</button></div></dialog>`;
-  const room = $(".bunker"),
-    popup = $(".recommend"),
-    reply = $(".reply"),
-    status = $(".readout b"),
-    skip = $(".skipBoot"),
-    dots = $(".dots");
-  const body = document.body;
+  const room = $(".chapter"), popup = $(".recommend"), reply = $(".reply");
+  const fields = [...app.querySelectorAll(".secretDigits input")];
+  const seal = $(".breakSeal");
+  function start() {
+    started = true;
+    room.classList.add("awake");
+    adventure.preload("office clock stamp");
+  }
   function audio(f, to, d, delay = 0, level = 0.06, type = "sine") {
     const a = adventure.audio;
     if (!adventure.sound || !a || !adventure.output) return;
@@ -79,46 +76,6 @@
       g.disconnect();
     };
   }
-  function clunk(delay = 0) {
-    audio(168, 42, 0.14, delay, 0.13, "triangle");
-    audio(950, 180, 0.035, delay, 0.04, "square");
-  }
-  function paint() {
-    [...dots.children].forEach((n, i) =>
-      n.classList.toggle("filled", i < code.length),
-    );
-    dots.setAttribute("aria-label", code.length + " of 4 digits entered");
-  }
-  function ready() {
-    bootTimers.forEach(clearTimeout);
-    bootTimers = [];
-    booting = false;
-    skip.hidden = true;
-    room.classList.remove("booting");
-    status.textContent = "Vault locked";
-    reply.textContent = "All this security. Four little numbers.";
-  }
-  function start() {
-    if (started) return;
-    started = true;
-    paint();
-    ready();
-    if (reduced) return;
-    booting = true;
-    skip.hidden = false;
-    room.classList.add("booting");
-    status.textContent = "Starting up";
-    reply.textContent = "Initializing unnecessarily expensive security…";
-    bootTimers.push(
-      setTimeout(() => {
-        status.textContent = "Checking locks";
-        reply.textContent =
-          "Protecting absolutely nothing of national importance.";
-      }, 1050),
-      setTimeout(ready, 2430),
-    );
-  }
-  on(skip, "click", ready);
   async function copy() {
     let copied = false;
     try {
@@ -144,199 +101,165 @@
   function proceed() {
     if (popup.open) popup.close();
     start();
-    $(".dial button").focus({ preventScroll: true });
+    $(".breakSeal").focus({ preventScroll: true });
   }
   on($(".continueMobile"), "click", proceed);
   on(popup, "close", () => {
     if (!started) proceed();
   });
-  const jokes = [
-    [
-      "avert",
-      "Excellent password. Wrong universe.",
-      "DENIED",
-      "The camera needs a minute.",
-    ],
-    [
-      "paper",
-      "Access denied. The confidence was impressive, though.",
-      "NICE TRY",
-      "Filed under fiction.",
-    ],
-    [
-      "alarm",
-      "Four digits. Let’s not make this a documentary.",
-      "FALSE ALARM",
-      "Everybody go home.",
-    ],
-    [
-      "squint",
-      "The security system is beginning to feel overqualified.",
-      "REJECTED",
-      "Even the camera blinked.",
-    ],
-  ];
-  const escalations = [
-    [
-      "math",
-      "The bureau has sent emergency math support.",
-      "BACKUP",
-      "Batteries not included.",
-    ],
-    [
-      "quit",
-      "The camera has submitted its resignation.",
-      "I QUIT",
-      "Effective immediately.",
-    ],
-    [
-      "meeting",
-      "An emergency meeting has been called. It’s just the camera and a calculator.",
-      "URGENT",
-      "Bring snacks.",
-    ],
-    [
-      "patience",
-      "Patience remaining: 2%. Attempts remaining: unlimited.",
-      "2%",
-      "Running on cake fumes.",
-    ],
-  ];
-  function wrong() {
-    fails++;
-    if (fails === catAttempt) supervisor.pin(false);
-    const pool = (
-      fails === 3 || (fails > 3 && fails % 2 === 1) ? escalations : jokes
-    ).filter((j) => j[0] !== previous);
-    const [kind, msg, stamp, note] =
-      pool[Math.floor(Math.random() * pool.length)];
-    previous = kind;
-    room.dataset.reaction = kind;
-    room.classList.add("denied");
-    reply.textContent = msg;
-    $(".receipt strong").textContent = stamp;
-    $(".receipt span").textContent = note;
-    status.textContent = kind === "patience" ? "Patience 2%" : "Access denied";
-    audio(185, 75, 0.26, 0, 0.08, "triangle");
-    if (kind === "alarm") {
-      audio(540, 860, 0.21, 0.09, 0.05);
-      audio(860, 440, 0.24, 0.3, 0.05);
-    } else if (["paper", "quit", "patience"].includes(kind)) {
-      for (let i = 0; i < 7; i++)
-        audio(110, 72, 0.05, 0.12 + i * 0.043, 0.025, "square");
-    } else audio(350, 98, 0.35, 0.16, 0.045);
-    reactionTimer = setTimeout(() => {
-      resetReaction();
-      status.textContent = "Vault locked";
-    }, 2200);
-    code = "";
-    paint();
+
+  function scatter(count, burst) {
+    if (reduced) return;
+    for (let i = 0; i < count; i++) {
+      const particle = document.createElement("i");
+      const petal = i % (burst ? 5 : 9) === 0;
+      particle.className = petal ? "petal" : "dust";
+      const random = Math.random;
+      particle.style.left = (burst ? 50 : random() * 100) + "%";
+      particle.style.top = (burst ? 56 : random() * 100) + "%";
+      $(".stardust").append(particle);
+      const duration = burst ? 1800 + random()*1900 : 6500 + random()*12000;
+      const angle = random()*Math.PI*2;
+      const dx = burst ? Math.cos(angle)*56 : random()*12-6;
+      const dy = burst ? Math.sin(angle)*65 : petal ? 32 : -7;
+      particle.animate([
+        {opacity:0,transform:"translate(0,0) rotate(0)"},
+        {opacity:petal?.86:.95,offset:.25},
+        {opacity:0,transform:`translate(${dx}vw,${dy}vh) rotate(${petal?325:90}deg)`}
+      ],{duration,delay:burst?random()*440:-random()*duration,iterations:burst?1:Infinity});
+    }
   }
-  function resetReaction() {
-    clearTimeout(reactionTimer);
-    room.classList.remove("denied");
-    delete room.dataset.reaction;
+  scatter(mobile ? 30 : 53,false);
+  function reveal() {
+    if (revealed || !started || popup.open) return;
+    revealed = true;
+    $(".invitation").hidden = false;
+    room.classList.add("unsealed");
+    seal.disabled = true;
+    fields[0].focus({preventScroll:true});
+    audio(523,523,.85,0,.035);
+    audio(784,784,1,.16,.026);
+  }
+  on(seal,"click",reveal);
+  if (window.visualViewport) {
+    const adjustForKeyboard = () => {
+      const view = window.visualViewport;
+      const keyboard = revealed && !unlocked && view.height < innerHeight*.78;
+      room.style.height = keyboard ? view.height+"px" : "";
+      room.style.top = keyboard ? view.offsetTop+"px" : "";
+      room.classList.toggle("typing",keyboard);
+    };
+    on(visualViewport,"resize",adjustForKeyboard);
+    on(visualViewport,"scroll",adjustForKeyboard);
+  }
+  function wrong() {
+    const choices = [
+      "Not quite, birthday girl.",
+      "A little more thinking, perhaps?",
+      "The invitation remains dramatically unimpressed.",
+      "Four numbers. Unlimited drama."
+    ].filter(text=>text!==previous);
+    previous = choices[Math.floor(Math.random()*choices.length)];
+    reply.textContent = previous;
+    if (!reduced) $(".secretDigits").animate(
+      [0,-5,4,-3,2,0].map(x=>({transform:`translateX(${x}px)`})),320
+    );
+    audio(392,349,.45,0,.025);
+    clearDigits();
+  }
+  function clearDigits() {
+    fields.forEach(field=>field.value="");
+    fields[0].focus({preventScroll:true});
   }
   function unlock() {
-    opened = true;
+    unlocked = true;
+    fields.forEach(field=>field.disabled=true);
+    reply.textContent = "";
+    room.classList.add("unlocked");
+    scatter(58,true);
+    [293.66,440,587.33,739.99,880].forEach((f,i)=>audio(f,f,1.85,i*.105,.032));
+    // Use the original voice take and the shared once-per-journey PIN slot.
+    window.catScript.right = [["shock","Oh, you got in? There goes my peaceful evening."]];
     supervisor.pin(true);
-    adventure.preload("office clock stamp");
-    room.classList.add("granted");
-    status.textContent = "Access granted";
-    $(".crt h2").textContent = "Disengaging locks";
-    reply.textContent =
-      fails > 1
-        ? "Finally. We were about to celebrate your twentieth birthday."
-        : fails
-          ? "There it is. The camera would like an apology."
-          : "Wait. We installed all this security for THAT password?";
-    $(".dial")
-      .querySelectorAll("button")
-      .forEach((b) => (b.disabled = true));
-    [0, 0.2, 0.345, 0.49, 0.635].forEach(clunk);
-    audio(54, 89, 1.55, 0.7, 0.14, "triangle");
-    audio(230, 66, 1.3, 1, 0.038, "sawtooth");
-    clunk(2.28);
-    [392, 494, 587].forEach((f, i) =>
-      audio(f, f, 0.4, 2.25 + i * 0.095, 0.055),
-    );
-    setTimeout(() => {
-      $(".crt h2").textContent = "Security staff dismissed";
-      room.classList.add("through");
-    }, 2650);
-    setTimeout(() => {
+    const visitor = document.querySelector('#supervisor .quip');
+    function followPaper() {
+      const top = $(".invitation").getBoundingClientRect().top;
+      visitor.style.setProperty("--paper-edge", top + "px");
+    }
+    if (visitor && !visitor.hidden) {
+      followPaper();
+      on(window,"resize",followPaper);
+      const until = performance.now()+1800;
+      function move(now) {
+        if (events.signal.aborted) return;
+        followPaper();
+        if (now < until) requestAnimationFrame(move);
+      }
+      if (!reduced) requestAnimationFrame(move);
+    }
+    const duration = document.querySelector('.quip:not([hidden])') ? 4100 : reduced ? 400 : 2150;
+    setTimeout(()=>room.classList.add("depart"),duration-360);
+    setTimeout(()=>{
       events.abort();
-      cancelAnimationFrame(look);
-      body.classList.remove("atVault");
+      document.body.classList.remove("atVault");
       app.replaceChildren();
       adventure.office();
-      if (!reduced)
-        app.animate([{ opacity: 0.4 }, { opacity: 1 }], { duration: 320 });
-    }, 3650);
-  }
-  function input(k) {
-    if (opened || popup.open || !started) return;
-    if (booting) ready();
-    if (room.classList.contains("denied")) {
-      resetReaction();
-      void room.offsetWidth;
-    }
-    status.textContent = "Vault locked";
-    reply.textContent = "All this security. Four little numbers.";
-    const key = $('[data-key="' + k + '"]');
-    key?.animate(
-      [
-        { transform: "translateY(4px)", filter: "brightness(1.24)" },
-        { transform: "none" },
-      ],
-      { duration: reduced ? 0 : 155 },
-    );
-    clunk();
-    code = k === "clear" ? "" : k === "back" ? code.slice(0, -1) : code + k;
-    paint();
-    if (code.length === 4) code === "1234" ? unlock() : wrong();
-  }
-  for (const k of [..."123456789", "clear", "0", "back"]) {
-    const b = document.createElement("button");
-    b.type = "button";
-    b.dataset.key = k;
-    if (k === "back") {
-      b.setAttribute("aria-label", "Backspace");
-      b.innerHTML =
-        '<svg width="27" height="21" viewBox="0 0 27 21" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 2h14v17H10L2 10.5Z"/><path d="m13 7 7 7m0-7-7 7"/></svg>';
-    } else b.textContent = k === "clear" ? "Clear" : k;
-    on(b, "click", () => input(k));
-    $(".dial").append(b);
-  }
-  on(document, "keydown", (e) => {
-    if (popup.open || e.repeat || e.altKey || e.metaKey || e.ctrlKey) return;
-    const key = /^\d$/.test(e.key)
-      ? e.key
-      : e.key === "Backspace"
-        ? "back"
-        : ["Delete", "Escape"].includes(e.key)
-          ? "clear"
-          : null;
-    if (key) {
-      e.preventDefault();
-      input(key);
-    }
-  });
-  on(document, "pointermove", (e) => {
-    if (reduced || opened || look) return;
-    look = requestAnimationFrame(() => {
-      look = 0;
-      const r = $(".watcher")?.getBoundingClientRect();
-      if (!r) return;
-      room.style.setProperty(
-        "--turn",
-        Math.max(-14, Math.min(18, (e.clientY - r.y) / 22 - 6)) + "deg",
+      if (!reduced) document.querySelector(".story.office")?.animate(
+        [{opacity:0,filter:"sepia(.7)"},{opacity:1,filter:"none"}],550
       );
-      room.style.setProperty(
-        "--pan",
-        Math.max(-18, Math.min(14, (e.clientX - r.x) / 36 - 14)) + "deg",
-      );
+    },duration);
+  }
+  function enterDigits(start, text) {
+    if (unlocked || popup.open || !started) return;
+    const digits = text.replace(/[^0-9]/g,"");
+    if (!digits) return;
+    reveal();
+    reply.textContent = "";
+    if (digits.length >= 4) start = 0;
+    for (const digit of digits.slice(0,4-start)) fields[start++].value=digit;
+    audio(659,659,.17,0,.019);
+    const empty = fields.find(field=>!field.value);
+    if (empty) (fields[start] || empty).focus({preventScroll:true});
+    else if (fields.map(field=>field.value).join("")==="1234") unlock();
+    else wrong();
+  }
+  fields.forEach((field,index)=>{
+    on(field,"focus",()=>field.select());
+    on(field,"click",()=>field.select());
+    on(field,"input",e=>{
+      const value = e.data || field.value;
+      field.value = "";
+      enterDigits(index,value);
     });
+    on(field,"paste",e=>{
+      e.preventDefault();
+      enterDigits(index,e.clipboardData.getData("text"));
+    });
+    on(field,"beforeinput",e=>{
+      if (e.inputType==="deleteContentBackward" && !field.value && index) {
+        e.preventDefault();
+        fields[index-1].value="";
+        fields[index-1].focus();
+      }
+    });
+  });
+  on(document,"keydown",e=>{
+    if (!started || popup.open || unlocked || e.metaKey || e.ctrlKey || e.altKey) return;
+    const index = fields.indexOf(e.target);
+    if (/^[0-9]$/.test(e.key)) {
+      e.preventDefault();
+      if (!e.repeat) enterDigits(index<0 ? fields.findIndex(field=>!field.value) : index,e.key);
+    } else if (revealed && (e.key==="Escape" || e.key==="Delete")) {
+      e.preventDefault(); clearDigits();
+    } else if (index>=0 && e.key==="Backspace") {
+      e.preventDefault();
+      const target = fields[index].value ? index : Math.max(0,index-1);
+      fields[target].value="";
+      fields[target].focus();
+    } else if (index>=0 && ["ArrowLeft","ArrowRight"].includes(e.key)) {
+      e.preventDefault();
+      fields[index+(e.key==="ArrowLeft"?-1:1)]?.focus();
+    }
   });
   let recommend = mobile;
   try {

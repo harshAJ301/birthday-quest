@@ -26,20 +26,15 @@ with sync_playwright() as pw:
         if mobile:
             page.tap(".continueMobile")
         assert page.evaluate("adventure.sound")
-        digit = page.locator(".dial button").first
-        press = digit.tap if mobile else digit.click
-        press()
+        page.locator(".breakSeal").click()
+        page.wait_for_timeout(1200)
         page.evaluate("""() => {
           window.probe=adventure.audio.createAnalyser();
           adventure.output.connect(probe);
           window.peak=()=>{const a=new Float32Array(2048);probe.getFloatTimeDomainData(a);return Math.max(...a)};
         }""")
-        for _ in range(3):
-            press()
-        # The entrance randomly schedules the cat on failure one or two.
-        if page.is_hidden(".quip"):
-            for _ in range(4):
-                press()
+        page.keyboard.type("1234")
+        page.wait_for_selector(".quip")
         page.wait_for_timeout(700)
         peak = page.evaluate("""async()=>{let p=0;for(let i=0;i<24;i++){
           p=Math.max(p,peak());await new Promise(r=>setTimeout(r,30))
@@ -81,20 +76,15 @@ with sync_playwright() as pw:
         assert count == 136
         page.reload()
         assert not page.evaluate("adventure.sound")
-        press()
+        page.keyboard.type("1234")
         assert not page.evaluate("adventure.sound")
-        # Muted visits still count, even after a bakery replay.
-        for _ in range(3):
-            press()
-        if page.is_hidden(".quip"):
-            for _ in range(4):
-                press()
         page.wait_for_timeout(550)
         assert page.is_visible(".quip button")
         page.click(".quip button")
         page.evaluate("supervisor.reset();supervisor.pin(true)")
         assert not page.is_visible(".quip")
         page.click("#entrySound")
+        page.wait_for_selector("[data-do=report]")
         page.evaluate("supervisor.ending(adventure.verdict)")
         page.wait_for_selector(".certificate .subtitle")
         page.wait_for_timeout(750)

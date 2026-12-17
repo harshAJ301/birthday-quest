@@ -39,32 +39,28 @@ with sync_playwright() as pw:
    hit('.continueMobile')
    p.reload()
    assert not p.is_visible('.recommend')
-  hit('.skipBoot')
-  p.wait_for_timeout(500)
-  shot('vault')
-  print(w,'height',E('document.documentElement.scrollHeight'),'keypad bottom',E("document.querySelector('.dial').getBoundingClientRect().bottom"),flush=True)
+
+  p.wait_for_timeout(1350)
+  shot('chapter')
   assert E('adventure.sound')
   hit('#entrySound');assert not E('adventure.sound')
   hit('#entrySound');assert E('adventure.sound')
-  E("""window.visits=0;new MutationObserver(rs=>{for(const r of rs)if(r.oldValue!==null&&!r.target.hidden)visits++}).observe(document.querySelector('.quip'),{attributes:true,attributeFilter:['hidden'],attributeOldValue:true})""")
+  E("window.visits=0;new MutationObserver(rs=>{for(const r of rs)if(r.oldValue!==null&&!r.target.hidden)visits++}).observe(document.querySelector('.quip'),{attributes:true,attributeFilter:['hidden'],attributeOldValue:true})")
+  hit('.breakSeal')
+  p.wait_for_timeout(1250)
+  shot('invite')
   if mobile:
-   for k in ['1','2','back']:hit('[data-key="'+k+'"]')
-   assert p.locator('.dots .filled').count()==1
-   hit('[data-key=clear]')
-   assert p.locator('.dots .filled').count()==0
-   reactions=[]
-   for i in range(6):
-    for _ in range(4):hit('[data-key="0"]')
-    reactions.append(p.get_attribute('.bunker','data-reaction'))
-    if i==2:
-     p.wait_for_timeout(460);shot('wrong')
-   assert len(set(reactions))>=3 and reactions[2] in ['quit','meeting','math','patience']
-   for k in '1234':hit('[data-key="'+k+'"]')
-   assert 'twentieth' in p.inner_text('.reply')
+   hit('[aria-label="Digit 1 of 4"]')
+   p.keyboard.insert_text('0000')
+   first=p.inner_text('.reply')
+   assert first
+   p.keyboard.insert_text('9988')
+   assert p.inner_text('.reply')!=first
+   p.wait_for_timeout(350);shot('wrong')
+   for digit in '1234':p.keyboard.insert_text(digit)
   else:
    p.keyboard.type('998');p.keyboard.press('Delete');p.keyboard.type('15');p.keyboard.press('Backspace');p.keyboard.type('234')
-   assert 'THAT' in p.inner_text('.reply')
-  p.wait_for_timeout(2550);shot('open')
+  p.wait_for_timeout(1500);shot('unlock')
   assert E('visits')==1
   p.wait_for_selector('[data-do=report]')
   assert not errors,errors
