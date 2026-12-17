@@ -8,18 +8,6 @@ window.catScript = {
     ["shock", "Oh, you got in? There goes my peaceful evening."],
     ["smug", "Security here is genuinely embarrassing."],
   ],
-  report: [
-    ["side", "I’ve seen the report. Let’s not discuss it."],
-    ["laugh", "Page two just says “yikes.”"],
-  ],
-  appeal: [
-    ["fold", "Want a lawyer? I know a parrot."],
-    ["smug", "Plead adorable. Works for me."],
-  ],
-  approve: [
-    ["shock", "They approved THIS? Who’s running this place?"],
-    ["roll", "Oh, they stamp anything. Watch. I’m a dentist."],
-  ],
   mirror: [
     ["side", "Imagine somebody walking in right now."],
     ["fold", "Why am I supervising a fully grown human?"],
@@ -69,12 +57,6 @@ window.catLines = {
   "Should I get you a calculator?": [0, 2.75804, 1.21871],
   "Oh, you got in? There goes my peaceful evening.": [0, 4.65675, 3.01742],
   "Security here is genuinely embarrassing.": [0, 7.87417, 2.28367],
-  "I’ve seen the report. Let’s not discuss it.": [1, 0.2, 2.15146],
-  "Page two just says “yikes.”": [1, 2.55146, 1.70071],
-  "Want a lawyer? I know a parrot.": [1, 4.93217, 1.53804],
-  "Plead adorable. Works for me.": [1, 6.67021, 1.57633],
-  "They approved THIS? Who’s running this place?": [1, 8.44654, 1.92675],
-  "Oh, they stamp anything. Watch. I’m a dentist.": [1, 10.57329, 2.65675],
   "Imagine somebody walking in right now.": [2, 0.2, 1.89029],
   "Why am I supervising a fully grown human?": [2, 2.29029, 2.23254],
   "I came here to judge you. Stop being good at this.": [2, 4.72283, 2.16958],

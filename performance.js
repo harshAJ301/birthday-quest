@@ -104,15 +104,12 @@ side cake If the developer asks, you saw nothing.
 approve exitCake Bye-byeee!
 neutral offstage AND THAT SLICE DOESN'T COUNT AS MY SALARY!`,
     early: `
-side office Hey Nisha, if you're leaving feedback, maybe remind the developer about payday?
 roll catch I don't get paid enough for this. Actually, I don't get paid at all.
 flat miss I'm putting that one down as a design choice.
 shock catch Wait, you're actually good at this? There goes my best joke.
-side office Between us, I have no idea who approved this investigation.
 yawn place Can we finish this quickly? Apparently, overtime is unpaid too.
 point place The developer offered me exposure. Try buying tuna with that.
 shake mirror One day, I'll get paid. Probably.
-flat office I had a peaceful life before accepting this job.
 clap cake Nisha, think the developer would notice a salary reminder in icing?`,
   }).map(([key, lines]) => [
     key,

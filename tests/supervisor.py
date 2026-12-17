@@ -46,17 +46,17 @@ def play(case):
           new MutationObserver(rs=>{for(const r of rs){
             if(r.attributeName==='hidden'&&r.target.matches('.quip')&&r.oldValue!==null&&!r.target.hidden)
               visits.push(r.target.dataset.visit);
-            if(r.attributeName==='data-scene'&&['certificate','ending','review'].includes(r.target.dataset.scene))
+            if(r.attributeName==='data-scene'&&['court','certificate','ending','review'].includes(r.target.dataset.scene))
               visits.push(r.target.dataset.scene);
           }}).observe(document.body,{subtree:true,attributes:true,attributeOldValue:true,attributeFilter:['hidden','data-scene']})""")
         if width==390:
             page.keyboard.type('0000'*5)
         page.keyboard.type('1234')
         wait(5000)
-        click('[data-do=report]')
-        click('[data-do=appeal]')
+        click('.courtSkip')
         for choice in [0,1,0]:
-            click(f'[data-do=plead].a{choice}:enabled')
+            page.locator('.rulings button').nth(choice).click()
+            click('.courtSkip')
         click('[data-do=bake]')
         page.get_by_text('Start Baking').click()
         page.get_by_text('Play Without Camera',exact=True).click()
@@ -107,8 +107,8 @@ def play(case):
         click('[data-do=feedback]')
         click('.form .skip19')
         report=js("responses19.summary('')")
-        for value in ['First selected answer: Obviously, yes.', 'Second selected answer: No, but I deserve compensation.',
-                      'Additional attempts: 3. Obviously, yes.', 'Appeal attempts: 3', 'Final result: Approved',
+        for value in ['Question 1 selected answer: Cake', 'Question 2 selected answer: The cat',
+                      'Question 3 selected answer: Give an award', 'Final Birthday Court verdict: Approved',
                       'Control method: Manual', 'Cake shape: Round', 'Tier 1 — Vanilla', 'Strawberry × 3',
                       'Candle lighting: Manual hover or touch', 'Candle blowing: Button',
                       'Cake completed: Yes', 'Certificate earned: Yes', 'Grand celebration']:

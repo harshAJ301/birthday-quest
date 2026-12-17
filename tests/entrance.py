@@ -62,7 +62,7 @@ with sync_playwright() as pw:
    p.keyboard.type('998');p.keyboard.press('Delete');p.keyboard.type('15');p.keyboard.press('Backspace');p.keyboard.type('234')
   p.wait_for_timeout(1500);shot('unlock')
   assert E('visits')==1
-  p.wait_for_selector('[data-do=report]')
+  p.wait_for_selector('.story.court')
   assert not errors,errors
   print(engine.name,w,'passed',flush=True)
   browser.close()

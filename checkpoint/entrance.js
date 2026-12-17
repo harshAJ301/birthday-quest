@@ -54,7 +54,7 @@
   function start() {
     started = true;
     room.classList.add("awake");
-    adventure.preload("office clock stamp");
+    adventure.preload("court writ justice gavel prop-folder prop-glasses prop-sheet stamp");
   }
   function audio(f, to, d, delay = 0, level = 0.06, type = "sine") {
     const a = adventure.audio;
@@ -203,8 +203,8 @@
       events.abort();
       document.body.classList.remove("atVault");
       app.replaceChildren();
-      adventure.office();
-      if (!reduced) document.querySelector(".story.office")?.animate(
+      adventure.court();
+      if (!reduced) document.querySelector(".story.court")?.animate(
         [{opacity:0,filter:"sepia(.7)"},{opacity:1,filter:"none"}],550
       );
     },duration);

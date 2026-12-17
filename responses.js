@@ -1,6 +1,6 @@
 // Only these game summaries enter the report. Keep them in this page's memory.
 const responses19 = (() => {
-  const appeals = [], rounds = [];
+  const answers = [], rounds = [];
   let result = 'Pending';
   function round() {
     const game = { controls:new Set(), stages:new Set(), lighting:new Set(),
@@ -13,11 +13,9 @@ const responses19 = (() => {
   const list = values => [...values].join(', ') || 'None';
   const yes = value => value ? 'Yes' : 'No';
   function summary(verdict) {
-    const report = ['Player: Nisha', '', 'Official Roast Department',
-      'First selected answer: ' + (appeals[0] || 'None'),
-      'Second selected answer: ' + (appeals[1] || 'None'),
-      'Additional attempts: ' + (appeals.slice(2).map((a,i)=> (i+3)+'. '+a).join(' | ') || 'None'),
-      'Appeal attempts: ' + appeals.length, 'Final result: ' + result];
+    const report = ['Player: Nisha', '', 'Birthday Court',
+      ...[0,1,2].map(i=>'Question '+(i+1)+' selected answer: '+(answers[i] || 'None')),
+      'Final Birthday Court verdict: '+result];
     rounds.forEach((g,i) => {
       const counts = new Map();
       for(const name of g.toppings) counts.set(name,(counts.get(name)||0)+1);
@@ -41,7 +39,7 @@ const responses19 = (() => {
     };
   }
   return {
-    appeal(answer){appeals.push(answer)},
+    courtAnswer(index,answer){answers[index]=answer},
     approved(){result='Approved'},
     replay(){game=round()},
     control(mode){game.controls.add(mode==='camera'?'Camera':'Manual')},

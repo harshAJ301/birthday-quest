@@ -28,11 +28,12 @@ with sync_playwright() as pw:
         assert page.evaluate("adventure.sound")
         page.locator(".breakSeal").click()
         page.wait_for_timeout(1200)
-        page.evaluate("""() => {
+        probe = """() => {
           window.probe=adventure.audio.createAnalyser();
           adventure.output.connect(probe);
           window.peak=()=>{const a=new Float32Array(2048);probe.getFloatTimeDomainData(a);return Math.max(...a)};
-        }""")
+        }"""
+        page.evaluate(probe)
         page.keyboard.type("1234")
         page.wait_for_selector(".quip")
         page.wait_for_timeout(700)
@@ -47,7 +48,7 @@ with sync_playwright() as pw:
           const cache=new Map(), entries=Object.values(catLines);
           // These takes have a loud extra sound after a short silence.
           // Guard the actual decoded boundary even if timings are edited.
-          const trimmed=new Set(['0:2.75804','0:7.87417','1:2.55146',
+          const trimmed=new Set(['0:2.75804','0:7.87417',
             '2:9.27908','2:11.49617','4:9.61429','5:5.33571']);
           for(const [id,t,d] of entries){
             if(!cache.has(id)){
@@ -73,7 +74,7 @@ with sync_playwright() as pw:
           if(trimmed.size)throw Error('Missing trimmed takes')
           return entries.length
         }""")
-        assert count == 136
+        assert count == 156
         page.reload()
         assert not page.evaluate("adventure.sound")
         page.keyboard.type("1234")
@@ -84,7 +85,17 @@ with sync_playwright() as pw:
         page.evaluate("supervisor.reset();supervisor.pin(true)")
         assert not page.is_visible(".quip")
         page.click("#entrySound")
-        page.wait_for_selector("[data-do=report]")
+        page.wait_for_selector(".story.court")
+        page.wait_for_selector(".magistrate canvas")
+        page.evaluate(probe)
+        court_peak = page.evaluate("""async()=>{let p=0;for(let i=0;i<34;i++){
+          p=Math.max(p,peak());await new Promise(r=>setTimeout(r,35))
+        }return p}""")
+        assert court_peak > .02, court_peak
+        page.click(".courtSkip")
+        page.wait_for_timeout(230)
+        assert page.evaluate("peak()") < .001
+        print(engine.name, "judge peak", court_peak, flush=True)
         page.evaluate("supervisor.ending(adventure.verdict)")
         page.wait_for_selector(".certificate .subtitle")
         page.wait_for_timeout(750)

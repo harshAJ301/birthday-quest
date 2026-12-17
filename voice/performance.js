@@ -262,8 +262,6 @@ Object.assign(window.catLines, {
     14.288666666666666,
     2.1389583333333335,
   ],
-  "Hey Nisha, if you're leaving feedback, maybe remind the developer about payday?":
-    ["early0", 0.2, 4.064625],
   "I don't get paid enough for this. Actually, I don't get paid at all.": [
     "early0",
     4.464625,
@@ -279,11 +277,6 @@ Object.assign(window.catLines, {
     10.606041666666666,
     2.6345,
   ],
-  "Between us, I have no idea who approved this investigation.": [
-    "early0",
-    13.440541666666666,
-    3.309458333333333,
-  ],
   "Can we finish this quickly? Apparently, overtime is unpaid too.": [
     "early0",
     16.95,
@@ -295,11 +288,6 @@ Object.assign(window.catLines, {
     3.36525,
   ],
   "One day, I'll get paid. Probably.": ["early0", 24.326791666666665, 2.02],
-  "I had a peaceful life before accepting this job.": [
-    "early0",
-    26.546791666666667,
-    2.5962083333333332,
-  ],
   "Nisha, think the developer would notice a salary reminder in icing?": [
     "early9",
     0.2,

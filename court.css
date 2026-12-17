@@ -1,0 +1,82 @@
+.story.court {
+  padding:0; background:#190c0a url(scenes/court.webp) center/100% 100% fixed no-repeat;
+  --wine:#64132a; --brass:#985a2a;
+}
+.court .volume,.court .courtSkip {background:#220b14bf;border:1px solid #dbac68aa;box-shadow:none;border-radius:2em;font:15px Georgia,serif;padding:8px 16px}
+.court .desk {width:100%;min-height:100%;display:grid;grid-template-columns:53% 43%;align-items:center}
+.court .bench {align-self:stretch;position:relative}
+.magistrate {position:absolute;width:min(24vw,40dvh);aspect-ratio:1;left:52%;bottom:31%;translate:-50%;filter:drop-shadow(0 5px 5px #100300aa)}
+.magistrate img,.kitten,.portrait canvas,.kitten i {position:absolute;pointer-events:none}
+.kitten,.portrait canvas {inset:0;width:100%;height:100%}
+.specs {width:39%;left:31%;top:24%;transition:left .2s,top .2s}
+:is([data-pose=side],[data-pose=smug],[data-pose=point]) .specs {left:35%;top:25%}
+[data-pose=shock] .specs {top:22%}
+.casebook,.pageTurn {width:46%;right:-12%;bottom:-10%;transform:rotateX(58deg) rotateZ(21deg)}
+.pageTurn {transform-origin:left center;opacity:0}
+.hammer {width:54%;left:-19%;bottom:1%;transform-origin:90% 50%;rotate:-12deg}
+.signet {width:25%;right:6%;bottom:10%;opacity:0}
+[data-action=adjust] .specs {animation:adjustCourt 1s}
+[data-action=remove] .specs {animation:removeCourt 1.7s both}
+[data-action=inspect] .kitten {rotate:7deg;translate:2% 3%}
+.kitten {transition:rotate .4s,translate .4s}
+[data-action=turn] .pageTurn {animation:turnCourt 1.3s both}
+[data-action=strike] .hammer {animation:gavelCourt .8s both}
+[data-action=jump] .kitten {animation:jumpCourt .53s 2}
+[data-action=nod] .kitten {animation:nodCourt .58s 2}
+[data-action=sigh] .kitten {animation:nodCourt 1.8s}
+[data-action=cry] i {left:33%;top:36%;width:4%;height:6%;border-radius:0 70% 70%;background:linear-gradient(120deg,#fff,#92c6ee);box-shadow:6vw 0 #b3dcff;animation:tearCourt .7s infinite}
+[data-action=stamp] .signet {animation:stampCourt 1.23s both}
+@keyframes adjustCourt {40%{translate:0 22%;rotate:8deg}70%{translate:0 -5%}}
+@keyframes removeCourt {to{translate:-65% 310%;rotate:-27deg}}
+@keyframes turnCourt {10%,85%{opacity:1}50%{transform:perspective(500px) rotateY(-86deg) rotateZ(-12deg)}100%{transform:rotateY(-175deg) rotateX(58deg)}}
+@keyframes gavelCourt {40%{rotate:58deg}54%,78%{rotate:-15deg}67%{rotate:6deg}}
+@keyframes jumpCourt {50%{transform:translateY(-18%) rotate(-6deg)}}
+@keyframes nodCourt {55%{transform:scaleY(.93) translateY(4%)}}
+@keyframes tearCourt {to{translate:0 430%;opacity:0}}
+@keyframes stampCourt {30%,75%{opacity:1;translate:0 -34%}93%{opacity:1;translate:0 35%}}
+.testimony {position:absolute;top:71%;left:5%;width:93%;font:clamp(19px,1.9vw,32px)/1.22 Georgia,serif;color:#fff1d7;text-shadow:0 2px 4px black,0 0 12px black;text-wrap:balance}
+.testimony [role=status]:not(:empty){margin-bottom:10px;background:radial-gradient(ellipse,#200907b5,transparent 72%)}
+.writ {grid-column:2;grid-row:1;width:min(100%,74dvh);justify-self:center;filter:drop-shadow(0 15px 19px #0b0102ad);container-type:inline-size}
+.deed {background:url(scenes/writ.webp) center/100% 100% no-repeat;color:#35130f;min-height:min(86dvh,129cqw);padding:10% 11%;display:flex;flex-direction:column;align-items:center;justify-content:center;animation:fileCourt .55s ease-out both}
+@keyframes fileCourt {from{opacity:0;transform:translateY(15px) rotate(-3deg)}}
+.court .deed h1,.courtTitle,.court .deed h2 {font:400 12cqw/1.02 Chapter,Georgia,serif;color:var(--wine);letter-spacing:-.04em}
+.courtTitle {font-size:7cqw;margin-bottom:3%}
+.court .deed h2 {font-size:clamp(21px,5.55cqw,36px);line-height:1.14;margin:7% 0}
+.deed small {color:#77421c;letter-spacing:.14em;font:600 clamp(10px,2.42cqw,16px) Georgia;text-transform:uppercase}
+.deed em {font:400 7cqw/1.1 Ink,cursive;text-wrap:balance}
+.courtSeal {width:23%;margin:6% auto;filter:drop-shadow(1px 4px 3px #43131466)}
+.rulings {width:100%;border-top:1px solid #a1672e85}
+.court .rulings button {display:block;width:100%;font:normal clamp(16px,4cqw,26px)/1.16 Georgia,serif;color:#451224;background:none;border:0;border-bottom:1px solid #a1672e85;box-shadow:none;border-radius:0;padding:3.2% 2%;transition:background .2s,color .2s}
+.court .rulings button:is(:hover:enabled,.chosen,:focus-visible),.court .order button {color:#fff3d9;background:linear-gradient(105deg,#490e1d,#821e31,#520c1e);box-shadow:inset 0 0 0 2px #64142a,inset 0 0 0 3px #ce9e5f;outline:none}
+.celebration {font-size:max(17px,4.6cqw)}
+.deed strong {margin:6% auto;color:#831c32;font:bold 10cqw Georgia;border:4px double;border-radius:.12em;padding:1% 3%;rotate:-6deg;mix-blend-mode:multiply;animation:pressedCourt .55s both}
+@keyframes pressedCourt {from{opacity:0;scale:2.1}70%{scale:.93;opacity:.95}}
+.order {margin-top:6%;min-height:48px}
+.court .order button {font-size:max(16px,3.7cqw);padding:13px 16px}
+@media (max-aspect-ratio: 1/1) {
+  .story.court {background-size:auto 52dvh;background-position:20% top}
+  .court .desk {display:flex;flex-direction:column;justify-content:center;min-height:auto;margin:0}
+  .court .bench {height:35dvh;min-height:203px;background:linear-gradient(0deg,#190c0a,transparent 22%)}
+  .magistrate {bottom:8%;width:min(39vw,24dvh);left:24%}
+  .testimony {top:50%;translate:0 -34%;left:47%;width:51%;font-size:clamp(16px,3.8vw,24px)}
+  .testimony .courtSkip {font-size:14px;padding:6px 12px}
+  .writ {width:min(99vw,54dvh);min-width:min(100%,355px)}
+  .deed {min-height:63dvh;padding:10% 10%}
+  .bench[hidden]+.writ {margin:18dvh 0 4dvh}
+}
+@media (orientation:landscape) and (max-height:580px) {
+  .court .desk {min-height:max(360px,100dvh);grid-template-columns:45% 53%}
+  .story.court {background-size:100% max(360px,100dvh);background-position:center top;background-attachment:local}
+  .magistrate {width:min(39dvh,170px);left:58%}
+  .testimony {font-size:16px;top:67%}
+  .writ {width:min(100%,94dvh,418px)}
+  .deed {min-height:max(360px,99dvh);padding:7% 10%}
+  .court .deed h2 {margin:3% 0;font-size:19px}
+  .court .rulings button {padding:5px;min-height:41px}
+  .courtSeal {width:17%;margin:3% auto}
+  .deed strong,.order {margin:3% auto}
+  .deed em {font-size:22px}
+  .courtTitle {font-size:6.3cqw}
+  .testimony [role=status]:not(:empty) {margin-bottom:2px}
+  .testimony .courtSkip {min-height:36px;padding:5px 10px}
+}

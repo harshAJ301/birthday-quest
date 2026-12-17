@@ -347,7 +347,7 @@ supervisor = (() => {
     stopSound();
   }
   function sync() {
-    bar.dataset.side = ["office", "appeal", "approval", "vote"].includes(area)
+    bar.dataset.side = ["court", "vote"].includes(area)
       ? "right"
       : "left";
     bar.hidden = area === "quiet";
@@ -399,7 +399,6 @@ supervisor = (() => {
   const used = new Set(),
     pick = (a) => a[Math.floor(Math.random() * a.length)];
   const plan = {
-    office: pick(["report", "appeal", "approve"]),
     early: true,
     mirror: Math.random() < 0.45,
     catchAt: pick([2, 3, 4, 5]),
@@ -408,7 +407,6 @@ supervisor = (() => {
   };
   const routines = {
     pin: ["peekIn", "side", "roll", "duck"],
-    office: ["inspect", "fold", "palm", "retreat"],
     early: ["stroll", "walk", "laugh", "scurry"],
     decor: ["tiptoe", "neutral", "smug", "backAway"],
     finish: ["spring", "shock", "clap", "bow"],
@@ -495,9 +493,7 @@ supervisor = (() => {
     return ++errors[i];
   }
   function say(key) {
-    if (["report", "appeal", "approve"].includes(key)) {
-      if (key === plan.office || key === "approve") visit("office", key);
-    } else if (key === "place" || key === "many") {
+    if (key === "place" || key === "many") {
       if (++toppings === plan.toppingAt || key === "many") visit("decor", key);
     } else if (plan.early) {
       if (key === "catch" && ++catches === plan.catchAt)
@@ -987,6 +983,10 @@ supervisor = (() => {
     );
   }
   return {
+    judge() {
+      zone("court");
+      return { visible: claim("court"), show, act, speak, bank, stopSound, audible };
+    },
     zone,
     say,
     reset,

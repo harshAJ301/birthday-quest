@@ -18,7 +18,7 @@
 .theatre19.certificate {
   background:
     radial-gradient(ellipse at 50% 55%, #361b0c66, #1a0d07ed),
-    url(scenes/office.webp) center/cover;
+    url(scenes/court.webp) center/cover;
 }
 .theatre19.ending {
   background: radial-gradient(ellipse at bottom, #31222b, #07060c 72%);
