@@ -54,7 +54,7 @@
   function start() {
     started = true;
     room.classList.add("awake");
-    adventure.preload("court writ justice gavel prop-folder prop-glasses prop-sheet stamp");
+
   }
   function audio(f, to, d, delay = 0, level = 0.06, type = "sine") {
     const a = adventure.audio;
@@ -133,6 +133,8 @@
   function reveal() {
     if (revealed || !started || popup.open) return;
     revealed = true;
+    adventure.preload("writ justice prop-sheet stamp");
+    for(const name of ["doors","hall","judge","action","props","tail"]) new Image().src="tribunal/"+name+".webp";
     $(".invitation").hidden = false;
     room.classList.add("unsealed");
     seal.disabled = true;

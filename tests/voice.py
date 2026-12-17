@@ -45,7 +45,7 @@ with sync_playwright() as pw:
         page.wait_for_timeout(200)
         assert page.evaluate("peak()") < .001
         count = page.evaluate("""async()=>{
-          const cache=new Map(), entries=Object.values(catLines);
+          const cache=new Map(), entries=[...Object.values(catLines),...Object.values(trialTakes)];
           // These takes have a loud extra sound after a short silence.
           // Guard the actual decoded boundary even if timings are edited.
           const trimmed=new Set(['0:2.75804','0:7.87417',
@@ -74,7 +74,7 @@ with sync_playwright() as pw:
           if(trimmed.size)throw Error('Missing trimmed takes')
           return entries.length
         }""")
-        assert count == 156
+        assert count == 207
         page.reload()
         assert not page.evaluate("adventure.sound")
         page.keyboard.type("1234")
@@ -87,6 +87,7 @@ with sync_playwright() as pw:
         page.click("#entrySound")
         page.wait_for_selector(".story.court")
         page.wait_for_selector(".magistrate canvas")
+        page.wait_for_selector(".spoken:not(:empty)")
         page.evaluate(probe)
         court_peak = page.evaluate("""async()=>{let p=0;for(let i=0;i<34;i++){
           p=Math.max(p,peak());await new Promise(r=>setTimeout(r,35))

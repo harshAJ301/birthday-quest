@@ -67,10 +67,7 @@ const adventure=(()=>{
   function show(html){desk.innerHTML=html;scene.scrollTop=0;desk.tabIndex=-1;desk.focus({preventScroll:true})}
   function court(){
     mount('court');
-    birthdayCourt(desk,supervisor.judge(),()=>{
-      note(210,.13,'triangle',0,60,.18);
-      note(760,.05,'sine',0,140,.085);
-    });
+    scene.transformCourt=birthdayCourt(desk,supervisor.judge());
   }
   const votes=['Surprisingly entertaining','Certified nonsense','I want my time back','The developer needs supervision'];
   const responses=['Unexpected positive feedback. Investigation reopened.','Officially certified. Certificate not included.','Refund request rejected. Time is non-refundable.','Unfortunately, the developer is operating without supervision.'];
@@ -302,10 +299,10 @@ const adventure=(()=>{
   window.addEventListener('pageshow',e=>{if(e.persisted&&scene?.matches('.night')){scene.remove();scene=null;verdict()}});
   async function bake(button){
     button.disabled=true;
-    scene.dispatchEvent(new Event('courtclose'));
+    await scene.transformCourt();
     supervisor.zone('quiet');
     if(!reduced.matches){
-      await scene.animate([{opacity:1},{opacity:0,transform:'scale(1.025)'}],{duration:360,fill:'forwards'}).finished;
+      await scene.animate([{opacity:1},{opacity:0,transform:'scale(1.025)'}],{duration:250,fill:'forwards'}).finished;
     }
     dispose();
     openFactory(app);

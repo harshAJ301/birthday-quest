@@ -14,8 +14,8 @@ const responses19 = (() => {
   const yes = value => value ? 'Yes' : 'No';
   function summary(verdict) {
     const report = ['Player: Nisha', '', 'Birthday Court',
-      ...[0,1,2].map(i=>'Question '+(i+1)+' selected answer: '+(answers[i] || 'None')),
-      'Final Birthday Court verdict: '+result];
+      ...[0,1,2].map(i=>'Case '+['One','Two','Three'][i]+' selected verdict: '+(answers[i] || 'None')),
+      'Courtroom completion status: '+result];
     rounds.forEach((g,i) => {
       const counts = new Map();
       for(const name of g.toppings) counts.set(name,(counts.get(name)||0)+1);
@@ -40,7 +40,7 @@ const responses19 = (() => {
   }
   return {
     courtAnswer(index,answer){answers[index]=answer},
-    approved(){result='Approved'},
+    courtComplete(){result='Completed'},
     replay(){game=round()},
     control(mode){game.controls.add(mode==='camera'?'Camera':'Manual')},
     stage(name){game.stages.add(name)},

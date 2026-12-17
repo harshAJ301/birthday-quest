@@ -1,82 +1,144 @@
 .story.court {
-  padding:0; background:#190c0a url(scenes/court.webp) center/100% 100% fixed no-repeat;
-  --wine:#64132a; --brass:#985a2a;
+  padding:0;display:block;background:#110808;overflow:hidden;color:#ffedc4;
+  --size:min(33dvh,40vw);--desk:53%;--light:#edc48a;
 }
-.court .volume,.court .courtSkip {background:#220b14bf;border:1px solid #dbac68aa;box-shadow:none;border-radius:2em;font:15px Georgia,serif;padding:8px 16px}
-.court .desk {width:100%;min-height:100%;display:grid;grid-template-columns:53% 43%;align-items:center}
-.court .bench {align-self:stretch;position:relative}
-.magistrate {position:absolute;width:min(24vw,40dvh);aspect-ratio:1;left:52%;bottom:31%;translate:-50%;filter:drop-shadow(0 5px 5px #100300aa)}
-.magistrate img,.kitten,.portrait canvas,.kitten i {position:absolute;pointer-events:none}
-.kitten,.portrait canvas {inset:0;width:100%;height:100%}
-.specs {width:39%;left:31%;top:24%;transition:left .2s,top .2s}
-:is([data-pose=side],[data-pose=smug],[data-pose=point]) .specs {left:35%;top:25%}
-[data-pose=shock] .specs {top:22%}
-.casebook,.pageTurn {width:46%;right:-12%;bottom:-10%;transform:rotateX(58deg) rotateZ(21deg)}
-.pageTurn {transform-origin:left center;opacity:0}
-.hammer {width:54%;left:-19%;bottom:1%;transform-origin:90% 50%;rotate:-12deg}
-.signet {width:25%;right:6%;bottom:10%;opacity:0}
-[data-action=adjust] .specs {animation:adjustCourt 1s}
-[data-action=remove] .specs {animation:removeCourt 1.7s both}
-[data-action=inspect] .kitten {rotate:7deg;translate:2% 3%}
-.kitten {transition:rotate .4s,translate .4s}
-[data-action=turn] .pageTurn {animation:turnCourt 1.3s both}
-[data-action=strike] .hammer {animation:gavelCourt .8s both}
-[data-action=jump] .kitten {animation:jumpCourt .53s 2}
-[data-action=nod] .kitten {animation:nodCourt .58s 2}
-[data-action=sigh] .kitten {animation:nodCourt 1.8s}
-[data-action=cry] i {left:33%;top:36%;width:4%;height:6%;border-radius:0 70% 70%;background:linear-gradient(120deg,#fff,#92c6ee);box-shadow:6vw 0 #b3dcff;animation:tearCourt .7s infinite}
-[data-action=stamp] .signet {animation:stampCourt 1.23s both}
-@keyframes adjustCourt {40%{translate:0 22%;rotate:8deg}70%{translate:0 -5%}}
-@keyframes removeCourt {to{translate:-65% 310%;rotate:-27deg}}
-@keyframes turnCourt {10%,85%{opacity:1}50%{transform:perspective(500px) rotateY(-86deg) rotateZ(-12deg)}100%{transform:rotateY(-175deg) rotateX(58deg)}}
-@keyframes gavelCourt {40%{rotate:58deg}54%,78%{rotate:-15deg}67%{rotate:6deg}}
-@keyframes jumpCourt {50%{transform:translateY(-18%) rotate(-6deg)}}
-@keyframes nodCourt {55%{transform:scaleY(.93) translateY(4%)}}
-@keyframes tearCourt {to{translate:0 430%;opacity:0}}
-@keyframes stampCourt {30%,75%{opacity:1;translate:0 -34%}93%{opacity:1;translate:0 35%}}
-.testimony {position:absolute;top:71%;left:5%;width:93%;font:clamp(19px,1.9vw,32px)/1.22 Georgia,serif;color:#fff1d7;text-shadow:0 2px 4px black,0 0 12px black;text-wrap:balance}
-.testimony [role=status]:not(:empty){margin-bottom:10px;background:radial-gradient(ellipse,#200907b5,transparent 72%)}
-.writ {grid-column:2;grid-row:1;width:min(100%,74dvh);justify-self:center;filter:drop-shadow(0 15px 19px #0b0102ad);container-type:inline-size}
-.deed {background:url(scenes/writ.webp) center/100% 100% no-repeat;color:#35130f;min-height:min(86dvh,129cqw);padding:10% 11%;display:flex;flex-direction:column;align-items:center;justify-content:center;animation:fileCourt .55s ease-out both}
-@keyframes fileCourt {from{opacity:0;transform:translateY(15px) rotate(-3deg)}}
-.court .deed h1,.courtTitle,.court .deed h2 {font:400 12cqw/1.02 Chapter,Georgia,serif;color:var(--wine);letter-spacing:-.04em}
-.courtTitle {font-size:7cqw;margin-bottom:3%}
-.court .deed h2 {font-size:clamp(21px,5.55cqw,36px);line-height:1.14;margin:7% 0}
-.deed small {color:#77421c;letter-spacing:.14em;font:600 clamp(10px,2.42cqw,16px) Georgia;text-transform:uppercase}
-.deed em {font:400 7cqw/1.1 Ink,cursive;text-wrap:balance}
-.courtSeal {width:23%;margin:6% auto;filter:drop-shadow(1px 4px 3px #43131466)}
-.rulings {width:100%;border-top:1px solid #a1672e85}
-.court .rulings button {display:block;width:100%;font:normal clamp(16px,4cqw,26px)/1.16 Georgia,serif;color:#451224;background:none;border:0;border-bottom:1px solid #a1672e85;box-shadow:none;border-radius:0;padding:3.2% 2%;transition:background .2s,color .2s}
-.court .rulings button:is(:hover:enabled,.chosen,:focus-visible),.court .order button {color:#fff3d9;background:linear-gradient(105deg,#490e1d,#821e31,#520c1e);box-shadow:inset 0 0 0 2px #64142a,inset 0 0 0 3px #ce9e5f;outline:none}
-.celebration {font-size:max(17px,4.6cqw)}
-.deed strong {margin:6% auto;color:#831c32;font:bold 10cqw Georgia;border:4px double;border-radius:.12em;padding:1% 3%;rotate:-6deg;mix-blend-mode:multiply;animation:pressedCourt .55s both}
-@keyframes pressedCourt {from{opacity:0;scale:2.1}70%{scale:.93;opacity:.95}}
-.order {margin-top:6%;min-height:48px}
-.court .order button {font-size:max(16px,3.7cqw);padding:13px 16px}
-@media (max-aspect-ratio: 1/1) {
-  .story.court {background-size:auto 52dvh;background-position:20% top}
-  .court .desk {display:flex;flex-direction:column;justify-content:center;min-height:auto;margin:0}
-  .court .bench {height:35dvh;min-height:203px;background:linear-gradient(0deg,#190c0a,transparent 22%)}
-  .magistrate {bottom:8%;width:min(39vw,24dvh);left:24%}
-  .testimony {top:50%;translate:0 -34%;left:47%;width:51%;font-size:clamp(16px,3.8vw,24px)}
-  .testimony .courtSkip {font-size:14px;padding:6px 12px}
-  .writ {width:min(99vw,54dvh);min-width:min(100%,355px)}
-  .deed {min-height:63dvh;padding:10% 10%}
-  .bench[hidden]+.writ {margin:18dvh 0 4dvh}
+.court .desk {width:100%;height:100%;margin:0;overflow:hidden;isolation:isolate}
+.court .air {z-index:1;opacity:.4}
+.court .tracking,.chamber,.portals,.portals i,.beam,.sweep {position:absolute;inset:0;pointer-events:none}
+.court .tracking {transform-origin:50% var(--desk);scale:1.24;transition:scale 1s,translate .9s;animation:entryShot 2.2s ease-out}
+@keyframes entryShot {from{scale:.92}to{scale:1.24}}
+.chamber {background:url(tribunal/hall.webp) center/100% 100%;transition:filter .65s}
+.beam {background:radial-gradient(ellipse at center 47%,transparent 23%,#0c010233 60%,#0a0207af 88%);transition:background .4s}
+.magistrate {position:absolute;width:var(--size);aspect-ratio:1;bottom:calc(100% - var(--desk) - var(--size)*.063);left:50%;translate:-50%;filter:drop-shadow(0 5px 3px #1408048c)}
+.magistrate:before {content:'';position:absolute;inset:88% 4% 1%;background:radial-gradient(ellipse,#120600ce,transparent 70%)}
+.performer,.performer canvas {position:absolute;inset:0;width:100%;height:100%}
+.performer {filter:brightness(.91) contrast(1.06);transform-origin:center 90%}
+.performer.standin {background:url(tribunal/judge.webp) 0% 50%/300% 300%}
+.tail {position:absolute;width:68%;bottom:7%;left:68%;transform-origin:0 93%;animation:swayTail 3.4s infinite alternate ease-in-out}
+@keyframes swayTail{to{rotate:-22deg;scale:.88 1.16}}
+.court .exhibit {display:block;aspect-ratio:1;background:url(tribunal/props.webp) var(--x) var(--y)/400% 400% no-repeat;filter:drop-shadow(1px 4px 3px #250d036b)}
+.papers,.business {position:absolute;width:47%;bottom:-5%;left:-28%;transform:rotateX(55deg) rotateZ(-10deg)}
+.business {left:84%;bottom:5%;width:39%;transform:none}
+.business img {width:70%;position:absolute;bottom:0;left:-240%;transform-origin:left}
+.business i {animation:evidence .48s ease-out}
+@keyframes evidence{from{opacity:0;translate:0 20%;rotate:-15deg}}
+:is([data-action=drawer],[data-action=reveal]) .business {width:65%;top:92%;left:58%;animation:openDrawer .65s both}
+@keyframes openDrawer {from{scale:.84 .16;transform-origin:top;opacity:.4}}
+:is([data-action=roll],[data-action=plan],[data-action=chaos]) .business {top:80%;width:90%;left:5%;transform:rotateX(36deg);animation:unroll .9s both}
+@keyframes unroll {from{clip-path:inset(0 0 92%)}to{clip-path:inset(0)}}
+[data-action=stamp] .performer,[data-action=seize] .performer {animation:strike .64s}
+[data-action=seize] .performer {animation-delay:.83s}
+@keyframes strike{45%{translate:-3% 9%;rotate:-8deg}}
+[data-action=rub] .performer {animation:fidget .25s 5 alternate}
+@keyframes fidget{to{rotate:2deg}}
+.marks {position:absolute;left:-46%;top:87%;width:69%}
+.marks b {display:block;position:absolute;background:#fcedcc;border:.14em double #7c1420;color:#7c1420;font:bold calc(var(--size)*.086) Georgia;padding:.15em}
+.portals {perspective:1100px;z-index:3;overflow:hidden}
+.portals i {background:url(tribunal/doors.webp) left/200% 100%;right:50%;transform-origin:left;animation:doorL 1.85s .22s both}
+.portals i+i {left:50%;right:0;background-position:right;transform-origin:right;animation-name:doorR}
+@keyframes doorL{to{transform:rotateY(-104deg)}}
+@keyframes doorR{to{transform:rotateY(104deg)}}
+.portals.opened {display:none}
+.portals.delivery {display:block;background:url(tribunal/doors.webp) center/cover;animation:deliver 1s both}
+.portals.delivery i {display:none}
+.portals.delivery:after {content:'';position:absolute;width:min(28vw,32dvh);aspect-ratio:1;bottom:-4%;left:50%;background:url(tribunal/props.webp) 100% 66.667%/400% 400%;animation:post 1s both}
+@keyframes deliver{0%,100%{opacity:0}15%,80%{opacity:1}}
+@keyframes post{from{transform:translate(-50%,43%) rotateX(85deg) scale(.25)}to{transform:translate(-50%,-40%) rotate(-7deg)}}
+.court [hidden]{display:none!important}
+.court .volume,.court .transport button {background:#16080bcc;color:#ffebc6;border:1px solid #c3986b99;border-radius:30px;box-shadow:none;font:15px Georgia;padding:7px 16px}
+.transport {position:absolute;bottom:3%;right:3%;z-index:5;display:flex;gap:8px}
+.court .transport .advanceLine {border:0;background:#14060b8f}
+.spoken,.heading,.jury {position:absolute;left:0;width:100%;text-align:center;text-shadow:0 2px 5px #090202,0 0 13px #13060b;text-wrap:balance}
+.spoken {bottom:15%;font:400 clamp(21px,min(3vw,4.7dvh),52px)/1.14 Chapter,Georgia;z-index:4;padding:4dvh 10vw;background:linear-gradient(transparent,#100305ed 30%,#100305ed 72%,transparent)}
+.spoken:empty,.heading:empty,.jury:empty {display:none}
+.heading {top:0;padding:2.1dvh 10vw 4dvh;background:linear-gradient(#100507ec 30%,transparent)}
+.heading small {font:600 clamp(11px,1.6dvh,18px) Georgia;letter-spacing:.26em;text-transform:uppercase;color:var(--light)}
+.court .heading h2 {font:400 clamp(19px,min(3.3vw,3.9dvh),48px)/1.05 Chapter,serif;margin:.32em auto;letter-spacing:.014em}
+.court[data-case="3"] .chamber {filter:brightness(.56) saturate(.9)}
+.court[data-case="3"] .beam {background:radial-gradient(ellipse at 50% 40%,#ffd79b5c,transparent 34%)}
+.court.blessed .beam {background:conic-gradient(from 159deg at 50% -5%,transparent,#ffde78b3 19deg,transparent 42deg)}
+.court.blessed .magistrate {filter:drop-shadow(0 0 23px #ffd669)}
+.court .desk:is([data-action=close],[data-action=thunder],[data-action=eyes],[data-action=freeze],[data-action=dread]) .tracking {scale:1.72;translate:0 9%}
+[data-action=thunder] .chamber {animation:bolt .58s .82s}
+@keyframes bolt {25%,65%{filter:brightness(2.3)}45%,100%{filter:brightness(1)}}
+[data-action=wide] .tracking {scale:1.02}
+.court.deciding .tracking {scale:1.08;translate:0 -2%}
+.court.deciding .chamber {filter:brightness(.72)}
+.jury {bottom:0;padding:2% 4% 3dvh;background:linear-gradient(transparent,#110706bd 35%);animation:enterJury .45s both}
+@keyframes enterJury {from{translate:0 15%;opacity:0}}
+.jury em {font:400 clamp(26px,5.7dvh,60px)/1.18 Ink,cursive}
+.rulings {display:flex;align-items:start;justify-content:center;gap:1.7vw;margin:auto}
+.court .rulings button,.court .jury [data-do=bake] {font:400 clamp(18px,min(2.1vw,3.6dvh),38px)/1.12 Chapter,Georgia;letter-spacing:0;color:#ffebbf;width:28vw;text-shadow:0 2px 5px black;background:none;box-shadow:none;border:none;padding:1dvh 1vw;transition:transform .25s}
+.court .jury button:is(:hover,:focus-visible) {transform:translateY(-6px);color:white;outline:1px solid #ffdf9caa;outline-offset:1px}
+.jury i {width:min(17dvh,15vw);margin:0 auto 1dvh;transition:scale .3s}
+.jury button:is(:hover,:focus-visible) i {scale:1.09;filter:drop-shadow(0 0 14px #ffcb76a6)}
+.record {display:none;position:absolute;top:6%;right:6%;width:min(42vw,63dvh);height:74%;background:url(scenes/writ.webp) center/100% 100%;color:#491728;font:400 min(2.8vw,4dvh)/1.12 Chapter,serif;flex-direction:column;align-items:center;justify-content:center;filter:drop-shadow(0 10px 14px #0c0306ad)}
+.record img {height:19%;margin:4% auto}
+.record small {font:600 .42em Georgia;letter-spacing:.16em;margin-top:3%}
+.record strong {font:bold 1.32em Georgia;color:#8f1933;rotate:-5deg;border:4px double;padding:.07em .19em;margin:4% auto;animation:impress .38s both}
+.record p {font:.67em/1.5 Georgia;margin:2% 0}
+@keyframes impress{from{opacity:0;scale:1.9}80%{scale:.9}}
+.court.certified .record {display:flex}
+.court.certified .tracking {translate:-22% 0;scale:1.48}
+.court.certified .spoken {width:55%;padding:4dvh 4vw}
+.court.ready .jury {width:55%;bottom:4%;background:none}
+.court.ready .jury [data-do=bake] {width:auto}
+.court.transforming .jury {display:none}
+.court.transforming .tracking {scale:1.55;animation:lights 1.64s both}
+@keyframes lights{34%{filter:brightness(.43)}54%{filter:brightness(1.36) saturate(1.5)}to{filter:brightness(.45) hue-rotate(152deg) blur(4px)}}
+.transforming .sweep {background:repeating-linear-gradient(0deg,#34e7ff42 0 1px,transparent 1px 5px),repeating-linear-gradient(90deg,#34e7ff42 0 1px,transparent 1px 7vw),linear-gradient(#00ddff22,#071a26);border-bottom:3px solid #88fbff;box-shadow:0 6px 20px #54eaff;animation:scanDesk 1.21s .44s both}
+@keyframes scanDesk{from{translate:0 -102%}to{translate:0 2%}}
+@media(max-aspect-ratio: 13/10){
+  .story.court {--size:min(31dvh,53vw)}
+  .chamber {background-size:auto 100%;background-position:center}
+  .portals i {background-size:auto 100%;background-position:right 50% top;background-clip:border-box}
+  .portals i:first-child{background-position:right calc(50% - 25vw) top}
+  .portals i+i{background-position:left calc(50% - 25vw) top}
+  .court .heading {padding:7dvh 5% 4%}
+  .court .heading h2 {font-size:min(5vw,3.1dvh)}
+  .court .jury {padding:0 3% 2.4dvh}
+  .jury em {font-size:4.6dvh}
+  .rulings {flex-direction:column;align-items:center;gap:0}
+  .court .rulings button {display:flex;align-items:center;width:min(96%,490px);padding:.36dvh 1%;gap:5%;text-align:left;font-size:min(5.6vw,3dvh);border-bottom:1px solid #c5875561}
+  .jury i {width:10dvh;flex:none;margin:0 0 0 3%}
+  .transport {right:50%;translate:50% 0;white-space:nowrap}
+  .spoken {padding:4dvh 5vw}
+  .court.certified .tracking {scale:1;translate:0 -24%}
+  .court.certified .record {top:30%;height:49%;width:min(96vw,43dvh);right:50%;translate:50%;font-size:min(6vw,2.7dvh)}
+  .court.certified .spoken {bottom:9%;width:100%;font-size:2.6dvh;padding:2dvh 0}
+  .court.ready .jury {width:100%;bottom:1%}
+  .court.ready .jury button {display:inline-flex;align-items:center;gap:12px;white-space:nowrap;font-size:min(5vw,3dvh)}
 }
-@media (orientation:landscape) and (max-height:580px) {
-  .court .desk {min-height:max(360px,100dvh);grid-template-columns:45% 53%}
-  .story.court {background-size:100% max(360px,100dvh);background-position:center top;background-attachment:local}
-  .magistrate {width:min(39dvh,170px);left:58%}
-  .testimony {font-size:16px;top:67%}
-  .writ {width:min(100%,94dvh,418px)}
-  .deed {min-height:max(360px,99dvh);padding:7% 10%}
-  .court .deed h2 {margin:3% 0;font-size:19px}
-  .court .rulings button {padding:5px;min-height:41px}
-  .courtSeal {width:17%;margin:3% auto}
-  .deed strong,.order {margin:3% auto}
-  .deed em {font-size:22px}
-  .courtTitle {font-size:6.3cqw}
-  .testimony [role=status]:not(:empty) {margin-bottom:2px}
-  .testimony .courtSkip {min-height:36px;padding:5px 10px}
+@media(max-height:500px) and (orientation:landscape){
+ .court .heading {padding-inline:17vw}
+ .court .heading h2 {font-size:4dvh}
+ .court .transport button,.court .volume {font-size:13px;min-height:35px;padding:6px 11px}
+ .court .spoken {bottom:13%;font-size:5dvh}
+ .court .rulings button {font-size:4.1dvh}
+}
+.court .papers {bottom:-9%;transform:rotateX(61deg) rotateZ(-10deg);filter:drop-shadow(0 4px 2px #210b06ad)}
+.court .jury button:focus:not(:focus-visible) {outline:none}
+.court .performer[data-note]:not([data-note=""]):after {
+  content:attr(data-note);position:absolute;top:76%;left:50%;translate:-50%;rotate:-5deg;
+  color:#852029;border:1px solid currentColor;padding:.26em .4em;white-space:nowrap;
+  font:bold calc(var(--size)*.034) Georgia;mix-blend-mode:multiply;
+}
+.docket {position:absolute;left:5%;top:20%;width:min(28vw,37dvh);height:39dvh;padding:2.8%;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;rotate:-5deg;
+  font:400 min(2vw,2.9dvh)/1.13 Chapter,Georgia;background:url(scenes/writ.webp) center/100% 100%;
+  color:#511526;filter:drop-shadow(1px 7px 9px #0a0306bb)}
+.docket small {font:bold .61em Georgia;letter-spacing:.18em;margin-bottom:7%}
+.docket em {font:1.3em Ink,cursive;margin-top:7%}
+.docket:empty,.court.deciding .docket,.court:not(.deciding) .heading {display:none}
+[data-action=button] .business {width:65%;top:92%;left:58%}
+[data-action=button] .business i+i {width:49%;position:absolute;left:26%;top:-6%}
+.court .jury [data-do=bake] {padding-inline:12px;text-shadow:0 2px 4px black,0 0 8px black;background:radial-gradient(ellipse at bottom,#130408ae,transparent 78%)}
+@media(max-aspect-ratio:13/10){
+  .court .docket {inset:6.3% auto auto 50%;translate:-50%;rotate:0deg;width:88%;height:13.2%;padding:1% 6%;font-size:min(4.35vw,2.3dvh)}
+  .docket small {margin-bottom:1%}
+  .docket em {display:none}
+  .court.ready .jury [data-do=bake] {gap:8px;padding-inline:6px}
+  .court.ready .jury i {margin-left:0;width:min(10dvh,18vw)}
+  .court .desk:is([data-action=close],[data-action=eyes],[data-action=freeze]) .tracking {scale:1.38;translate:0 5%}
+  .court .desk:is([data-action=thunder],[data-action=dread]) .tracking {scale:1.5}
 }

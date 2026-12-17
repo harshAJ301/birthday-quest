@@ -42,8 +42,8 @@ def exercise(browser, mobile, case):
         page.tap('.continueMobile')
     page.evaluate("""url=>{
       birthdayContent.feedbackURL=url;
-      ['Peace and quiet','The cat','Confiscate the laptop'].forEach((answer,i)=>responses19.courtAnswer(i,answer));
-      responses19.approved();
+      ['Give the cat a biscuit','Confiscate the laptop','Lifetime supervision'].forEach((answer,i)=>responses19.courtAnswer(i,answer));
+      responses19.courtComplete();
       responses19.control('camera');responses19.control('pointer');
       responses19.lit('camera');responses19.blown('Microphone');
       adventure.verdict()
@@ -98,9 +98,9 @@ def exercise(browser, mobile, case):
         assert set(payload)=={'subject','message'}
         assert payload['subject']=='Birthday Adventure — New Response'
         body=payload['message']
-        for i,answer in enumerate(['Peace and quiet','The cat','Confiscate the laptop'],1):
-            assert f'Question {i} selected answer: {answer}' in body
-        assert 'Final Birthday Court verdict: Approved' in body and 'Appeal' not in body
+        for i,answer in enumerate(['Give the cat a biscuit','Confiscate the laptop','Lifetime supervision'],1):
+            assert f'Case {["One","Two","Three"][i-1]} selected verdict: {answer}' in body
+        assert 'Courtroom completion status: Completed' in body and 'Appeal' not in body
         assert 'Selected answer: '+choice in body
         assert 'Control method: Camera, Manual' in body
         assert 'Candle blowing: Microphone' in body

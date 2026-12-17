@@ -76,12 +76,12 @@ supervisor = (() => {
       utterance = null;
     }
   }
-  async function speak(text) {
+  async function speak(text, take) {
     hush();
     if (!text || !audible()) return;
     const token = serial,
       a = adventure.audio,
-      entry = window.catLines?.[text];
+      entry = take ?? window.catLines?.[text];
     const buffer = entry && (await bank(entry[0]));
     if (token !== serial || !audible()) return;
     if (buffer && a.state === "running") {
@@ -985,7 +985,7 @@ supervisor = (() => {
   return {
     judge() {
       zone("court");
-      return { visible: claim("court"), show, act, speak, bank, stopSound, audible };
+      return { visible: claim("court"), show, mouth, speak, bank, stopSound, audible };
     },
     zone,
     say,

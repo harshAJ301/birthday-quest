@@ -107,8 +107,8 @@ def play(case):
         click('[data-do=feedback]')
         click('.form .skip19')
         report=js("responses19.summary('')")
-        for value in ['Question 1 selected answer: Cake', 'Question 2 selected answer: The cat',
-                      'Question 3 selected answer: Give an award', 'Final Birthday Court verdict: Approved',
+        for value in ['Case One selected verdict: Pay the cat immediately', 'Case Two selected verdict: Surprisingly impressive',
+                      'Case Three selected verdict: Lifetime supervision', 'Courtroom completion status: Completed',
                       'Control method: Manual', 'Cake shape: Round', 'Tier 1 — Vanilla', 'Strawberry × 3',
                       'Candle lighting: Manual hover or touch', 'Candle blowing: Button',
                       'Cake completed: Yes', 'Certificate earned: Yes', 'Grand celebration']:
