@@ -52,3 +52,32 @@
 #app.ar .factory-ticket:after{content:'';display:block;height:1px;background:linear-gradient(90deg,transparent,#a4ffed,transparent);transform-origin:left;animation:ar-scan 4s ease-in-out infinite}
 @keyframes ar-scan{0%,100%{transform:scaleX(.1);opacity:.3}50%{transform:scaleX(1);opacity:.95}}
 @media(prefers-reduced-motion:reduce){#app.ar .factory-ticket:after{animation:none}}
+
+/* Optical instruments sit outside the tracked work surface. */
+#app.ar .factory-screen{--glass:linear-gradient(110deg,#021923ee,#07374494);--edge:#71fff49c}
+#app.ar .factory-head h1,#app.ar .factory-side h2{font-family:"Avenir Next",system-ui,sans-serif;font-weight:500;letter-spacing:-.035em}
+#app.ar .factory-head em{font-style:normal;font-weight:300;color:#80fff6}
+#app.ar .factory-label,#app.ar .stage{font-family:ui-monospace,monospace;letter-spacing:.085em;text-transform:uppercase}
+#app.ar .factory-side,#app.ar .confectioner{clip-path:polygon(0 0,calc(100% - 13px) 0,100% 13px,100% 100%,13px 100%,0 calc(100% - 13px));border-bottom:1px solid #68deda77}
+#app.ar .factory-side:before{content:"";display:block;width:38%;height:2px;background:repeating-linear-gradient(110deg,#73fff9 0 4px,transparent 4px 7px);margin-bottom:4px}
+#app.ar .steps i{transform:skewX(-22deg);background:#0c363f;border:1px solid #7df9fc66;transition:background .4s}
+#app.ar .steps i.on{background:#88fff6;box-shadow:0 0 9px #57ffeb99}
+#app.ar progress{appearance:none;height:5px;background:#051922;border:0}
+#app.ar progress::-webkit-progress-bar{background:#051922}
+#app.ar progress::-webkit-progress-value{background:linear-gradient(90deg,#22becd,#adffca);transition:width .32s}
+#app.ar progress::-moz-progress-bar{background:#70ffed}
+#app.ar .factory-screen button[aria-pressed=true]{box-shadow:inset 0 -2px #93fff9;background:#125359}
+#app.ar .factory-play:before{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;background:linear-gradient(transparent 88%,#69ffff0d 98%,#86fff840 99%,transparent);height:19%;opacity:0}
+#app.ar[data-state=celebration] :is(.factory-side,.factory-status,.factory-stagebar){visibility:hidden}
+@media(prefers-reduced-motion:no-preference){
+ #app.ar[data-state=active] .factory-play:not([data-detail="0"]):before{animation:opticalPass 7s linear infinite}
+ #app[data-state=celebration] .factory-play canvas.cake-focus{animation:pastryFocus 8.6s ease-in-out both}
+}
+@keyframes opticalPass{0%{transform:translateY(-100%);opacity:0}12%,80%{opacity:.62}100%{transform:translateY(530%);opacity:0}}
+@keyframes pastryFocus{0%,100%{scale:1;translate:0}45%,65%{scale:1.19;translate:-4% -11%}}
+/* Keep the manual projection and its pointer hit plane at the same ratio. */
+@media (max-width:760px) and (orientation:portrait){
+ #app.factory-main:not(.ar) .factory-play canvas:is(.cake-focus,.guides){
+   inset:auto 0 6%;width:100%;height:auto;aspect-ratio:1000/640;max-height:85%
+ }
+}

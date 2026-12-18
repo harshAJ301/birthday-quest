@@ -2,6 +2,7 @@
 const holograms = (() => {
   const turn = Math.PI * 2;
   let field;
+  const palms=new WeakMap();
   function palmField(){
     if(field)return field;
     field=document.createElement('canvas');field.width=field.height=128;
@@ -40,6 +41,20 @@ const holograms = (() => {
         const orbit = 1.17 + .06 * Math.sin(seconds * 2 + i);
         ctx.fillRect(orbit,0,.022,.022);
       }
+    }
+    const state=palms.get(hand)||{release:-1};
+    if(state.pinched&&!hand.pinch)state.release=seconds;
+    state.pinched=hand.pinch;palms.set(hand,state);
+    if(detailed&&seconds-state.release<.38){
+      const t=(seconds-state.release)/.38;
+      arc(.24+t,0,turn,.04*(1-t),'#83ffff')
+    }
+    if(hand.pinch){
+      for(let j=0;j<3;j++)arc(.36,phase*5+j*turn/3,1.72,.056,'#fff29e');
+    }else if(hand.pointing){
+      const tip=hand.points[8],a=Math.atan2((tip.y-hand.palm.y)*height,(tip.x-hand.palm.x)*width)-Math.atan2(dy,dx);
+      arc(.76,a-.19,.38,.066,'#82fff5');
+      arc(1.09,a-.08,.16,.036,'#fffed8')
     }
     arc(.22,0,turn,.025,'#eaff95');
     ctx.fillStyle = '#f2ffb7'; ctx.beginPath(); ctx.arc(0,0,.065,0,turn);ctx.fill();
