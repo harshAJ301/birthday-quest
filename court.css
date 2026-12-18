@@ -12,10 +12,7 @@
 .magistrate {position:absolute;width:var(--size);aspect-ratio:1;bottom:calc(100% - var(--desk) - var(--size)*.063);left:50%;translate:-50%;filter:drop-shadow(0 5px 3px #1408048c)}
 .magistrate:before {content:'';position:absolute;inset:88% 4% 1%;background:radial-gradient(ellipse,#120600ce,transparent 70%)}
 .performer,.performer canvas {position:absolute;inset:0;width:100%;height:100%}
-.performer {filter:brightness(.91) contrast(1.06);transform-origin:center 90%}
-.performer.standin {background:url(tribunal/judge.webp) 0% 50%/300% 300%}
-.tail {position:absolute;width:68%;bottom:7%;left:68%;transform-origin:0 93%;animation:swayTail 3.4s infinite alternate ease-in-out}
-@keyframes swayTail{to{rotate:-22deg;scale:.88 1.16}}
+.performer {transform-origin:center 90%}
 .court .exhibit {display:block;aspect-ratio:1;background:url(tribunal/props.webp) var(--x) var(--y)/400% 400% no-repeat;filter:drop-shadow(1px 4px 3px #250d036b)}
 .papers,.business {position:absolute;width:47%;bottom:-5%;left:-28%;transform:rotateX(55deg) rotateZ(-10deg)}
 .business {left:84%;bottom:5%;width:39%;transform:none}
@@ -118,11 +115,6 @@
 }
 .court .papers {bottom:-9%;transform:rotateX(61deg) rotateZ(-10deg);filter:drop-shadow(0 4px 2px #210b06ad)}
 .court .jury button:focus:not(:focus-visible) {outline:none}
-.court .performer[data-note]:not([data-note=""]):after {
-  content:attr(data-note);position:absolute;top:76%;left:50%;translate:-50%;rotate:-5deg;
-  color:#852029;border:1px solid currentColor;padding:.26em .4em;white-space:nowrap;
-  font:bold calc(var(--size)*.034) Georgia;mix-blend-mode:multiply;
-}
 .docket {position:absolute;left:5%;top:20%;width:min(28vw,37dvh);height:39dvh;padding:2.8%;
   display:flex;flex-direction:column;align-items:center;justify-content:center;rotate:-5deg;
   font:400 min(2vw,2.9dvh)/1.13 Chapter,Georgia;background:url(scenes/writ.webp) center/100% 100%;
@@ -142,3 +134,31 @@
   .court .desk:is([data-action=close],[data-action=eyes],[data-action=freeze]) .tracking {scale:1.38;translate:0 5%}
   .court .desk:is([data-action=thunder],[data-action=dread]) .tracking {scale:1.5}
 }
+
+/* Props follow the original 150-unit mascot poses. Keep their coordinates
+   local to the actor so camera zoom and the desk stay independent. */
+.magistrate .judgeBody,.magistrate .judgeBody>div {position:absolute;inset:0;transform-origin:50% 88%}
+.magistrate .judgeSpecs {position:absolute;width:39%;translate:-50% -50%;pointer-events:none}
+.magistrate .judgeHands {position:absolute;pointer-events:none;filter:drop-shadow(0 3px 2px #15090066)}
+.judgeHands img,.judgeHands .exhibit {display:block;width:100%}
+.judgeHands.swing {width:62%;left:-38%;top:36%;transform-origin:86% 50%;rotate:var(--angle)}
+.judgeHands.splinter {left:28%;top:56%;width:37%}
+.judgeHands.billfold {left:29%;top:53%;width:46%}
+.judgeHands.empty {left:-26%;top:34%;width:44%;transform-origin:50% 50%;transform:rotate(186deg)}
+.judgeHands.witness {left:34%;top:52%;width:36%;transform-origin:50% 90%}
+.judgeHands.witness b {position:absolute;top:57%;left:5%;width:90%;color:#852029;border:1px solid currentColor;font:bold calc(var(--size)*.038) Georgia;rotate:-5deg}
+.judgeHands.journal {left:32%;width:43%;top:58%}
+.judgeHands.journal i+i {position:absolute;width:72%;top:-23%;left:34%}
+.judgeHands.sealStrike {left:-8%;top:39%;width:32%}
+.judgeHands.ignite {width:35%;left:-12%;top:67%}
+.judgeHands.weep {left:59%;top:40%;width:4%;height:6%;border-radius:70% 10% 60% 60%;background:radial-gradient(circle at 35% 30%,white,#7ed1ffcc 35%,#3387bb);animation:tearDrop .95s 2 both}
+.judgeHands.adjustSpecs {left:24%;top:33%;width:16%;height:24%}
+.judgeHands.adjustSpecs i {display:block;width:100%;height:100%;background:url(scenes/supervisor.webp) 36.7% 39.8%/2500% 1667%;clip-path:ellipse(41% 48% at 50% 50%);rotate:20deg}
+.court .judgeHands:is(.billfold,.witness)::before,
+.court .judgeHands:is(.billfold,.witness)::after {
+  content:'';position:absolute;z-index:1;top:25%;left:-14%;width:33%;aspect-ratio:4/5;
+  background:url(scenes/supervisor.webp) 36.8% 39.6%/2500% 2000%;
+  clip-path:ellipse(44% 45% at 52% 49%);rotate:35deg;
+}
+.court .judgeHands:is(.billfold,.witness)::after {left:81%;scale:-1 1;rotate:-35deg}
+.court .judgeHands.billfold::before,.court .judgeHands.billfold::after {top:13%}

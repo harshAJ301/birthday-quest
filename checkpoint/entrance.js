@@ -133,8 +133,8 @@
   function reveal() {
     if (revealed || !started || popup.open) return;
     revealed = true;
-    adventure.preload("writ justice prop-sheet stamp");
-    for(const name of ["doors","hall","judge","action","props","tail"]) new Image().src="tribunal/"+name+".webp";
+    adventure.preload("writ justice prop-sheet stamp supervisor prop-glasses prop-folder gavel");
+    for(const name of ["doors","hall","props"]) new Image().src="tribunal/"+name+".webp";
     $(".invitation").hidden = false;
     room.classList.add("unsealed");
     seal.disabled = true;

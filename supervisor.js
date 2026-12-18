@@ -522,7 +522,7 @@ supervisor = (() => {
       " ",
     );
   let atlas;
-  function act(host, name, light = false) {
+  function act(host, name, light = false, courtPose = null) {
     const old = host.lastElementChild,
       c = document.createElement("canvas"),
       i = poses.indexOf(name);
@@ -531,7 +531,9 @@ supervisor = (() => {
     host.append(c);
     if (old) {
       c.animate([{ opacity: 0 }, { opacity: 1 }], reduced.matches ? 0 : 180);
-      old.style.opacity = 0;
+      if (courtPose && !reduced.matches)
+        old.animate([{opacity:1},{opacity:0}],{duration:180,fill:'forwards'});
+      else old.style.opacity = 0;
       setTimeout(() => old.remove(), 190);
     }
     atlas ??= Object.assign(new Image(), { src: "scenes/supervisor.webp" });
@@ -586,7 +588,7 @@ supervisor = (() => {
           (v === eye - 10 ? 9 * close : v === eye + 10 ? -9 * close : 0);
         const head =
           i === 6
-            ? 6 * Math.sin(t * 9)
+            ? (courtPose === "sleep" ? 0 : 6 * Math.sin(t * 9))
             : i === 2
               ? 2 * b
               : i === 9
@@ -690,7 +692,7 @@ supervisor = (() => {
           ctx.fill();
           ctx.restore();
         }
-        if (!still || (host === puppet && scene))
+        if (!still || courtPose || (host === puppet && scene))
           setTimeout(draw, light || slow || still ? 100 : 50);
       }
       draw();
@@ -985,7 +987,7 @@ supervisor = (() => {
   return {
     judge() {
       zone("court");
-      return { visible: claim("court"), show, mouth, speak, bank, stopSound, audible };
+      return { visible: claim("court"), show, act, speak, bank, stopSound, audible };
     },
     zone,
     say,

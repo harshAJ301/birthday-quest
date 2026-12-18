@@ -6,7 +6,7 @@ window.birthdayCourt = function(desk, judge={}) {
   desk.innerHTML=`
     <div class="tracking" aria-hidden="true">
       <div class="chamber"></div><div class="beam"></div>
-      <div class="magistrate"><img class="tail" src="tribunal/tail.webp" alt="">
+      <div class="magistrate">
         <div class="performer"></div><div class="papers">${item(9)}</div>
         <div class="business"></div><div class="marks"></div>
       </div>
@@ -20,7 +20,7 @@ window.birthdayCourt = function(desk, judge={}) {
   const get=s=>desk.querySelector('.'+s);
   const judgeBox=get('magistrate'), actor=get('performer'), heading=get('heading'), jury=get('jury');
   const sound=trialScore(()=>judge.visible && judge.audible());
-  const rig=judge.visible?trialActor(actor,judge.mouth,reduced):null;
+  const rig=judge.visible?trialActor(actor,judge.act,reduced,item):null;
   const caption=get('spoken'), record=get('record'), transport=get('transport');
   const ctl=new AbortController(), opts={signal:ctl.signal};
   let skip=false, next, delays=[], index=-1;
@@ -127,8 +127,6 @@ window.birthdayCourt = function(desk, judge={}) {
     caption.textContent=text;
     if(!['seize','stamp','thunder'].includes(action))sound.cue(action);
     business(action);
-    const slip={file:'CONFIDENTIAL',slip:'SALARY · UNPAID',rule:'FINAL RULING',read:'DELIVERY CANCELLED'};
-    actor.dataset.note=slip[action]||'';
 
     const take=trialTakes[text];
     const hold=({order:820,read:1100,thunder:450,invert:580,freeze:450,eyes:210,look:180})[action]??(text==='A biscuit?'?950:55);
@@ -170,7 +168,6 @@ window.birthdayCourt = function(desk, judge={}) {
     if(n<3)await play(cases[n][1]);
     else {await play(conclusion);await play(delivery)}
     transport.hidden=true;caption.textContent='';
-    actor.dataset.note='';
     desk.dataset.action='still';
     get('business').replaceChildren();
     get('marks').replaceChildren();
