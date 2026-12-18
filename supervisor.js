@@ -334,6 +334,15 @@ supervisor = (() => {
       o.stop(t + d);
     });
   }
+  function stageEffect(action) {
+    const a=adventure.audio;
+    if(!audible()||!a||document.hidden||!["panic","complaint","resignation","search","pocket","mail","curtain"].includes(action))return;
+    const length=Math.floor(a.sampleRate*(action==="curtain"?.48:.16)),buffer=a.createBuffer(1,length,a.sampleRate),data=buffer.getChannelData(0);
+    for(let i=0;i<length;i++)data[i]=(Math.random()-.5)*Math.sin(Math.PI*i/length);
+    const source=a.createBufferSource(),filter=a.createBiquadFilter(),gain=a.createGain();
+    filter.type="bandpass";filter.frequency.value=action==="curtain"?420:action==="panic"?1350:820;
+    gain.gain.value=action==="panic"?.045:.025;source.buffer=buffer;source.connect(filter).connect(gain).connect(adventure.output);source.start();
+  }
   function clear() {
     timers.forEach(clearTimeout);
     timers = [];
@@ -706,7 +715,7 @@ supervisor = (() => {
     formPlayed = false;
   const stage = document.createElement("section");
   stage.className = "theatre19";
-  stage.innerHTML = `<div class="drape"></div><div class="credits"><small>EXPERIENCE COMPLETED</small><h1>THE END.</h1><p>Thank you for wasting your valuable time.</p><p>You may now return to your regularly scheduled nonsense.</p></div>
+  stage.innerHTML = `<div class="drape left"></div><div class="drape right"></div><div class="credits"><div class="creditRoll"><small>EXPERIENCE COMPLETED</small><h1>THE END.</h1><p>Thank you for wasting your valuable time.</p><p>You may now return to your regularly scheduled nonsense.</p><dl><div><dt>Director</dt><dd>The developer</dd></div><div><dt>Lead Actress</dt><dd>Nisha</dd></div><div><dt>Professional Supervision</dt><dd>Unavailable</dd></div><div><dt>Financial Management</dt><dd>Disastrous</dd></div><div class="salaryCredit"><dt>Cat's Salary</dt><dd>Still Pending</dd></div></dl></div></div>
     <div class="company"><div class="player"><div class="puppet"></div><div class="props" aria-hidden="true"></div></div><p class="subtitle" aria-live="polite"></p></div>
     <nav><button class="volume19"></button><button class="skip19">Skip Scene</button></nav>`;
   const player = stage.querySelector(".player"),
@@ -749,6 +758,7 @@ supervisor = (() => {
     player.dataset.action = action;
     player.dataset.pose = pose;
     act(puppet, pose);
+    stageEffect(action);
     props.replaceChildren();
     if (["glasses", "slam", "open", "remove", "close"].includes(action)) {
       prop("folder");
@@ -878,15 +888,17 @@ supervisor = (() => {
       { signal },
     );
     const preload = (i) => {
-      if (visible && cues[i]) void bank(window.catLines[cues[i][2]][0]);
+      if (visible && cues[i] && window.catLines?.[cues[i][2]])
+        void bank(window.catLines[cues[i][2]][0]);
     };
     async function play() {
       preload(0);
       if (key === "ending") {
         closingChord();
-        await wait(3300);
+        await wait(6200);
         if (signal.aborted) return;
         stage.classList.remove("creditsOnly");
+        stage.classList.add("creditsInterrupted");
       }
       for (const [i, [pose, action, text]] of cues.entries()) {
         if (signal.aborted) return;
@@ -898,7 +910,7 @@ supervisor = (() => {
           if (signal.aborted) return;
         }
         caption.textContent = text;
-        const duration = window.catLines[text][2] * 1000;
+        const duration = (window.catLines?.[text]?.[2] || Math.max(1.1,text.length/16)) * 1000;
         const reading = Math.max(940, duration, text.length * 42);
         await Promise.all([wait(reading), visible ? speak(text) : null]);
         if (signal.aborted) return;

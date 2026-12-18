@@ -17,35 +17,13 @@ shake none I already filed a complaint. On a napkin.
 smug steal This slice is a business expense.
 approve exitCake Bye-byeee!`,
     ending: `
-side peek Nisha?
-neutral look Helloooo?
-flat none Why are you still here?
-point folder You got a cake, a certificate and a completely unnecessary investigation.
-side none What else is left?
-palm scratch Wait...
-shock jump Ohhhhh!
-shock panic THE BIRTHDAY WISH!
-palm drop NO, NO, NO!
-roll none Of course. The developer forgot the main thing.
-shock stare An entire website for a birthday... and no birthday wish?
-flat none I'm running out of excuses for this place.
-neutral search Let's see...
-side bill Nope... electricity bill.
-shock resignation Nope... my resignation letter.
-smug pocket Actually, I'll keep that.
-flat complaint Unpaid salary complaint...
-roll complaint Another unpaid salary complaint...
-shock search Why do I have so many of these?
-neutral lean Oh, speaking of which...
-side lean Nisha, fancy slipping the developer a little salary reminder?
-shake sigh I mean, I've got a family to feed.
-flat none Okay, fine. It's just me.
-laugh none But I eat a lot.
-palm scatter Nisha, please pretend this is professional.
-shock found AHHH! FOUND IT!
-approve mail See? Everything was completely under control.
-side rain Don't look at that.
-shake dust Next year, I'm taking the day off.
+shock panic WAIT! WAIT! WAIT!
+side peek Who approved these credits?!
+shock complaint STILL PENDING?!
+flat resignation That's it. I'm resigning.
+side search Oh. There's another scene?
+smug pocket Fine. But I'm counting this as overtime.
+approve mail Apparently, this one's for you.
 side mail Should I open it?
 smug closer Just a tiny peek?
 fold mail No, no. That's private.

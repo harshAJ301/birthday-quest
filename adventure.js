@@ -102,7 +102,7 @@ const adventure=(()=>{
   function lake(){
     const air=$('.air'),c=document.createElement('canvas'),g=c.getContext('2d'),bg=new Image(),lamp=new Image();
     const still=document.createElement('canvas'),s=still.getContext('2d');
-    air.prepend(c);c.className='lake';bg.src='scenes/night.webp';lamp.src='scenes/lantern.webp';
+    air.prepend(c);c.className='lake';bg.src='scenes/finale/lake.webp';lamp.src='scenes/finale/lantern.webp';
     let w,h,water,frame,last=0,start=0,origin=null,closed=false;
     const lights=Array.from({length:light()?24:63},(_,i)=>({
       x:((i*47+17)%101)/101,y:.035+((i*31)%59)/100,z:.14+((i*13)%37)/52,
@@ -117,7 +117,7 @@ const adventure=(()=>{
       if(!bg.naturalWidth)return;
       const k=Math.max(w/bg.width,h/bg.height),top=(h-bg.height*k)/2;
       s.drawImage(bg,(w-bg.width*k)/2,top,bg.width*k,bg.height*k);
-      water=Math.max(0,Math.min(h,Math.round(top+bg.height*k*.736)));
+      water=Math.max(0,Math.min(h,Math.round(top+bg.height*k*.615)));
       if(reduced.matches)paint(performance.now());
     }
     function reflection(x,y,width,p,t,color){
@@ -178,7 +178,7 @@ const adventure=(()=>{
     const layer=scene;
     setTimeout(()=>{if(scene===layer)layer.classList.add('settled')},reduced.matches?0:1300);
     selected=draft='';busy=finished=false;
-    $('.air').insertAdjacentHTML('beforeend','<div class="moonlight"></div>');
+    $('.air').insertAdjacentHTML('beforeend','<div class="atmosphere"><i class="cloud a"></i><i class="cloud b"></i></div>');
     launch=lake();music();
     show('<p class="deliveryTitle">You\'ve got one last delivery.</p>'+button('letter','<span class="mail" aria-hidden="true"><i></i><i></i><i class="wax leftwax"></i><i class="wax rightwax"></i><b class="insert"></b></span><span>Open the letter</span>','object'));
   }
@@ -284,15 +284,16 @@ const adventure=(()=>{
   async function lantern(){
     desk.inert=true;fx(desk,[{opacity:1},{opacity:0,transform:'translateY(25px)'}],550);await wait(540);
     desk.inert=false;music();
-    show('<h1 class="wish">Make one last wish.</h1>'+button('release','<span class="wick19"><img src="scenes/lantern.webp" alt=""></span><span>Click the lantern to release it.</span>','object lantern'));
+    show('<h1 class="wish">Make one last wish.</h1>'+button('release','<span class="wick19"><img src="scenes/finale/lantern.webp" alt=""></span><span>Click or tap the lantern to release it.</span>','object lantern'));
   }
   async function release(b){
     supervisor.zone('quiet');
-    b.disabled=true;const img=b.querySelector('img');burst(b);launch(img.getBoundingClientRect());img.parentElement.style.visibility='hidden';
+    b.disabled=true;const img=b.querySelector('img');burst(b);launch(img.getBoundingClientRect());img.parentElement.style.visibility='hidden';scene.classList.add('lanternFlight');
     desk.classList.add('lifting');note(440,1.5);note(659,1.8,'sine',.34);note(880,2,'sine',.78);
-    await wait(3400);desk.classList.remove('lifting');
-    show('<div class="farewell"><h1>Happy 19th Birthday!</h1><p>Enjoy your day.</p><p>The kitchen is officially closed.</p></div>');
-    await wait(4600);desk.insertAdjacentHTML('beforeend',button('restart','Replay Adventure','quiet'));
+    clearTimeout(musicTimer);if(bus&&ctx)bus.gain.setTargetAtTime(0,ctx.currentTime,4.8);
+    await wait(5200);desk.classList.remove('lifting');
+    show('<div class="farewell"><h1>Enjoy your day.</h1></div>');
+    await wait(3600);desk.insertAdjacentHTML('beforeend',button('restart','Replay Adventure','quiet'));
   }
   function restart(){epoch++;request?.abort();selected=draft='';stopLake();location.reload()}
   window.addEventListener('pagehide',()=>{if(scene?.matches('.night')){epoch++;request?.abort();stopLake();selected=draft='';const t=$('textarea');if(t)t.value=''}});
