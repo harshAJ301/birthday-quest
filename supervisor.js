@@ -121,7 +121,7 @@ supervisor = (() => {
       node.start(start, entry[1] + offset, entry[2]);
       return finished;
     }
-    if ("speechSynthesis" in window) {
+    if (!scene && "speechSynthesis" in window) {
       const u = (utterance = new SpeechSynthesisUtterance(text));
       u.lang = "en-US";
       u.pitch = 1.15;
@@ -336,12 +336,12 @@ supervisor = (() => {
   }
   function stageEffect(action) {
     const a=adventure.audio;
-    if(!audible()||!a||document.hidden||!["panic","complaint","resignation","search","pocket","mail","curtain"].includes(action))return;
+    if(!audible()||!a||document.hidden||!["stamp","panic","complaint","resignation","search","pocket","mail","curtain"].includes(action))return;
     const length=Math.floor(a.sampleRate*(action==="curtain"?.48:.16)),buffer=a.createBuffer(1,length,a.sampleRate),data=buffer.getChannelData(0);
     for(let i=0;i<length;i++)data[i]=(Math.random()-.5)*Math.sin(Math.PI*i/length);
     const source=a.createBufferSource(),filter=a.createBiquadFilter(),gain=a.createGain();
-    filter.type="bandpass";filter.frequency.value=action==="curtain"?420:action==="panic"?1350:820;
-    gain.gain.value=action==="panic"?.045:.025;source.buffer=buffer;source.connect(filter).connect(gain).connect(adventure.output);source.start();
+    filter.type="bandpass";filter.frequency.value=action==="stamp"?285:action==="curtain"?420:action==="panic"?1350:820;
+    gain.gain.value=action==="stamp"?.55:action==="panic"?.045:.025;voices.add(source);source.onended=()=>voices.delete(source);source.buffer=buffer;source.connect(filter).connect(gain).connect(adventure.output);source.start();
   }
   function clear() {
     timers.forEach(clearTimeout);
@@ -540,7 +540,7 @@ supervisor = (() => {
     host.append(c);
     if (old) {
       c.animate([{ opacity: 0 }, { opacity: 1 }], reduced.matches ? 0 : 180);
-      if (courtPose && !reduced.matches)
+      if ((courtPose || host === puppet || host.classList.contains("signer")) && !reduced.matches)
         old.animate([{opacity:1},{opacity:0}],{duration:180,fill:'forwards'});
       else old.style.opacity = 0;
       setTimeout(() => old.remove(), 190);
@@ -895,10 +895,16 @@ supervisor = (() => {
       preload(0);
       if (key === "ending") {
         closingChord();
-        await wait(6200);
+        await wait(3300);
+        if (signal.aborted) return;
+        const curtains = stage.querySelectorAll(".drape");
+        await Promise.all(Array.from(curtains,(panel,i)=>panel.animate(
+          [{transform:"none"},{transform:"translateX("+(i?110:-110)+"%)"}],
+          {duration:reduced.matches?0:580,easing:"ease-in-out",fill:"forwards"}
+        ).finished.catch(()=>{})));
         if (signal.aborted) return;
         stage.classList.remove("creditsOnly");
-        stage.classList.add("creditsInterrupted");
+        stage.classList.add("openStage");
       }
       for (const [i, [pose, action, text]] of cues.entries()) {
         if (signal.aborted) return;
@@ -946,13 +952,37 @@ supervisor = (() => {
       finish();
     });
   }
+  let signing = false;
+  async function sign(host, imprint) {
+    signing = claim("certificate");
+    if (!signing) { imprint(); return; }
+    const cat=host.querySelector(".signer"), pad=host.querySelector(".inkpad");
+    const move=async (frames,duration)=>{
+      if(!host.isConnected)return false;
+      const motion=cat.animate(frames,{duration:reduced.matches?0:duration,fill:"forwards",easing:"ease-in-out"});
+      try{await motion.finished}catch{return false}
+      return host.isConnected
+    };
+    act(cat,"walk");pad.hidden=false;
+    const rest="translate(0,0)", dip="translate(-6%,9%) rotate(-12deg)";
+    if(!await move(["translate(150%,0)","translate(60%,-6%)",rest].map(transform=>({transform})),850))return;
+    act(cat,"point");
+    if(!await move([rest,dip,dip,rest].map(transform=>({transform})),700))return;
+    const reach="translate(var(--reach),0) scale(.54)";
+    if(!await move([rest,reach+" translateY(-4%)",reach+" translateY(10%) rotate(-12deg)"].map(transform=>({transform})),570))return;
+    imprint();stageEffect("stamp");
+    if(!await move([{transform:reach+" translateY(10%) rotate(-12deg)"},{transform:reach+" translateY(-4%)"},{transform:rest}],540))return;
+    pad.hidden=true;
+    act(cat,"approve");
+    await move([{transform:rest},{transform:"rotate(-9deg)"},{transform:rest}],700)
+  }
   function ending(done) {
     if (scene) return;
     slow = false;
     perform(
       "certificate",
       () => perform("ending", done, claim("ending")),
-      claim("certificate"),
+      (signing || claim("certificate")) && show.checked,
     );
   }
   function review(render) {
@@ -1006,6 +1036,7 @@ supervisor = (() => {
     reset,
     phase,
     fault,
+    sign,
     ending,
     review,
     reaction,

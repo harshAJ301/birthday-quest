@@ -186,7 +186,7 @@ const adventure=(()=>{
   async function letter(b){
     b.disabled=true;b.classList.add('breaking');burst(b);key();note(240,.11,'triangle',0,62);
     await wait(320);rustle();await wait(830);rustle();chime();
-    show('<article class="letter reading">'+flourish+'<h2></h2><div class="prose"></div>'+button('question','Continue')+'</article>');
+    show('<article class="letter reading">'+flourish+'<h2></h2><div class="prose"></div></article>'+button('question','Continue'));
     $('.reading h2').textContent=birthdayContent.title;
     for(const paragraph of birthdayContent.message.split(/\r?\n\s*\r?\n/)){
       const p=document.createElement('p');p.textContent=paragraph;$('.prose').append(p);
@@ -292,7 +292,7 @@ const adventure=(()=>{
     desk.classList.add('lifting');note(440,1.5);note(659,1.8,'sine',.34);note(880,2,'sine',.78);
     clearTimeout(musicTimer);if(bus&&ctx)bus.gain.setTargetAtTime(0,ctx.currentTime,4.8);
     await wait(5200);desk.classList.remove('lifting');
-    show('<div class="farewell"><h1>Enjoy your day.</h1></div>');
+    show('<div class="farewell"><h1>Happy Birthday, Nisha!</h1><p>Enjoy your day.</p></div>');
     await wait(3600);desk.insertAdjacentHTML('beforeend',button('restart','Replay Adventure','quiet'));
   }
   function restart(){epoch++;request?.abort();selected=draft='';stopLake();location.reload()}

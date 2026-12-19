@@ -1,33 +1,38 @@
-/* The four final scenes share one restrained ivory, burgundy and gold finish. */
-.royalAward{background:radial-gradient(circle at 50% 35%,#e3b96644,transparent 42%),#130b10!important}
-.royalAward article{width:min(1180px,98vw);height:min(96dvh,820px);padding:clamp(8px,1.4vw,18px);overflow:auto;background:#160b10;border:1px solid #c99a4d;box-shadow:0 28px 90px #000}
-.royalDiploma{position:relative;isolation:isolate;aspect-ratio:16/9;overflow:hidden;background:#f7e3b9 url(scenes/finale/certificate.webp) center/100% 100% no-repeat;color:#552b2e;box-shadow:0 0 0 1px #f6d791,0 22px 65px #0009;animation:diplomaReveal 1.1s cubic-bezier(.2,.7,.1,1) both}
-.royalDiploma:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 24%,#fff8cf66,transparent 42%);mix-blend-mode:screen;pointer-events:none}
-.diplomaCopy{position:absolute;inset:6.8% 19% 5%;display:flex;flex-direction:column;align-items:center;text-shadow:0 1px #fff8dc}
-.diplomaCopy small{font:700 clamp(8px,1.45vw,19px)/1.1 Georgia;letter-spacing:.12em;color:#6d422b}
-.diplomaCopy h2{font:italic 500 clamp(18px,3.15vw,43px)/1.05 Georgia;margin:.18em 0;color:#712f3b}
-.diplomaCopy p{font:clamp(8px,1.22vw,17px)/1.15 Georgia;margin:.15em 0;max-width:54em}
-.diplomaCopy>strong{font:700 clamp(24px,4.1vw,60px)/1 Georgia;margin:.02em;color:#71303b}
-.diplomaCopy dl{position:absolute;left:2%;bottom:6%;margin:0;text-align:left;font:clamp(7px,1.08vw,15px)/1.18 Georgia}
-.diplomaCopy dl div{display:grid;grid-template-columns:8.5em 1fr;gap:.5em}.diplomaCopy dt{font-weight:700}.diplomaCopy dd{margin:0}
-.diplomaCopy .signed{position:absolute;right:1%;bottom:7%;max-width:22em;text-align:center;font-style:italic}
-.certificateCake{position:absolute;left:50%;top:37%;translate:-50% 0;width:44%;height:42%;object-fit:contain;filter:drop-shadow(0 12px 9px #4e221a55);animation:cakePortrait .9s .45s both}
-.academyStamp{position:absolute;right:8.1%;bottom:8.6%;width:10%;aspect-ratio:1;display:grid;place-content:center;border:clamp(2px,.4vw,6px) double #922e35;border-radius:50%;color:#922e35;font:900 clamp(12px,2.4vw,34px)/.8 Georgia;rotate:-10deg;mix-blend-mode:multiply;animation:academyStamp .52s 1.05s cubic-bezier(.2,1.5,.4,1) both}.academyStamp b{font-size:.34em;letter-spacing:.04em}
-.royalAward .choices{position:sticky;bottom:0;padding:8px;background:#160b10e8;backdrop-filter:blur(8px)}
-
+.factory-main .front.royalAward{
+  background:radial-gradient(ellipse at center,#51212b,#160c11 78%);
+  display:flex;flex-direction:column;align-items:center;justify-content:safe center;
+  gap:16px;padding:12px;overflow:auto;z-index:100;
+}
+.diplomaStage{position:relative;flex:none;width:min(1150px,96vw,calc((100dvh - 126px)*1.7778));aspect-ratio:16/9;animation:diplomaReveal .68s both}
+.diplomaStage canvas{display:block;width:100%;height:100%}
+.signer,.inkpad{position:absolute;pointer-events:none}
+.signer{transform-origin:left center;width:16%;aspect-ratio:1;left:85%;top:44.5%;--reach:-142%;filter:drop-shadow(0 5px 4px #48271455)}
+.inkpad{display:none;left:84%;top:60%;width:7%;height:4%;border-radius:19%;background:#201b27;border:3px ridge #bd9249;box-shadow:inset 0 2px 5px #000,0 3px 0 #521c21,0 6px 6px #43252c55;transform:skew(-14deg)}
+.signer:not(:empty)+.inkpad:not([hidden]){display:block}
+.front.royalAward .choices{flex:none;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;position:static;max-width:100%}
+.royalAward .choices button{font:16px Georgia;padding:10px 15px;min-height:44px}
+.royalAward .choices .to-verdict{background:#ffe4ae;color:#46151b}
+@media(max-aspect-ratio:4/5){
+ .diplomaStage{width:min(96vw,calc((100dvh - 190px)*.75));aspect-ratio:3/4}
+ .signer{width:21%;left:77%;top:61%;--reach:-130%}
+ .inkpad{left:76%;top:70%;width:9%;height:2%}
+}
+@media(max-width:740px){
+ .royalAward .choices button{font-size:14px;padding:8px}
+ .factory-main .front.royalAward{padding:6px;gap:10px}
+}
 .theatre19.ending,.theatre19.creditsOnly{background:#090405 url(scenes/finale/theatre.webp) center/cover no-repeat}
 .theatre19.certificate{background:radial-gradient(ellipse at center,#1c080d99,#090307e6),url(scenes/finale/certificate.webp) center/cover no-repeat}
 .theatre19.ending:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 55%,#f7c47a20,transparent 44%),linear-gradient(#07020522,#05020599);pointer-events:none}
-.theatre19 .credits{position:relative;display:none;width:min(92vw,760px);height:100dvh;overflow:hidden;padding:14vh 18px 8vh;text-shadow:0 3px 13px #000;z-index:1}
+.theatre19 .credits{position:relative;display:none;width:min(82vw,760px);height:100dvh;overflow:hidden;padding:16vh 4px 0;text-shadow:0 3px 13px #000;z-index:1}
 .theatre19.creditsOnly .credits{display:block}
-.creditRoll{animation:rollCredits 6.1s cubic-bezier(.1,.25,.22,1) both}
+.creditRoll{animation:rollCredits 3.3s cubic-bezier(.1,.25,.22,1) both}
 .creditRoll h1{color:#fff1d1;text-shadow:0 0 35px #e0aa5a66}
-.creditRoll p{margin:.4em auto;max-width:36em}.creditRoll dl{margin:9vh auto 0;width:min(92%,580px);font-size:clamp(15px,2.2vw,23px)}
+.creditRoll p{margin:.4em auto;max-width:36em}.creditRoll dl{margin:5vh auto 0;width:min(92%,580px);font-size:clamp(15px,2.2vw,23px)}
 .creditRoll dl div{display:grid;grid-template-columns:1fr 1fr;gap:1em;margin:.65em 0;border-bottom:1px solid #e0b76544;padding-bottom:.5em}.creditRoll dt{text-align:right;color:#d2ad76}.creditRoll dd{text-align:left;margin:0;color:#fff4df}.salaryCredit dd{color:#ff9c8f;font-weight:700;text-transform:uppercase;letter-spacing:.08em}
-.theatre19.ending .drape{display:block;position:absolute;top:0;bottom:0;width:23%;z-index:2;background:linear-gradient(90deg,#21020d,#6e1026 22%,#a02e43 43%,#4c091c 72%,#170009);box-shadow:inset -15px 0 30px #130008aa,10px 0 36px #000b;transition:translate 1.2s cubic-bezier(.3,.7,.2,1);animation:velvetBreathe 3.6s ease-in-out infinite alternate;transform:none!important}
-.theatre19.ending .drape.left{left:0;border-right:4px solid #b9893f}.theatre19.ending .drape.right{right:0;left:auto;scale:-1 1;border-right:4px solid #b9893f}
-.theatre19.creditsOnly .drape.left{translate:0}.theatre19.creditsOnly .drape.right{translate:0}
-.theatre19.creditsInterrupted .drape.left{translate:-82%}.theatre19.creditsInterrupted .drape.right{translate:82%}
+.theatre19.ending .drape{display:none}
+.theatre19.ending.creditsOnly .drape{display:block;width:8%;background:url(scenes/finale/theatre.webp) left center/auto 100%;border:0;pointer-events:none}
+.theatre19.ending.creditsOnly .drape.right{left:auto;right:0;background-position:right center}
 .theatre19.ending .company{z-index:3}.theatre19.ending .player{filter:drop-shadow(0 18px 12px #0009)}
 .theatre19.ending nav{z-index:5}.theatre19.ending .subtitle{position:relative;z-index:4;max-width:min(80vw,850px);padding:.32em .8em;background:radial-gradient(ellipse,#16040bd9,transparent 70%)}
 
@@ -36,24 +41,38 @@
 .night .moonlight{display:none}.night .atmosphere{position:absolute;inset:0;overflow:hidden;pointer-events:none}.night .cloud{position:absolute;width:50vw;height:8vw;border-radius:50%;background:#c8c7e512;filter:blur(18px);animation:cloudDrift 32s linear infinite}.night .cloud.a{top:18%;left:-45vw}.night .cloud.b{top:31%;left:-20vw;animation-duration:45s;animation-delay:-19s;opacity:.55}
 .night .lake{transition:transform 5.6s cubic-bezier(.2,.8,.3,1);transform-origin:50% 28%}.night.lanternFlight .lake{transform:translateY(11%) scale(1.13)}
 .night .letter{background:var(--grain),linear-gradient(105deg,#d9bc8d,#fff8e7 22%,#fffdf2 58%,#e6c89d);border:1px solid #d1a95f;box-shadow:inset 0 0 55px #b0782c35,0 25px 75px #020615c7}
-.night .reading{max-height:calc(100dvh - 88px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
-.night .reading .prose{line-height:1.42}.night .reading button{position:sticky;bottom:0}
+.night .reading{max-height:calc(100dvh - 152px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.night .reading .prose{line-height:1.42}
 .night .lantern img{width:min(45vw,26vh,240px);filter:drop-shadow(0 0 45px #ffb32a88);animation:lanternIdle 3.6s ease-in-out infinite alternate}
 .night .lantern.object{filter:none}.night .wick19:after{display:none}
-.night .farewell h1{font:italic clamp(38px,7vmin,82px)/1.1 Georgia;color:#fff4dc;letter-spacing:.02em}.night .farewell p{display:none}
+.night .farewell h1{font:italic clamp(38px,7vmin,82px)/1.1 Georgia;color:#fff4dc;letter-spacing:.02em}.story.night .farewell p{display:block;font:italic clamp(22px,3.6vmin,39px)/1.3 Georgia;color:#ffdfa5}
+.story.night .farewell h1{text-shadow:0 2px 8px #020515,0 0 26px #ffbf6077}
+.night .reading + button{margin:14px auto 0;animation:survey19 .5s 1s both}
+.theatre19.ending .subtitle{margin:0;max-width:94vw}
+.theatre19.ending .player:is([data-action="peek"],[data-action="curtain"]){translate:-12vw 0}
+.theatre19.ending .player{animation:none}
+.theatre19.ending .company{align-self:center;grid-template-rows:auto minmax(4em,auto)}
+.theatre19.ending .item b{font-size:clamp(9px,1.65vmin,15px)}
+.theatre19.ending .player[data-action="peekExit"]{animation:look19 1s}
+.theatre19.ending .player[data-action="leave"]{animation:none;translate:12vw 0}
+.theatre19.ending .player[data-action="peekExit"]{translate:12vw 0}
+@media(max-height:500px){.theatre19 .company{padding-top:42px}.theatre19 .player{width:36dvh}}
 
+
+@media(max-height:660px){
+ .theatre19.ending .credits{padding-top:64px;font-size:15px}
+ .creditRoll dl{margin-top:10px;font-size:14px}
+ .creditRoll dl div{margin:3px 0;padding-bottom:0}
+ .theatre19.ending .credits h1{font-size:36px;margin:4px}
+}
+.theatre19.ending .credits small{font-size:clamp(10px,2.7vw,14px)}
 @keyframes diplomaReveal{from{opacity:0;transform:perspective(1200px) rotateX(18deg) translateY(10%) scale(.78);filter:brightness(.45)}to{opacity:1;transform:none}}
-@keyframes cakePortrait{from{opacity:0;transform:translateY(12%) scale(.86)}}
-@keyframes academyStamp{from{opacity:0;transform:scale(2.3) rotate(-18deg)}70%{opacity:1;transform:scale(.9)}}
-@keyframes rollCredits{0%{transform:translateY(45vh);opacity:0}8%{opacity:1}82%{opacity:1}100%{transform:translateY(-43vh);opacity:.2}}
-@keyframes velvetBreathe{to{filter:brightness(1.12);transform:skewX(.45deg)}}
+@keyframes rollCredits{0%{transform:translateY(8vh);opacity:0}8%{opacity:1}82%{opacity:1}100%{transform:translateY(0);opacity:1}}
 @keyframes cloudDrift{to{translate:150vw 4vh}}
 @keyframes lanternIdle{to{translate:8px -13px;rotate:1.7deg}}
 
 @media(max-width:600px){
- .royalAward article{padding:4px}.royalDiploma{min-width:720px;transform-origin:top left;scale:calc((100vw - 18px)/720);margin-bottom:calc((100vw - 18px)*.5625 - 405px)}
- .royalAward .choices{padding-top:10px}.diplomaCopy{inset:6.5% 18%}.certificateCake{width:41%}
- .theatre19 .credits{padding-top:16vh}.creditRoll dl{margin-top:7vh}.theatre19.ending .drape{width:30%}
- .story.night:has(.reading){padding:54px 8px 8px}.night .letter.reading{max-height:calc(100dvh - 62px);padding:22px 22px 14px}.night .reading .prose{font-size:clamp(16px,4.35vw,20px);line-height:1.32;margin:.72em auto}.night .reading .prose p{margin-bottom:.68em}.night .reading h2{font-size:clamp(20px,6vw,28px)}
+ .theatre19 .credits{padding-top:15vh;font-size:clamp(14px,2.2vh,18px)}.creditRoll dl{margin-top:4vh}
+ .story.night:has(.reading){padding:54px 8px 8px}.night .letter.reading{max-height:calc(100dvh - 130px);padding:22px 22px 14px}.night .reading .prose{font-size:clamp(16px,4.35vw,20px);line-height:1.32;margin:.72em auto}.night .reading .prose p{margin-bottom:.68em}.night .reading h2{font-size:clamp(20px,6vw,28px)}
 }
-@media(prefers-reduced-motion:reduce){.creditRoll{animation:none}.theatre19.ending .drape,.night .lake{transition:none}.night .cloud{display:none}.royalDiploma,.certificateCake,.academyStamp{animation:none}}
+@media(prefers-reduced-motion:reduce){.creditRoll{animation:none}.theatre19.ending .drape,.night .lake{transition:none}.night .cloud{display:none}.diplomaStage{animation:none}}

@@ -29,13 +29,13 @@ body.factory>header{display:none}main.factory-main{max-width:1780px;margin:auto;
 .top-tools{display:flex;gap:6px}.book-tools button{background:#f6e0b9;border:1px solid #ad895b;color:#563e2c;border-radius:4px;padding:5px 8px;font-size:13px}.tally{animation:tally .7s ease-out}@keyframes tally{from{background:#f4c775}}@media(max-width:800px) and (orientation:portrait){.book-tools{grid-column:2}.book-tools button{font-size:11px;padding:1px 5px}.top-tools button{font-size:11px;padding:5px}.factory-head h1{font-size:clamp(18px,5vw,26px)}}@media(prefers-reduced-motion:reduce){.tally{animation:none}}
 .factory-play canvas.hand-light{pointer-events:none;position:absolute;inset:0;width:100%;height:100%}.top-tools button[hidden]{display:none}
 .factory-play .pastry-plane,.factory-play .looking-glass{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.looking-glass{display:none;z-index:4}.factory-play.uses-camera video{inset:0;width:100%;height:100%;clip-path:inset(4% 4% 10% round 18px)}.factory-play.uses-camera .counter{clip-path:inset(90% 0 0 0)}.room-name{position:absolute;bottom:1%;left:2%;background:#392823de;color:#fff1c7;border:1px solid #be9662;padding:3px 9px;font:italic 14px Georgia;pointer-events:none}.confectioner{position:absolute;z-index:5;top:1%;left:3%;width:94%;color:#543d2a;background:#f9eacfef;border:3px double #ab8251;border-radius:7px;box-shadow:0 3px 12px #281a1940;padding:3px}.confectioner[hidden]{display:none}.confectioner nav,.confectioner .options{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:3px}.confectioner nav{margin:0 0 2px}.confectioner button{font:600 clamp(11px,1vw,14px)/1.2 Georgia;color:#513829;border:1px solid #be9c71;background:#fff5df;padding:4px 7px;border-radius:3px}.confectioner button[aria-pressed=true]{background:#753e45;color:#fff6db}.confectioner button img{width:clamp(18px,2.1vw,34px);height:clamp(18px,2.1vw,34px);pointer-events:none}.confectioner button[data-topping]{padding:1px 3px;touch-action:none}.confectioner button:disabled{opacity:.42}.factory-main[data-stage="2"][data-state="active"] .factory-feedback{top:30%}.mirror-controls{position:absolute;left:50%;transform:translateX(-50%);bottom:8%;z-index:6;display:flex;gap:5px}.mirror-controls button{border:1px solid #c6a06b;background:#fff0ce;color:#573c2d;border-radius:5px;padding:7px 10px}.factory-main[data-state="calibration"] .factory-feedback{top:12%}.factory-play canvas{touch-action:none}.top-tools{flex-wrap:wrap;justify-content:flex-end}.factory-main[data-state="calibration"] .factory-hand{opacity:.85}@media(max-width:610px){.confectioner button{padding:3px 4px}.top-tools{gap:2px}.room-name{font-size:11px}.mirror-controls{width:94%;justify-content:center}.mirror-controls button{font-size:11px;padding:5px}.confectioner button img{width:20px;height:21px}}
-</style><script src="patisserie-rooms.js"></script><script defer src="https://cdn.jsdelivr.net/npm/pixi.js-legacy@7.4.3/dist/pixi-legacy.min.js"></script><link rel="stylesheet" href="adventure.css?v=finale"><script src="responses.js?v=hearing"></script><script src="adventure.js?v=finale"></script><link rel="stylesheet" href="checkpoint/entrance.css?v=chapter"><link rel="stylesheet" href="holograms.css?v=atelier"><script src="atelier/pastry.js"></script><script src="holograms.js?v=atelier"></script></head><body class="atVault"><header><span class="bureau"><b>19</b> BIRTHDAY BUREAU</span><span id="section">RESTRICTED ACCESS</span><button id="entrySound" aria-pressed="true" onclick="adventure.toggle(this)">Sound on</button></header><main id="app"></main><link rel="stylesheet" href="supervisor.css?v=comedy1"><script>
+</style><script src="patisserie-rooms.js"></script><script defer src="https://cdn.jsdelivr.net/npm/pixi.js-legacy@7.4.3/dist/pixi-legacy.min.js"></script><link rel="stylesheet" href="adventure.css?v=finale"><script src="responses.js?v=hearing"></script><script src="adventure.js?v=paws2"></script><link rel="stylesheet" href="checkpoint/entrance.css?v=chapter"><link rel="stylesheet" href="holograms.css?v=atelier"><script src="atelier/pastry.js"></script><script src="holograms.js?v=atelier"></script></head><body class="atVault"><header><span class="bureau"><b>19</b> BIRTHDAY BUREAU</span><span id="section">RESTRICTED ACCESS</span><button id="entrySound" aria-pressed="true" onclick="adventure.toggle(this)">Sound on</button></header><main id="app"></main><link rel="stylesheet" href="supervisor.css?v=comedy1"><script>
 // Keep every existing route usable even if the optional assistant fails to load.
 var supervisor=new Proxy({ending:proceed=>proceed(),fault:()=>0},{get:(api,key)=>api[key]||(()=>{})});
-</script><script src="voice/lines.js?v=hearing"></script><link rel="stylesheet" href="performance.css?v=finale"><link rel="stylesheet" href="finale.css?v=cinema"><script src="performance.js?v=finale"></script><script src="voice/performance.js?v=hearing"></script><link rel="stylesheet" href="court.css?v=original-judge">
+</script><script src="voice/lines.js?v=hearing"></script><link rel="stylesheet" href="performance.css?v=finale"><link rel="stylesheet" href="finale.css?v=paws2"><script src="performance.js?v=paws2"></script><script src="voice/performance.js?v=hearing"></script><link rel="stylesheet" href="court.css?v=original-judge">
 <script src="tribunal/script.js"></script><script src="tribunal/takes.js"></script><script src="tribunal/actor.js?v=original-judge"></script><script src="tribunal/score.js"></script>
 <script src="court.js?v=original-judge"></script>
-<script src="supervisor.js?v=finale"></script>
+<script src="supervisor.js?v=paws2"></script>
 
 <script>
 (() => {
@@ -933,7 +933,7 @@ window.openFactory = async function openFactory(root) {
   const litAt=[-20,-20,-20],baked=document.createElement('canvas'),previous=document.createElement('canvas');
   for(const c of [baked,previous]){c.width=W;c.height=H}
   let blownAt=-20,turn=0,slide=0,lastFrame='',lastCoat=-20;
-  function cake(){
+  function cake(place=draw){
     const cut=model.cuts===2,t=cut?range((time-splitTime)/1.15):0,dx=.26*t,dy=.032*t;
     const ls=tierGeometry(model),low=!detail()||slow;
     slide=t*t*(3-2*t);
@@ -1008,7 +1008,7 @@ window.openFactory = async function openFactory(root) {
       const shadow=pastry.createRadialGradient(0,0,0,0,0,1);
       shadow.addColorStop(0,'#3d100cbc');shadow.addColorStop(1,'#42121300');
       pastry.fillStyle=shadow;pastry.fillRect(-1,-1,2,2);pastry.restore();
-      draw(d.name,x,y-Math.sin(range((time-d.born)*4)*Math.PI)*.021,w*(1-Math.abs(tilt)*.9),h,d.rotation+tilt)
+      place(d.name,x,y-Math.sin(range((time-d.born)*4)*Math.PI)*.021,w*(1-Math.abs(tilt)*.9),h,d.rotation+tilt)
     }
     if(!reduced&&time-coatAt<.65&&stage===1){const l=tierGeometry(model)[coatTier];if(l){pastry.save();pastry.clip(l.top);pastry.fillStyle='#fff8e885';pastry.fillRect(220+(time-coatAt)*860,l.cy-65,20,130);pastry.restore()}}
     pastry.restore()
@@ -1106,40 +1106,87 @@ window.openFactory = async function openFactory(root) {
   const emblem='<path d="M-22 4q-20 0-20-15 1-16 19-15 7-17 23-9 13-8 22 6 19-3 21 13 2 17-20 20l-1 15h-43z" fill="#fff2cd" stroke="#926b40" stroke-width="3"/><path d="M-17 12q15-4 34 0m-24-9-3-13m15 12 4-14" fill="none" stroke="#c9a875" stroke-width="2"/>';
   function card(heading,body){dialog.hidden=false;dialog.innerHTML='<article><small>MAISON PÂTISSERIE &nbsp; · &nbsp; ORDER NO. 19</small><h2>'+heading+'</h2>'+body+'<div class="choices"></div></article>';return dialog.querySelector('.choices')}
   function welcome(){enter('welcome');if(roomImages[6])dialog.style.setProperty('--bakery','url('+roomImages[6]+')');const row=card('The Birthday<br>Cake Factory','<p>Your birthday cake isn’t going to bake itself.</p><p class="fine">Camera Magic runs on your device. No photos or recordings are stored.</p>');btn(row,'Start Baking',()=>{enter('choice');row.replaceChildren();btn(row,'Camera Magic — Recommended',()=>{dialog.hidden=true;camera()});btn(row,'Play Without Camera',()=>{dialog.hidden=true;manual()})})}
+  // Re-render just the food layers. WebGL may already have discarded its
+  // drawing buffer, and the game surface includes confetti and the pointer.
   function certificateCake(){
     const shot=document.createElement('canvas');shot.width=W;shot.height=H;
-    const g=shot.getContext('2d');g.drawImage(cakePlane,0,0);
-    try{g.drawImage(surface,0,0,W,H)}catch{}
-    return shot.toDataURL('image/png')
+    const g=shot.getContext('2d');
+    pastry.clearRect(0,0,W,H);
+    cake((name,x,y,w,h,angle)=>{
+      g.save();g.translate(x*W,y*H);g.rotate(angle);
+      g.drawImage(images[name],-w*W/2,-h*H/2,w*W,h*H);g.restore()
+    });
+    g.globalCompositeOperation='destination-over';g.drawImage(cakePlane,0,0);
+    return shot
   }
-  function award(cake){
-    return `<section class="royalDiploma" aria-label="Royal Birthday Culinary Academy certificate">
-      <div class="diplomaCopy">
-        <small>THE ROYAL BIRTHDAY CULINARY ACADEMY</small>
-        <h2>Certificate of Questionable Excellence</h2>
-        <p>Proudly presented to</p><strong>Nisha</strong>
-        <p>For successfully creating a birthday cake under extremely questionable supervision.</p>
-        <dl><div><dt>Age</dt><dd>Level 19</dd></div><div><dt>Creativity</dt><dd>100%</dd></div><div><dt>Baking Skills</dt><dd>Questionable</dd></div><div><dt>Kitchen Damage</dt><dd>Classified</dd></div><div><dt>Qualification</dt><dd>Professional Cake Destroyer</dd></div></dl>
-        <p class="signed">Signed by a severely underpaid cat.<br>Gordon Ramsay has been notified.</p>
-      </div><img class="certificateCake" src="${cake}" alt="The completed birthday cake"><i class="academyStamp">19<br><b>APPROVED</b></i>
-    </section>`
+  function certificate(){
+    responses19.certificate();stopCamera();enter('certificate');ended=true;
+    supervisor.zone('quiet');
+    const cakeImage=certificateCake();
+    adventure.preload('finale/lake finale/lantern mail');
+    [523,659,784].forEach((f,i)=>tone(f,.42,i*.11));
+    dialog.hidden=false;dialog.classList.add('award','royalAward');
+    dialog.innerHTML='<div class="diplomaStage"><canvas role="img"></canvas><div class="signer"></div><i class="inkpad"></i></div><div class="choices"></div>';
+    const host=dialog.firstChild,canvas=host.firstChild,row=dialog.lastChild;
+    const copy=['THE ROYAL CULINARY ACADEMY','Certificate of Culinary Excellence','Proudly presented to','Nisha','A birthday cake made by you, for you.','Excellent service. Terrible hospitality.','Issued and paw-signed by','The Cat','Chief Culinary Officer — Still Unpaid.'];
+    canvas.setAttribute('aria-label',copy.join('\n'));
+    const paper=new Image();paper.src='scenes/finale/certificate.webp';
+    const portrait=matchMedia('(max-aspect-ratio: 4/5)');
+    let signed=false;
+    function render(target,tall,print){
+      const w=target.width=tall?1500:2400,h=target.height=tall?2000:1350;
+      const g=target.getContext('2d');
+      if(paper.naturalWidth)g.drawImage(paper,0,0,w,h);
+      else{g.fillStyle='#ffefcf';g.fillRect(0,0,w,h)}
+      g.textAlign='center';g.textBaseline='middle';
+      function line(i,y,size,style='',x=.5){
+        g.fillStyle=[1,3,7].includes(i)?'#712638':'#492820';
+        g.font=style+' '+size+'px Georgia,serif';
+        g.fillText(copy[i],x*w,y*h,w*(tall?.82:.76))
+      }
+      line(0,tall?.155:.168,tall?58:61,'bold');line(1,tall?.212:.237,tall?78:103,'italic');
+      line(2,tall?.268:.306,tall?51:54);line(3,tall?.33:.385,tall?144:142,'bold italic');
+      line(4,tall?.405:.455,tall?59:62);line(5,tall?.45:.505,tall?57:59,'italic');
+      const x=tall?.5:.626,cy=tall?.697:.606;
+      const width=tall?550:605;
+      g.drawImage(cakeImage,193,123,730,513,(tall?.5:.343)*w-width/2,(tall?.575:.675)*h-width*.35,width,width*.7);
+      line(6,tall?.753:.691,tall?51:49,'',x);
+      line(7,tall?.791:.745,tall?70:74,'bold italic',x);
+      line(8,tall?.833:.798,tall?46:45,'italic',x);
+      if(print){
+        // Asymmetric pad lobes and stippled ink, reproducible in the PNG.
+        g.save();g.translate(x*w,cy*h);g.rotate(-.19);g.scale(1.78,1.78);
+        const mark=new Path2D('M-33 21 C-31 9 -20 6 -15 -4 Q-8 -14 0 -8 Q10 -15 18 -2 C21 6 35 10 32 24 Q29 36 16 31 Q1 24 -16 32 Q-34 38 -33 21Z');
+        for(const [a,b,r] of [[-34,-7,-.53],[-13,-25,-.18],[11,-27,.23],[33,-10,.46]]){
+          mark.moveTo(a+10*Math.cos(r),b+10*Math.sin(r));mark.ellipse(a,b,10,15,r,0,2*Math.PI)
+        }
+        g.clip(mark);g.fillStyle='#211b23ed';g.fillRect(-50,-50,100,100);
+        let seed=19;const rand=()=> (seed=seed*16807%2147483647)/2147483647;
+        g.fillStyle='#ffe6b663';for(let j=0;j<1350;j++)g.fillRect(rand()*100-50,rand()*90-45,rand()*1.6,rand()*1.8);
+        g.restore()
+      }
+    }
+    const download=btn(row,'Download Certificate',()=>{
+      const png=document.createElement('canvas');render(png,false,true);
+      png.toBlob(blob=>{
+        if(!blob)return;
+        const link=document.createElement('a');link.href=URL.createObjectURL(blob);
+        link.download='Royal-Culinary-Academy-Nisha.png';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000)
+      })
+    });
+    download.disabled=true;
+    const redraw=()=>render(canvas,portrait.matches,signed);
+    const tidy=()=>{portrait.removeEventListener('change',redraw);host.getAnimations({subtree:true}).forEach(a=>a.cancel());host.remove();dialog.classList.remove('award','royalAward')};
+    const next=btn(row,'Continue',()=>{tidy();toVerdict()});next.className='to-verdict';next.disabled=true;
+    btn(row,'Replay Game',()=>{tidy();replay()});
+    btn(row,'Finish',()=>{tidy();finish()});
+    btn(row,adventure.sound?'Sound on':'Sound off',function(){adventure.sound=!adventure.sound;this.textContent=adventure.sound?'Sound on':'Sound off'});
+    paper.decode().catch(()=>{}).then(()=>{
+      if(!host.isConnected)return;
+      portrait.addEventListener('change',redraw);redraw();download.disabled=false;
+      supervisor.sign(host,()=>{signed=true;redraw();next.disabled=false})
+    })
   }
-  async function downloadAward(cake){
-    const c=document.createElement('canvas');c.width=1600;c.height=900;const g=c.getContext('2d');
-    const [paper,pastry]=await Promise.all([loadImage('scenes/finale/certificate.webp'),loadImage(cake)]);
-    g.drawImage(paper,0,0,c.width,c.height);g.textAlign='center';g.fillStyle='#552b2e';
-    g.font='700 31px Georgia';g.fillText('THE ROYAL BIRTHDAY CULINARY ACADEMY',800,92);
-    g.font='italic 48px Georgia';g.fillText('Certificate of Questionable Excellence',800,155);
-    g.font='22px Georgia';g.fillText('Proudly presented to',800,204);
-    g.font='700 55px Georgia';g.fillText('Nisha',800,263);
-    g.font='22px Georgia';g.fillText('For successfully creating a birthday cake under extremely questionable supervision.',800,306);
-    const ratio=Math.min(465/pastry.width,310/pastry.height);g.drawImage(pastry,800-pastry.width*ratio/2,315,pastry.width*ratio,pastry.height*ratio);
-    g.font='700 20px Georgia';g.textAlign='left';
-    [['Age','Level 19'],['Creativity','100%'],['Baking Skills','Questionable'],['Kitchen Damage','Classified'],['Qualification','Professional Cake Destroyer']].forEach(([a,b],i)=>{const y=675+i*31;g.fillText(a+' ·',505,y);g.font='20px Georgia';g.fillText(b,735,y);g.font='700 20px Georgia'});
-    g.textAlign='center';g.font='italic 20px Georgia';g.fillText('Signed by a severely underpaid cat.',800,846);g.fillText('Gordon Ramsay has been notified.',800,873);
-    c.toBlob(blob=>{const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='Royal-Birthday-Culinary-Academy-Nisha.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500)},'image/png')
-  }
-  function certificate(){responses19.certificate();const cake=certificateCake();[523,659,784].forEach((f,i)=>tone(f,.42,i*.11));setTimeout(()=>tone(118,.16),1050);stopCamera();adventure.preload('finale/lake finale/lantern mail');enter('certificate');ended=true;const doc=award(cake),row=card('Birthday Chef',doc);dialog.classList.add('award','royalAward');btn(row,'Download Certificate',()=>downloadAward(cake));btn(row,'Replay Game',replay);btn(row,'Finish',finish);btn(row,'One Last Thing...',toVerdict).classList.add('to-verdict')}
   function replay(){recordDesign();responses19.replay();supervisor.reset();tab='Design';chosen='strawberry';activeTier=0;undoStack=[];redoStack=[];selected=moving=null;askClear=false;stopCamera();ended=false;stage=0;saved=fresh();model=saved;cleanInput();face=hand=null;restore=null;mode='pointer';aim.active=false;basket=.5;pointer=null;splitTime=0;serial=miss=0;drops=[];flights=[];sparks=[];dialog.classList.remove('award','royalAward');prev=0;welcome();cancelAnimationFrame(raf);raf=requestAnimationFrame(frame)}
   function finish(){stopCamera();ended=true;cancelAnimationFrame(raf);enter('finished');dialog.classList.remove('award');const row=card('Kitchen closed.','<p>The cake has left the building.</p>');btn(row,'Bake Again',replay);btn(row,'One Last Thing...',toVerdict).classList.add('to-verdict')}
   function recordDesign(){
