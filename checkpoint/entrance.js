@@ -1,5 +1,8 @@
 (() => {
-  const live = "https://harshaj301.github.io/birthday-quest/";
+  const fragment = new URLSearchParams(location.hash.slice(1));
+  const portrait = fragment.get("photo");
+  const shared = /^[a-f0-9]{32}$/.test(portrait) ? "#photo=" + portrait : "";
+  const live = "https://harshaj301.github.io/birthday-quest/" + shared;
   const mobile =
     matchMedia("(pointer:coarse)").matches ||
     navigator.userAgentData?.mobile ||
@@ -205,8 +208,8 @@
       events.abort();
       document.body.classList.remove("atVault");
       app.replaceChildren();
-      if (location.hash === "#after-certificate") {
-        history.replaceState(history.state, "", location.pathname + location.search);
+      if (fragment.has("after-certificate")) {
+        history.replaceState(history.state, "", location.pathname + location.search + shared);
         app.inert = true;
         supervisor.ending(adventure.verdict);
         return;

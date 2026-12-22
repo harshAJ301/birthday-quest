@@ -183,14 +183,53 @@ const adventure=(()=>{
     show('<p class="deliveryTitle">You\'ve got one last delivery.</p>'+button('letter','<span class="mail" aria-hidden="true"><i></i><i></i><i class="wax leftwax"></i><i class="wax rightwax"></i><b class="insert"></b></span><span>Open the letter</span>','object'));
   }
   const flourish='<img class="engraving" src="scenes/filigree.svg" alt="">';
+  // The key travels only in the link fragment. No photo data goes to feedback.
+  let portrait;
+  async function loadPortrait(key){
+    const controller=new AbortController();
+    const timeout=setTimeout(()=>controller.abort(),8000);
+    try{
+      const response=await fetch('scenes/finale/print.txt',{signal:controller.signal});
+      if(!response.ok)return null;
+      const data=Uint8Array.from(atob(await response.text()),c=>c.charCodeAt(0));
+      const bytes=Uint8Array.from(key.match(/../g),n=>parseInt(n,16));
+      const secret=await crypto.subtle.importKey('raw',bytes,'AES-GCM',false,['decrypt']);
+      const image=await crypto.subtle.decrypt({name:'AES-GCM',iv:data.slice(0,12)},secret,data.slice(12));
+      const photo=new Image();
+      photo.alt='School photograph from 2019';
+      photo.src=URL.createObjectURL(new Blob([image],{type:'image/webp'}));
+      try{await photo.decode();return photo}finally{URL.revokeObjectURL(photo.src)}
+    }catch{return null}finally{clearTimeout(timeout)}
+  }
   async function letter(b){
+    const key19=new URLSearchParams(location.hash.slice(1)).get('photo');
+    portrait=/^[a-f0-9]{32}$/.test(key19)?loadPortrait(key19):null;
     b.disabled=true;b.classList.add('breaking');burst(b);key();note(240,.11,'triangle',0,62);
     await wait(320);rustle();await wait(830);rustle();chime();
-    show('<article class="letter reading">'+flourish+'<h2></h2><div class="prose"></div></article>'+button('question','Continue'));
+    show('<article class="letter reading">'+flourish+'<h2></h2><div class="prose"></div></article>'+button(portrait?'snapshot':'question','Continue'));
     $('.reading h2').textContent=birthdayContent.title;
     for(const paragraph of birthdayContent.message.split(/\r?\n\s*\r?\n/)){
       const p=document.createElement('p');p.textContent=paragraph;$('.prose').append(p);
     }
+  }
+  async function snapshot(b){
+    b.disabled=true;
+    const photo=await portrait;
+    portrait=null;
+    if(!b.isConnected)return;
+    if(!photo)return question();
+    rustle();
+    if(!reduced.matches)await desk.animate([{opacity:1},{opacity:0,transform:'translateY(16px) rotateX(12deg)'}],{duration:480,easing:'ease-in'}).finished;
+    if(!b.isConnected)return;
+    show(`<figure class="snapshot19"><div class="print19"><div class="frame19"></div><span>2019</span></div>
+      <figcaption>Who would've thought this little human would be turning 19 already? 😭😂
+      <strong>Happy Birthday, little Nisha.</strong></figcaption></figure>`+button('leavePhoto','Continue'));
+    $('.frame19').append(photo);
+  }
+  async function leavePhoto(b){
+    b.disabled=true;
+    if(!reduced.matches)await desk.animate([{opacity:1},{opacity:0,transform:'translateY(-12px)'}],{duration:550,easing:'ease-in',fill:'forwards'}).finished.then(a=>a.cancel());
+    if(b.isConnected){desk.replaceChildren();question()}
   }
   const exhibits=[
     '<small>CONFIDENTIAL &nbsp; / &nbsp; 019</small><strong>Investigation reopened</strong>',
@@ -308,6 +347,6 @@ const adventure=(()=>{
     dispose();
     openFactory(app);
   }
-  const actions={letter,vote,send,skip,release,question,feedback,back,restart,bake,sound:b=>{unlock();setSound(!enabled);key()}};
+  const actions={letter,snapshot,leavePhoto,vote,send,skip,release,question,feedback,back,restart,bake,sound:b=>{unlock();setSound(!enabled);key()}};
   return {court,verdict,duck,preload,toggle:actions.sound,get sound(){return enabled},set sound(v){setSound(v)},unlock,get output(){return output},get audio(){return ctx}};
 })();

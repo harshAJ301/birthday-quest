@@ -76,3 +76,19 @@
  .story.night:has(.reading){padding:54px 8px 8px}.night .letter.reading{max-height:calc(100dvh - 130px);padding:22px 22px 14px}.night .reading .prose{font-size:clamp(16px,4.35vw,20px);line-height:1.32;margin:.72em auto}.night .reading .prose p{margin-bottom:.68em}.night .reading h2{font-size:clamp(20px,6vw,28px)}
 }
 @media(prefers-reduced-motion:reduce){.creditRoll{animation:none}.theatre19.ending .drape,.night .lake{transition:none}.night .cloud{display:none}.diplomaStage{animation:none}}
+
+/* Optional private insert, between the letter and the review. */
+.snapshot19{margin:0 auto 18px;width:min(100%,480px);font:clamp(18px,2.9dvh,25px)/1.32 Kalam,LetterEmoji,serif;color:#fff6dc;text-wrap:balance}
+.print19{margin:0 auto 24px;width:min(70vw,36dvh,322px);padding:clamp(8px,1.4dvh,14px) clamp(8px,1.4dvh,14px) 0;background:var(--grain),linear-gradient(120deg,#fffef8,#f7ebd3);color:#543e34;box-shadow:0 2px 0 #b8a68e,0 16px 40px #01041388;text-shadow:none;transform:rotate(-3deg);animation:floatPrint 1.25s both}
+.frame19{aspect-ratio:0.79;position:relative;overflow:hidden;background:#e6d6bb}
+.frame19 img{position:absolute;width:357%;max-width:none;height:auto;left:-131%;top:-121%}
+.print19 span{display:block;font-size:1.18em;line-height:1.8;letter-spacing:.07em}
+.snapshot19 figcaption{text-shadow:0 2px 5px #030518,0 0 14px #030518;animation:printText .85s .75s both}
+.snapshot19 strong{display:block;margin-top:.45em;color:#ffe0a0;font-weight:400;font-size:1.14em}
+@keyframes floatPrint{from{opacity:0;transform:translateY(42px) rotate(5deg) scale(.94)}}
+@keyframes printText{from{opacity:0;transform:translateY(6px)}}
+@media(max-height:550px) and (min-width:540px){
+ .snapshot19{display:flex;gap:22px;align-items:center;font-size:17px;margin-bottom:10px}
+ .print19{flex:0 0 min(39dvh,180px);margin:0}
+}
+@media(prefers-reduced-motion:reduce){.snapshot19 *{animation:none!important}}
