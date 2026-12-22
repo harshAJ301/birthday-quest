@@ -43,6 +43,14 @@ const adventure=(()=>{
   }
   function key(){note(680+Math.random()*380,.024,'square',0,164,.028);note(171,.046,'triangle',.012,70)}
   function chime(){[392,494,587,784].forEach((n,i)=>note(n,.54,'sine',i*.095))}
+  function noise(duration=.12,volume=.035,highpass=900){
+    if(!enabled||!ctx)return;
+    const length=Math.max(1,Math.floor(ctx.sampleRate*duration)),buffer=ctx.createBuffer(1,length,ctx.sampleRate),data=buffer.getChannelData(0);
+    for(let i=0;i<length;i++)data[i]=(Math.random()*2-1)*Math.pow(1-i/length,1.8);
+    const source=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),gain=ctx.createGain();
+    source.buffer=buffer;filter.type='highpass';filter.frequency.value=highpass;gain.gain.value=volume;
+    source.connect(filter).connect(gain).connect(output);source.start();
+  }
   function burst(node,paper=false){
     if(reduced.matches)return;
     for(let i=0;i<(light()?8:24);i++){
@@ -204,6 +212,7 @@ const adventure=(()=>{
   async function letter(b){
     const key19=new URLSearchParams(location.hash.slice(1)).get('photo');
     portrait=/^[a-f0-9]{32}$/.test(key19)?loadPortrait(key19):null;
+    if(portrait){for(const asset of ['time-clock','time-camera']){const image=new Image();image.src=`scenes/finale/${asset}.webp`}}
     b.disabled=true;b.classList.add('breaking');burst(b);key();note(240,.11,'triangle',0,62);
     await wait(320);rustle();await wait(830);rustle();chime();
     show('<article class="letter reading">'+flourish+'<h2></h2><div class="prose"></div></article>'+button(portrait?'snapshot':'question','Continue'));
@@ -212,24 +221,107 @@ const adventure=(()=>{
       const p=document.createElement('p');p.textContent=paragraph;$('.prose').append(p);
     }
   }
+  let timeTravel=null;
+  const travelWait=(run,ms)=>new Promise(resolve=>{
+    const timer=setTimeout(resolve,reduced.matches?Math.min(ms,100):ms);
+    run.timers.add(timer);
+  });
+  function travelSound(kind){
+    if(!enabled||!ctx)return;
+    if(kind==='open'){
+      note(110,1.2,'sine',0,48,.075);note(330,.9,'triangle',.18,123,.035);noise(.72,.025,180);
+    }else if(kind==='tick'){
+      note(720,.035,'square',0,410,.022);note(138,.055,'triangle',.035,82,.018);
+    }else if(kind==='reverse'){
+      for(let i=0;i<5;i++)note(260+i*95,.18,'sine',i*.045,720+i*80,.018);
+    }else if(kind==='shock'){
+      note(120,1.05,'sine',0,42,.12);[523,659,784].forEach((f,i)=>note(f,.72,'sine',i*.055,f*1.25,.03));noise(.25,.045,500);
+    }else if(kind==='focus'){
+      for(let i=0;i<4;i++)note(145+i*35,.055,'square',i*.07,180+i*40,.016);
+    }else if(kind==='shutter'){
+      noise(.07,.16,1600);note(92,.12,'triangle',.045,54,.075);noise(.22,.04,300);
+    }else if(kind==='eject'){
+      noise(.55,.028,250);note(210,.55,'sawtooth',0,95,.016);
+    }else if(kind==='forward'){
+      for(let i=0;i<7;i++)note(210+i*76,.16,'sine',i*.065,420+i*90,.022);
+    }
+  }
+  function timeParticles(root,count=26){
+    if(reduced.matches)return;
+    const field=root.querySelector('.timeDust');
+    for(let i=0;i<(light()?12:count);i++){
+      const mote=document.createElement('i');
+      mote.style.setProperty('--a',`${Math.random()*360}deg`);
+      mote.style.setProperty('--r',`${35+Math.random()*185}px`);
+      mote.style.setProperty('--d',`${Math.random()*1.7}s`);
+      field.append(mote);
+    }
+  }
+  function timeMarkup(){
+    return `<section class="time19 opening" aria-label="A journey to 2019">
+      <div class="timeDust" aria-hidden="true"></div>
+      <p class="missing19">Wait... something's missing.</p>
+      <div class="clock19" aria-hidden="true"><img src="scenes/finale/time-clock.webp" alt=""><i class="minute19"></i><i class="hour19"></i><b class="year19">2026</b></div>
+      <div class="camera19" aria-hidden="true"><img src="scenes/finale/time-camera.webp" alt=""><i class="lens19"></i></div>
+      <p class="found19">Well, well, well... look what we found. 😂</p>
+      <figure class="snapshot19"><div class="print19"><div class="frame19"></div><span>2019</span></div>
+        <figcaption>Who would've thought this little human would be turning 19 already? 😭😂
+        <strong>Happy Birthday, little Nisha.</strong></figcaption></figure>
+      <button data-do="skipTime" class="skipTime19">Skip Animation</button>
+    </section>`;
+  }
+  function finishTime(run){
+    if(!run||run.finished||timeTravel!==run)return;
+    run.finished=true;run.timers.forEach(clearTimeout);run.timers.clear();
+    const root=run.root;
+    root.className='time19 complete';
+    const frame=root.querySelector('.frame19');
+    if(!frame.contains(run.photo))frame.append(run.photo);
+    root.querySelector('.skipTime19')?.remove();
+    root.insertAdjacentHTML('beforeend',button('leavePhoto','Back to 2026','return2026'));
+    duck(false);music();
+  }
   async function snapshot(b){
     b.disabled=true;
-    const photo=await portrait;
-    portrait=null;
+    const photo=await portrait;portrait=null;
     if(!b.isConnected)return;
     if(!photo)return question();
-    rustle();
-    if(!reduced.matches)await desk.animate([{opacity:1},{opacity:0,transform:'translateY(16px) rotateX(12deg)'}],{duration:480,easing:'ease-in'}).finished;
-    if(!b.isConnected)return;
-    show(`<figure class="snapshot19"><div class="print19"><div class="frame19"></div><span>2019</span></div>
-      <figcaption>Who would've thought this little human would be turning 19 already? 😭😂
-      <strong>Happy Birthday, little Nisha.</strong></figcaption></figure>`+button('leavePhoto','Continue'));
-    $('.frame19').append(photo);
+    const run=timeTravel={photo,timers:new Set(),finished:false,root:null};
+    duck(true);travelSound('open');scene.classList.add('timeTravel19');
+    if(!reduced.matches)await desk.animate([{opacity:1,filter:'blur(0)'},{opacity:0,filter:'blur(8px)',transform:'scale(.97)'}],{duration:720,easing:'ease-in'}).finished;
+    if(timeTravel!==run)return;
+    show(timeMarkup());run.root=$('.time19');timeParticles(run.root);
+    if(reduced.matches){finishTime(run);return}
+    await travelWait(run,1450);if(run.finished)return;
+    run.root.className='time19 clockPhase';travelSound('reverse');
+    const years=['2026','2025','2024','2023','2022','2021','2020','2019'];
+    for(let i=0;i<years.length;i++){
+      if(run.finished)return;
+      run.root.querySelector('.year19').textContent=years[i];travelSound('tick');
+      await travelWait(run,360-i*12);
+    }
+    if(run.finished)return;
+    run.root.className='time19 clockPhase arrival19';travelSound('shock');
+    await travelWait(run,650);if(run.finished)return;
+    run.root.className='time19 cameraPhase';
+    await travelWait(run,900);if(run.finished)return;
+    run.root.classList.add('focusing19');travelSound('focus');
+    await travelWait(run,650);if(run.finished)return;
+    run.root.classList.add('shutter19');travelSound('shutter');
+    await travelWait(run,300);if(run.finished)return;
+    run.root.classList.add('eject19');travelSound('eject');
+    const frame=run.root.querySelector('.frame19');frame.append(photo);
+    await travelWait(run,2300);if(run.finished)return;
+    finishTime(run);
   }
+  function skipTime(){if(timeTravel)finishTime(timeTravel)}
   async function leavePhoto(b){
-    b.disabled=true;
-    if(!reduced.matches)await desk.animate([{opacity:1},{opacity:0,transform:'translateY(-12px)'}],{duration:550,easing:'ease-in',fill:'forwards'}).finished.then(a=>a.cancel());
-    if(b.isConnected){desk.replaceChildren();question()}
+    const run=timeTravel;if(!run||timeTravel!==run)return;
+    b.disabled=true;run.root.className='time19 returning19';duck(true);travelSound('forward');
+    await travelWait(run,1900);
+    if(timeTravel!==run)return;
+    run.timers.forEach(clearTimeout);timeTravel=null;scene.classList.remove('timeTravel19');duck(false);music();
+    desk.replaceChildren();question();
   }
   const exhibits=[
     '<small>CONFIDENTIAL &nbsp; / &nbsp; 019</small><strong>Investigation reopened</strong>',
@@ -347,6 +439,6 @@ const adventure=(()=>{
     dispose();
     openFactory(app);
   }
-  const actions={letter,snapshot,leavePhoto,vote,send,skip,release,question,feedback,back,restart,bake,sound:b=>{unlock();setSound(!enabled);key()}};
+  const actions={letter,snapshot,skipTime,leavePhoto,vote,send,skip,release,question,feedback,back,restart,bake,sound:b=>{unlock();setSound(!enabled);key()}};
   return {court,verdict,duck,preload,toggle:actions.sound,get sound(){return enabled},set sound(v){setSound(v)},unlock,get output(){return output},get audio(){return ctx}};
 })();
