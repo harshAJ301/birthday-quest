@@ -205,6 +205,12 @@
       events.abort();
       document.body.classList.remove("atVault");
       app.replaceChildren();
+      if (location.hash === "#after-certificate") {
+        history.replaceState(history.state, "", location.pathname + location.search);
+        app.inert = true;
+        supervisor.ending(adventure.verdict);
+        return;
+      }
       adventure.court();
       if (!reduced) document.querySelector(".story.court")?.animate(
         [{opacity:0,filter:"sepia(.7)"},{opacity:1,filter:"none"}],550
