@@ -87,11 +87,11 @@ const adventure=(()=>{
   const responses=['Unexpected positive feedback. Investigation reopened.','Officially certified. Certificate not included.','Refund request rejected. Time is non-refundable.','Unfortunately, the developer is operating without supervision.'];
   // Only mounted after the bakery has released its media tracks.
   let draft='',busy=false,finished=false,stopLake=()=>{},musicTimer,bus,beat=0;
-  let speaking=false;
+  let speaking=false,filmPlaying=false,scoreReady;
   function duck(value){speaking=value;if(bus&&ctx&&enabled)bus.gain.setTargetAtTime(value?.012:finished?.085:.055,ctx.currentTime,.15)}
   function music(){
     clearTimeout(musicTimer);
-    if(!ctx||!enabled||!scene?.matches('.night')||document.hidden){
+    if(filmPlaying||!ctx||!enabled||!scene?.matches('.night')||document.hidden){
       if(bus&&ctx)bus.gain.setTargetAtTime(0,ctx.currentTime,.12);
       return;
     }
@@ -238,6 +238,8 @@ const adventure=(()=>{
     if(portrait&&/^[a-f0-9]{32}$/.test(archiveKey)){
       preload('finale/projector finale/damask '+(innerHeight>=innerWidth?'finale/palace-tall':'finale/palace'));
       albumReady=loadAlbum(archiveKey);
+      if(ctx)scoreReady=fetch('scenes/finale/lost-film.mp3',{credentials:'omit',referrerPolicy:'no-referrer'})
+        .then(r=>r.arrayBuffer()).then(bytes=>ctx.decodeAudioData(bytes)).catch(()=>null);
     }
     if(portrait){for(const asset of ['time-clock','time-camera']){const image=new Image();image.src=`scenes/finale/${asset}.webp`}}
     b.disabled=true;b.classList.add('breaking');burst(b);key();note(240,.11,'triangle',0,62);
@@ -376,11 +378,12 @@ const adventure=(()=>{
     if(!b.isConnected)return;
     if(prints&&window.openEarlyChapters){
       duck(true);
+      filmPlaying=true;music();
       const photos=prints.map(blob=>URL.createObjectURL(blob));
       try{
         await window.openEarlyChapters({root:run.root,photos,
-          original:run.photo,ctx,output,duck,reduced,light:light(),enabled:()=>enabled});
-      }finally{photos.forEach(url=>URL.revokeObjectURL(url))}
+          original:run.photo,ctx,output,scoreReady,duck,reduced,light:light(),enabled:()=>enabled});
+      }finally{filmPlaying=false;scoreReady=null;music();photos.forEach(url=>URL.revokeObjectURL(url))}
       if(timeTravel!==run || !run.root.isConnected)return;
       timeTravel=null;scene.classList.remove('timeTravel19');duck(false);
       desk.replaceChildren();question();

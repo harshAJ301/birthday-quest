@@ -1,5 +1,5 @@
 // The host supplies five decrypted, temporary blob URLs.
-window.openEarlyChapters = async function({root,photos,original,ctx,output,duck,reduced,light,enabled}){
+window.openEarlyChapters = async function({root,photos,original,ctx,output,scoreReady,duck,reduced,light,enabled}){
   const still=reduced.matches, abort=new AbortController(), opts={signal:abort.signal};
   const on=(target,type,fn)=>target.addEventListener(type,fn,opts);
   const clock=root.querySelector('.clock19');
@@ -17,7 +17,29 @@ window.openEarlyChapters = async function({root,photos,original,ctx,output,duck,
   const done=new Promise(resolve=>end=resolve);
   const $=s=>root.querySelector(s);
   const clamp=x=>Math.min(1,Math.max(0,x)), smooth=x=>clamp(x)**2*(3-2*clamp(x));
+  let score,track,trackOrigin;
+  scoreReady?.then(buffer=>{if(!abort.signal.aborted)score=buffer});
+  function silenceScore(){
+    if(!track)return;
+    const {src,level}=track,now=ctx.currentTime;
+    level.gain.cancelScheduledValues(now);
+    level.gain.setTargetAtTime(0,now,.014);
+    src.stop(now+.09);track=null;
+  }
+  function syncScore(){
+    if(!score||paused||closing||document.hidden||!enabled()||t<5||t>=endTime)return;
+    if(track)return;
+    const src=ctx.createBufferSource(),level=ctx.createGain();
+    src.buffer=score;level.gain.value=0;
+    level.gain.setTargetAtTime(.74,ctx.currentTime,.06);
+    src.connect(level).connect(output);
+    trackOrigin=ctx.currentTime-t;
+    src.start(ctx.currentTime,t-5);
+    track={src,level};
+    src.onended=()=>{src.disconnect();level.disconnect()};
+  }
   function stopSounds(){
+    silenceScore();
     for(const node of life){node.stop();node.disconnect()}
     life.clear();
   }
@@ -148,7 +170,7 @@ window.openEarlyChapters = async function({root,photos,original,ctx,output,duck,
       screen.classList.add('photoStory');
       screen.classList.toggle('callbackFilm',photo===5);
       screen.innerHTML='<button class="stillFilm" aria-label="Enlarge photograph"></button><div class="filmTitle"></div>';
-      const img=images[photo];img.style.opacity=1;
+      const img=images[photo];img.style.opacity=1;img.style.setProperty('--ratio',img.naturalWidth/img.naturalHeight);
       $('.stillFilm').append(img);$('.stillFilm').onclick=enlarge;
       $('.filmTitle').textContent=titles[photo];
       const copy=document.createElement('small');
@@ -184,10 +206,11 @@ window.openEarlyChapters = async function({root,photos,original,ctx,output,duck,
     });
     if(photo>=0&&!still){
       const p=smooth(age/4.2),enter=1-smooth(age/.5);
-      $('.stillFilm').style.transform='translate('+[0,7,0,-6,0,0][photo]*enter+'%, '+[8,0,-6,0,5,0][photo]*enter+'%) scale('+(.955+.045*(photo%2?1-p:p))+')';
+      $('.stillFilm').style.transform='translate('+[0,2,0,-2,0,0][photo]*enter+'%, '+[2,0,-2,0,2,0][photo]*enter+'%) scale('+(.988+.012*(photo%2?1-p:p))+')';
     }
     const leader=$('.leader');
     if(leader)leader.style.background='conic-gradient(#dfb67144 '+age*500+'deg,transparent 0)';
+    house.classList.toggle('closeView',t>=15.5&&t<62);
     const moving=smooth((t-7.95)/2.05);
     house.style.transform='scale('+(still?1:1.13-.13*moving)+')';
     machine.style.transform='scale('+(still?0:1-.81*moving)+')';
@@ -208,10 +231,11 @@ window.openEarlyChapters = async function({root,photos,original,ctx,output,duck,
   }
   function audio(){
     if(paused)return;
+    syncScore();
     for(const [at,play] of cues)if(prev<at&&at<=t&&t-at<.32)play();
     if(t>=6&&t<67&&!(t>=54&&t<54.5)&&!(t>=34.7&&t<36.4)){
-      if(Math.floor(t*12)!==Math.floor(prev*12))sound(980,.038,.019,390,true);
-      if(Math.floor(t*2)!==Math.floor(prev*2))sound(92,.52,.006,87);
+      if(Math.floor(t*12)!==Math.floor(prev*12))sound(980,.038,.007,390,true);
+      if(Math.floor(t*2)!==Math.floor(prev*2))sound(92,.52,.002,87);
     }
   }
   function render(){
@@ -240,7 +264,7 @@ window.openEarlyChapters = async function({root,photos,original,ctx,output,duck,
     if(last&&now-last<(light?32:16))return schedule();
     const dt=last?Math.min(.45,(now-last)/1000):0;last=now;
     if(closing)leaveFrame(dt);
-    else{t=Math.min(endTime,t+dt);render()}
+    else{t=Math.min(endTime,track&&ctx.state==='running'?ctx.currentTime-trackOrigin:t+dt);render()}
     schedule();
   }
   function setPaused(value){
@@ -264,6 +288,7 @@ window.openEarlyChapters = async function({root,photos,original,ctx,output,duck,
     end();
   }
   function leaveFrame(dt){
+    house.classList.remove('closeView');
     const old=exitTime;exitTime+=dt;
     const x=exitTime;
     screen.style.opacity=1-smooth(x/.55);

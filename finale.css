@@ -159,3 +159,12 @@
 @media(max-height:520px){.almostEnd{font-size:16px}.almostEnd article{padding:45px 6px 8px}.almostEnd p{margin:.5em auto}}
 @media(max-height:690px) and (orientation:portrait){.almostEnd{font-size:17px}}
 .night .reading .prose p{margin-bottom:.46em}
+.almostEnd[hidden]{display:none!important}
+.almostEnd{font-size:clamp(21px,min(4.1dvh,3vw),39px);line-height:1.36}
+.almostEnd article{width:min(94vw,1090px);margin:auto}
+.almostEnd article button{font-size:clamp(21px,3.1vmin,30px);padding:15px 30px}
+.almostEnd article button:focus-visible{outline:2px solid ivory;outline-offset:5px}
+.almostEnd strong{display:block;margin-bottom:0}
+.theatre19.ending.openStage .drape{display:none!important}
+@media(max-width:580px){.almostEnd article{width:100%;padding:58px 16px 18px}.almostEnd{font-size:clamp(18px,min(5.6vw,2.72dvh),25px)}.almostEnd h1{font-size:1.32em}}
+@media(max-height:520px){.almostEnd{font-size:clamp(16px,4.7dvh,21px)}.almostEnd article{padding:46px 12px 7px}.almostEnd p{margin:.5em auto}}

@@ -847,6 +847,10 @@ supervisor = (() => {
     if (story) story.inert = true;
     stage.className = "theatre19 " + key;
     stage.dataset.scene = key;
+    if(key==='ending'){
+      stage.classList.add('openStage');
+      player.classList.remove('pulling');
+    }
     stage.classList.toggle("textOnly", !visible);
     caption.textContent = "";
 
@@ -976,25 +980,33 @@ supervisor = (() => {
     const volume=room.querySelector('.endVolume'),next=second.querySelector('button');
     const sync=()=>volume.textContent=adventure.sound?'Sound on':'Sound off';
     sync();volume.onclick=()=>{adventure.toggle();sync()};
-    next.onclick=()=>{next.disabled=true;stopSound();room.remove();scene=null;done()};
+    next.onclick=async()=>{
+      next.disabled=true;stopSound();
+      if(!reduced.matches)await room.animate([{opacity:1},{opacity:0}],{duration:430,fill:'forwards'}).finished;
+      room.remove();scene=null;done();
+    };
+    function invitation(){
+      scene=room;room.hidden=false;room.scrollTop=0;second.hidden=false;
+      sync();next.focus({preventScroll:true});
+      if(!reduced.matches)second.animate([{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}],{duration:510});
+    }
     const start=performance.now(),brief=reduced.matches;
     let interrupted=false,lastChord=-3;
     function frame(now){
-      const t=(now-start)/1000,cut=brief?8:12;
+      const t=(now-start)/1000,cut=brief?10:13;
       const progress=x=>Math.max(0,Math.min(1,x));
       const angle=brief?0:progress(t/cut)-progress((t-cut-.55)/1.35);
-      room.style.setProperty('--fold',String(.06+.57*angle));
+      room.style.setProperty('--fold',String(.63*angle));
       if(t<cut&&t-lastChord>2.3){closingChord();lastChord=t}
       if(!interrupted&&t>=cut){interrupted=true;scratch()}
       for(const [i,node] of Array.from(first.children).entries()){
         node.style.opacity=brief?1:progress((t-[0,1.25,7.4,cut][i])*1.7);
       }
-      if(t>cut+.82){
-        first.hidden=true;second.hidden=false;
-        second.style.opacity=progress((t-cut-.82)*1.7);
-        second.children[1].style.opacity=progress((t-cut-2.45)*1.6);
-        next.hidden=t<cut+3.7;
-        if(!next.hidden){next.focus({preventScroll:true});return}
+      if(t>=cut+1.92){
+        room.style.setProperty('--fold','0');
+        room.hidden=true;first.hidden=true;scene=null;
+        perform('ending',invitation,claim('ending'));
+        return;
       }
       requestAnimationFrame(frame);
     }
