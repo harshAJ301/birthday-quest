@@ -89,3 +89,19 @@
  .chapters .cinemaBar button{font-size:12px}
  .chapters .screenFilm:not(:has(.stillFilm,.leader))>div{font-size:1em}
 }
+
+.chapters .screenFilm.photoStory{gap:1.15dvh;padding:6px}
+.chapters .photoStory img{max-height:40dvh}
+.chapters .photoStory small{font:clamp(15px,2.6vmin,25px)/1.28 Georgia,LetterEmoji,serif;color:#fff0d1;text-wrap:balance}
+.chapters .photoStory small span{display:block}
+.chapters .photoStory .filmTitle{font-size:clamp(19px,3.55vmin,38px)}
+@media(max-aspect-ratio:1/1){
+ .chapters .photoStory img{max-height:31dvh}
+ .chapters .photoStory small{font-size:clamp(14px,3.85vw,21px)}
+ .chapters .photoStory .filmTitle{font-size:clamp(18px,5.1vw,32px)}
+}
+@media(max-height:520px),(max-aspect-ratio:1/1) and (max-height:720px){
+ .chapters .photoStory img{max-height:26dvh}
+ .chapters .photoStory small{font-size:14px}
+ .chapters .photoStory .filmTitle{font-size:17px}
+}

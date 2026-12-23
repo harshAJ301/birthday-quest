@@ -15,7 +15,7 @@ window.birthdayCourt = function(desk, judge={}) {
     <div class="docket"></div><div class="heading"></div><div class="record"></div>
     <div class="jury"></div>
     <div class="spoken" role="status"></div>
-    <div class="transport"><button class="advanceLine">Next line</button><button class="courtSkip">Skip to verdict</button></div>
+    <div class="transport"><button class="advanceLine">Next line</button></div>
     <div class="sweep"></div>`;
   const get=s=>desk.querySelector('.'+s);
   const judgeBox=get('magistrate'), actor=get('performer'), heading=get('heading'), jury=get('jury');
@@ -49,10 +49,9 @@ window.birthdayCourt = function(desk, judge={}) {
   window.addEventListener('birthday-sound',quiet,opts);
   document.addEventListener('visibilitychange',quiet,opts);
   document.addEventListener('change',quiet,opts);
-  get('courtSkip').onclick=()=>endLine(true);
   get('advanceLine').onclick=()=>endLine(false);
   document.addEventListener('keydown',e=>{
-    if(e.key==='Escape'&&next&&!document.querySelector('#supervisor details[open]'))endLine(true);
+    if(e.key==='Escape'&&next&&!document.querySelector('#supervisor details[open]'))endLine(false);
   },opts);
   function move(node,frames,duration=650,delay=0){
     if(!reduced)node.animate(frames,{duration,delay,id:'cue',easing:'ease-in-out',fill:'both'});
@@ -157,7 +156,6 @@ window.birthdayCourt = function(desk, judge={}) {
     jury.replaceChildren();
     stage.classList.remove('deciding');
     transport.hidden=judgeBox.hidden;
-    get('courtSkip').textContent=n===3?'Skip to bakery':'Skip to decision';
     if(!n){
       rig?.pose(0);
       await intro();

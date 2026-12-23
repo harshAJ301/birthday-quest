@@ -51,7 +51,6 @@ window.openEarlyChapters = async function({root,photos,original,ctx,output,duck,
       <div class="curtainFilm"></div><div class="curtainFilm second"></div>
     </div></div><div class="machineFilm" aria-hidden="true"><i></i><i></i><i></i><b></b></div></div>
     <div class="archiveLine"></div>
-    <button class="skipTime19">Skip Animation</button>
     <button data-do="sound" class="filmSound">${enabled()?'Sound on':'Sound off'}</button>
     <nav class="cinemaBar"  hidden aria-label="The Lost Film">
       <button class="prev" aria-label="Previous Photograph">‹ Prev</button>
@@ -60,7 +59,7 @@ window.openEarlyChapters = async function({root,photos,original,ctx,output,duck,
       <button class="goHome">Back to the Present</button>
     </nav>
     <dialog aria-label="Enlarged photograph"><button>Close</button></dialog>`;
-  const skip=$('.skipTime19'),line=$('.archiveLine'),dial=$('.mechanism'),dialog=$('dialog');
+  const line=$('.archiveLine'),dial=$('.mechanism'),dialog=$('dialog');
   dial.append(clock);
   for(const x of [0.373,0.63]){
     const gears=document.createElement('div');
@@ -106,21 +105,28 @@ window.openEarlyChapters = async function({root,photos,original,ctx,output,duck,
     [5,()=>sound(220,.8,.06,105,true)],[6,()=>sound(58,1.4,.025,123)],
     [7.3,tick],[8.4,()=>sound(400,1.8,.095,1600,true)],
     ...[10,10.72,11.44].map(t=>[t,()=>sound(820,.1,.026)]),
-    [12.16,()=>bell(440)],[24.8,()=>sound(280,.25,.046,690)],
-    [36.6,()=>sound(151,.38,.026,48)],[44.3,()=>bell(660)],[48,()=>bell(880)]];
+    [12.16,()=>bell(440)],[34.9,()=>sound(280,.25,.046,690)],
+    [54,()=>sound(151,.38,.026,48)],[62,()=>bell(660)],[68,()=>bell(880)]];
   const screen=$('.screenFilm'),house=$('.house'),palace=$('.palace'),machine=$('.machineFilm');
   const reels=machine.querySelectorAll('i'),curtains=root.querySelectorAll('.curtainFilm');
   const stage=$('.stageFilm'),bar=$('nav'),toggle=$('.toggle'),wide=$('.wide');
-  const startTimes=[14.35,18.65,22.95,28,32.3,38.1];
+  const startTimes=[17,24,31,39.5,47,54.5],endTime=72;
+  const captions=[
+    ["And this is where it all started.....","Look how tiny you were 😭"],
+    ["Then came the birthdays.....","And obviously, the birthday cakes. 😂"],
+    ["But apparently, someone wasn't getting her cake fast enough.....","Excuse me, where's my birthday cake? 😭😂"],
+    ["Another year passed.....","And someone was ready with another birthday hat. 😂"],
+    ["And somewhere along the way.....","Someone discovered how to pose for the camera. 😭😂"],
+    ["Then came 2019.....","And somehow, all these years passed....."]
+  ];
   const titles=['The Beginning','The Birthday Tradition','Excuse Me?!','Birthday Girl, Again','The Little Model','Chapter 2019'];
   const frames=[
     [5.2,'The Lost Film','An old film has been discovered...'],
     [7.35,'The Lost Film'],[10,'3...'],[10.72,'2...'],[11.44,'1...'],
-    [12.16,'THE EARLY YEARS','Starring Nisha.'],
-    ...startTimes.map((at,i)=>[at,i]),[36.6,'A few years later...'],
-    [42.4,'AND NOW...'],[43.5,'CHAPTER XIX','The story continues.'],
-    [45.65,'THE EARLY YEARS','Starring: Nisha\nYears in production: 19\nBirthday cakes consumed: Classified\nBirthday treat: Still pending. 😂'],
-    [49.2,'Happy Birthday, Nisha!','To be continued...\nChapter 19 begins.']
+    [12.16,'Once upon a time.....','There was a little human named Nisha.'],
+    ...startTimes.map((at,i)=>[at,i]),
+    [62,'From all these childhood pics to finally turning 19.....','Time flies yrrr.....😭'],
+    [67,'Anywayssss, Happyyyy Birthday once again!!',"And don't forget my treat. 😂"]
   ].sort((a,b)=>a[0]-b[0]);
   let t=0,prev=-1,current,paused=false,last=0,photo=-1,closing=false,exitTime=0,finished=false;
   function enlarge(){
@@ -139,20 +145,24 @@ window.openEarlyChapters = async function({root,photos,original,ctx,output,duck,
     const [,title,sub]=frame;
     if(typeof title==='number'){
       photo=title;
-      screen.classList.toggle('jokeFilm',photo===2);
+      screen.classList.add('photoStory');
       screen.classList.toggle('callbackFilm',photo===5);
       screen.innerHTML='<button class="stillFilm" aria-label="Enlarge photograph"></button><div class="filmTitle"></div>';
       const img=images[photo];img.style.opacity=1;
       $('.stillFilm').append(img);$('.stillFilm').onclick=enlarge;
       $('.filmTitle').textContent=titles[photo];
-      if(photo===2)screen.insertAdjacentHTML('beforeend',"<small>Excuse me, where's my birthday cake? 😭😂</small>");
+      const copy=document.createElement('small');
+      for(const sentence of captions[photo]){
+        const row=document.createElement('span');row.textContent=sentence;copy.append(row);
+      }
+      screen.append(copy);
       if(!paused)paper();
     }else{
       photo=-1;
       const heading=document.createElement('div');
       heading.textContent=title;screen.append(heading);
       if(/^\d/.test(title))heading.className='leader';
-      if(title==='CHAPTER XIX')screen.insertAdjacentHTML('beforeend','<strong>19</strong>');
+
       if(sub){const s=document.createElement('small');s.textContent=sub;screen.append(s)}
     }
   }
@@ -167,7 +177,11 @@ window.openEarlyChapters = async function({root,photos,original,ctx,output,duck,
     screen.style.opacity=fade*(still?1:.985+.015*Math.sin(t*49));
     stage.style.setProperty('--splice',still?0:.7*(1-smooth(age/.6)));
     stage.style.setProperty('--travel',age<.6?age*60+'px':'0px');
-    if(photo===2)$('.screenFilm small').style.opacity=paused?1:smooth((age-1.85)*3);
+    const lines=screen.querySelectorAll(photo>=0?'small span':'small');
+    lines.forEach((node,i)=>{
+      const offset=photo<0?1.95:i===0?.45:photo===2?3.9:3;
+      node.style.opacity=paused||still?1:smooth((age-offset)/.68);
+    });
     if(photo>=0&&!still){
       const p=smooth(age/4.2),enter=1-smooth(age/.5);
       $('.stillFilm').style.transform='translate('+[0,7,0,-6,0,0][photo]*enter+'%, '+[8,0,-6,0,5,0][photo]*enter+'%) scale('+(.955+.045*(photo%2?1-p:p))+')';
@@ -187,16 +201,15 @@ window.openEarlyChapters = async function({root,photos,original,ctx,output,duck,
       screen.style.opacity=t>8.55?smooth((t-8.55)*2):0;
     }else say('');
     bar.hidden=t<10;
-    skip.hidden=t>=49.2;
-    $('.prev').disabled=t<18.65;
-    $('.next').disabled=t>=38.1;
-    toggle.disabled=t>=51.5;
-    if(t>=51.5)setPaused(true);
+    $('.prev').disabled=t<startTimes[1];
+    $('.next').disabled=t>=startTimes[5];
+    toggle.disabled=t>=endTime;
+    if(t>=endTime)setPaused(true);
   }
   function audio(){
     if(paused)return;
     for(const [at,play] of cues)if(prev<at&&at<=t&&t-at<.32)play();
-    if(t>=6&&t<49.2&&!(t>=36.6&&t<38.1)&&!(t>=24.5&&t<26)){
+    if(t>=6&&t<67&&!(t>=54&&t<54.5)&&!(t>=34.7&&t<36.4)){
       if(Math.floor(t*12)!==Math.floor(prev*12))sound(980,.038,.019,390,true);
       if(Math.floor(t*2)!==Math.floor(prev*2))sound(92,.52,.006,87);
     }
@@ -205,7 +218,7 @@ window.openEarlyChapters = async function({root,photos,original,ctx,output,duck,
     audio();prev=t;
     palace.style.opacity=smooth((t-4.6)/.86);
     if(t<5.2){
-      canvas.style.opacity=1;bar.hidden=true;skip.hidden=false;
+      canvas.style.opacity=1;bar.hidden=true;
       const jam=t>1&&t<1.68,reverse=clamp((t-1.65)/1.7);
       const burst=jam?(t-1)*1.4:t>3.31&&t<4.18?(t-3.31)*1.13:0;
       dust(t,burst,Math.min(t,1)-reverse*reverse*3.5);
@@ -227,13 +240,13 @@ window.openEarlyChapters = async function({root,photos,original,ctx,output,duck,
     if(last&&now-last<(light?32:16))return schedule();
     const dt=last?Math.min(.45,(now-last)/1000):0;last=now;
     if(closing)leaveFrame(dt);
-    else{t=Math.min(51.5,t+dt);render()}
+    else{t=Math.min(endTime,t+dt);render()}
     schedule();
   }
   function setPaused(value){
     paused=value;last=0;
     toggle.textContent=value?'Play':'Pause';
-    if(value){stopSounds();if(photo>=0)screen.style.opacity=1;if(photo===2&&$('.screenFilm small'))$('.screenFilm small').style.opacity=1;}
+    if(value){stopSounds();if(photo>=0)screen.style.opacity=1;screen.querySelectorAll('small,small span').forEach(n=>n.style.opacity=1);}
     schedule();
   }
   function seek(at,hold=false){
@@ -242,7 +255,7 @@ window.openEarlyChapters = async function({root,photos,original,ctx,output,duck,
   }
   function step(direction){
     const i=direction>0?startTimes.findIndex(at=>at>t):startTimes.findLastIndex(at=>at<(photo<0?t:startTimes[photo]));
-    if(i>=0)seek(startTimes[i]+(i===2?2.25:.54),paused);
+    if(i>=0)seek(startTimes[i]+.32,paused);
   }
   function finish(){
     if(finished)return;
@@ -269,14 +282,13 @@ window.openEarlyChapters = async function({root,photos,original,ctx,output,duck,
     if(p>=1)finish();
   }
   on($('.goHome'),'click',()=>{
-    closing=true;bar.hidden=true;skip.hidden=false;stopSounds();setPaused(false);
+    closing=true;bar.hidden=true;stopSounds();setPaused(false);
     if(still)return finish();
     sound(1300,1.25,.065,250,true);sound(130,1,.024,44);
   });
   on(toggle,'click',()=>setPaused(!paused));
   on($('.prev'),'click',()=>step(-1));on($('.next'),'click',()=>step(1));
   on($('.replay'),'click',()=>seek(4.82));
-  on(skip,'click',()=>closing?finish():t<14.35?seek(14.9):seek(51.5,true));
   wide.hidden=!document.fullscreenEnabled;
   on(wide,'click',async()=>{
     try{if(document.fullscreenElement)await document.exitFullscreen();else await root.requestFullscreen()}
@@ -290,6 +302,6 @@ window.openEarlyChapters = async function({root,photos,original,ctx,output,duck,
   });
   on(document,'visibilitychange',()=>{last=0;if(document.hidden)stopSounds();schedule()});
   try{await ready}catch{finish();return done}
-  seek(still?14.9:0,still);
+  seek(still?12.5:0,still);
   return done;
 };

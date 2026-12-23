@@ -715,14 +715,13 @@ supervisor = (() => {
     formPlayed = false;
   const stage = document.createElement("section");
   stage.className = "theatre19";
-  stage.innerHTML = `<div class="drape left"></div><div class="drape right"></div><div class="credits"><div class="creditRoll"><small>EXPERIENCE COMPLETED</small><h1>THE END.</h1><p>Thank you for wasting your valuable time.</p><p>You may now return to your regularly scheduled nonsense.</p><dl><div><dt>Director</dt><dd>The developer</dd></div><div><dt>Lead Actress</dt><dd>Nisha</dd></div><div><dt>Professional Supervision</dt><dd>Unavailable</dd></div><div><dt>Financial Management</dt><dd>Disastrous</dd></div><div class="salaryCredit"><dt>Cat's Salary</dt><dd>Still Pending</dd></div></dl></div></div>
+  stage.innerHTML = `
     <div class="company"><div class="player"><div class="puppet"></div><div class="props" aria-hidden="true"></div></div><p class="subtitle" aria-live="polite"></p></div>
-    <nav><button class="volume19"></button><button class="skip19">Skip Scene</button></nav>`;
+    <nav><button class="volume19"></button></nav>`;
   const player = stage.querySelector(".player"),
     puppet = stage.querySelector(".puppet"),
     props = stage.querySelector(".props"),
     caption = stage.querySelector(".subtitle"),
-    skipButton = stage.querySelector(".skip19"),
     volumeButton = stage.querySelector(".volume19");
   const labels = {
     bill: "Electricity bill",
@@ -835,7 +834,7 @@ supervisor = (() => {
   function perform(key, done, visible, cues = window.performances[key]) {
     if (scene) return;
     zone("quiet");
-    if (!visible && key !== "ending") {
+    if (!visible) {
       done();
       return;
     }
@@ -850,9 +849,9 @@ supervisor = (() => {
     stage.dataset.scene = key;
     stage.classList.toggle("textOnly", !visible);
     caption.textContent = "";
-    stage.classList.toggle("creditsOnly", key === "ending");
+
     refreshVolume();
-    skipButton.focus({ preventScroll: true });
+    volumeButton.focus({ preventScroll: true });
     const wait = (ms) =>
       new Promise((resolve) => {
         const finish = () => {
@@ -876,36 +875,12 @@ supervisor = (() => {
       if (!reviewVisible || key === "bye") dismiss();
       done();
     }
-    skipButton.onclick = finish;
-    document.addEventListener(
-      "keydown",
-      (e) => {
-        if (e.key === "Escape") {
-          e.preventDefault();
-          finish();
-        }
-      },
-      { signal },
-    );
     const preload = (i) => {
       if (visible && cues[i] && window.catLines?.[cues[i][2]])
         void bank(window.catLines[cues[i][2]][0]);
     };
     async function play() {
       preload(0);
-      if (key === "ending") {
-        closingChord();
-        await wait(3300);
-        if (signal.aborted) return;
-        const curtains = stage.querySelectorAll(".drape");
-        await Promise.all(Array.from(curtains,(panel,i)=>panel.animate(
-          [{transform:"none"},{transform:"translateX("+(i?110:-110)+"%)"}],
-          {duration:reduced.matches?0:580,easing:"ease-in-out",fill:"forwards"}
-        ).finished.catch(()=>{})));
-        if (signal.aborted) return;
-        stage.classList.remove("creditsOnly");
-        stage.classList.add("openStage");
-      }
       for (const [i, [pose, action, text]] of cues.entries()) {
         if (signal.aborted) return;
         preload(i + 1);
@@ -938,13 +913,6 @@ supervisor = (() => {
         );
         if (signal.aborted) return;
       }
-      if (key === "ending" && !reduced.matches) {
-        stage.animate([{ opacity: 1 }, { opacity: 0 }], {
-          duration: 350,
-          fill: "forwards",
-        });
-        await wait(350);
-      }
       finish();
     }
     play().catch((error) => {
@@ -976,12 +944,68 @@ supervisor = (() => {
     act(cat,"approve");
     await move([{transform:rest},{transform:"rotate(-9deg)"},{transform:rest}],700)
   }
+  function scratch(){
+    stopSound();
+    const a=adventure.audio;
+    if(!a||!adventure.sound||document.hidden)return;
+    const n=Math.floor(a.sampleRate*.43),buffer=a.createBuffer(1,n,a.sampleRate);
+    const data=buffer.getChannelData(0);
+    for(let i=0;i<n;i++){
+      const u=i/n;
+      data[i]=Math.sin(Math.PI*u)*(.4*Math.sin(960*u+175*Math.sin(8*u))+Math.random()-.5);
+    }
+    const src=a.createBufferSource(),filter=a.createBiquadFilter(),g=a.createGain();
+    filter.type='bandpass';filter.frequency.setValueAtTime(2400,a.currentTime);
+    filter.frequency.exponentialRampToValueAtTime(330,a.currentTime+.42);
+    g.gain.value=.098;src.buffer=buffer;src.connect(filter).connect(g).connect(adventure.output);
+    voices.add(src);src.onended=()=>voices.delete(src);src.start();
+  }
+  function intermission(done){
+    const room=document.createElement('section');
+    scene=room;room.className='almostEnd';zone('quiet');
+    room.innerHTML=`<i></i><i></i><article>
+      <h1>Wellllll..... that's it, I guess. 😂</h1>
+      <p>Thank you for surviving the court, making your own birthday cake and somehow tolerating this entire stupid website. Hopefully, it wasn't a complete waste of your time.....😭😂</p>
+      <p>Anywayssss, before you close this website, there's one last thing you should know.....</p>
+      <strong>Wait.....</strong></article>
+      <article hidden><h1>You didn't actually think that was everything, right?? 😭😂</h1>
+      <p>The actual birthday wish is still left.....</p>
+      <button>Okay, Continue.</button></article><button class="endVolume"></button>`;
+    document.body.append(room);
+    const [first,second]=room.querySelectorAll('article');
+    const volume=room.querySelector('.endVolume'),next=second.querySelector('button');
+    const sync=()=>volume.textContent=adventure.sound?'Sound on':'Sound off';
+    sync();volume.onclick=()=>{adventure.toggle();sync()};
+    next.onclick=()=>{next.disabled=true;stopSound();room.remove();scene=null;done()};
+    const start=performance.now(),brief=reduced.matches;
+    let interrupted=false,lastChord=-3;
+    function frame(now){
+      const t=(now-start)/1000,cut=brief?8:12;
+      const progress=x=>Math.max(0,Math.min(1,x));
+      const angle=brief?0:progress(t/cut)-progress((t-cut-.55)/1.35);
+      room.style.setProperty('--fold',String(.06+.57*angle));
+      if(t<cut&&t-lastChord>2.3){closingChord();lastChord=t}
+      if(!interrupted&&t>=cut){interrupted=true;scratch()}
+      for(const [i,node] of Array.from(first.children).entries()){
+        node.style.opacity=brief?1:progress((t-[0,1.25,7.4,cut][i])*1.7);
+      }
+      if(t>cut+.82){
+        first.hidden=true;second.hidden=false;
+        second.style.opacity=progress((t-cut-.82)*1.7);
+        second.children[1].style.opacity=progress((t-cut-2.45)*1.6);
+        next.hidden=t<cut+3.7;
+        if(!next.hidden){next.focus({preventScroll:true});return}
+      }
+      requestAnimationFrame(frame);
+    }
+    frame(start);
+  }
   function ending(done) {
     if (scene) return;
     slow = false;
     perform(
       "certificate",
-      () => perform("ending", done, claim("ending")),
+      () => intermission(done),
       (signing || claim("certificate")) && show.checked,
     );
   }

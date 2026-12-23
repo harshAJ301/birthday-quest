@@ -22,9 +22,9 @@ const responses19 = (() => {
       report.push('', 'Birthday Cake Factory' + (rounds.length>1?' — round '+(i+1):''),
         'Control method: '+list(g.controls), 'Completed stages: '+list(g.stages),
         'Cake shape: '+g.shape, 'Frosting: '+list(g.icing.map((name,j)=>'Tier '+(j+1)+' — '+name)),
-        'Selected toppings: '+list([...counts].map(([name,n])=>name+' × '+n)),
+        (g.skipped?'Collected before shortcut: ':'Selected toppings: ')+list([...counts].map(([name,n])=>name+' × '+n)),
         'Candle lighting: '+list(g.lighting), 'Candle blowing: '+g.blowing,
-        'Cake completed: '+yes(g.completed), 'Certificate earned: '+yes(g.certificate));
+        'Cake completed: '+(g.skipped?'Automatically via Skip Cake Making':yes(g.completed)), 'Certificate earned: '+yes(g.certificate));
     });
     return report.concat('', 'Birthday Verdict','Selected answer: '+(verdict || 'Skipped')).join('\n');
   }
@@ -45,7 +45,8 @@ const responses19 = (() => {
     control(mode){game.controls.add(mode==='camera'?'Camera':'Manual')},
     stage(name){game.stages.add(name)},
     design(shape,icing,toppings){Object.assign(game,{shape,icing,toppings})},
-    lit(mode){game.lighting.add(mode==='camera'?'Camera hand gesture':'Manual hover or touch')},
+    lit(){game.lighting.add('Automatic')},
+    skipCake(){game.skipped=true},
     blown(method){game.blowing=method},
     cake(){game.completed=true},
     certificate(){game.certificate=true},

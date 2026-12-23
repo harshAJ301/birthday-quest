@@ -13,6 +13,8 @@ Don't worry, UPI is also accepted..... I'm very flexible. 😭😂
 
 And hopefully this stupid website made you laugh at least once.....😭😂
 
+If not, please pretend it did. 😂
+
 Once again, Happyyyy Birthdayyyy!! :)`,
   feedbackURL:'https://formspree.io/f/xoewqlzv'
 };
@@ -239,13 +241,8 @@ const adventure=(()=>{
     }
     if(portrait){for(const asset of ['time-clock','time-camera']){const image=new Image();image.src=`scenes/finale/${asset}.webp`}}
     b.disabled=true;b.classList.add('breaking');burst(b);key();note(240,.11,'triangle',0,62);
-    const jump=document.createElement('button');
-    jump.className='skipTime19';jump.textContent='Skip Animation';desk.append(jump);
-    let fast=reduced.matches;
-    if(!fast)await new Promise(resolve=>{
-      const fold=setTimeout(rustle,450),finish=setTimeout(resolve,1900);
-      jump.onclick=()=>{fast=true;clearTimeout(fold);clearTimeout(finish);resolve()};
-    });
+    const fast=reduced.matches;
+    if(!fast){await wait(450);rustle();await wait(1450)}
     rustle();chime();
     show('<article class="letter reading">'+flourish+'<h2></h2><div class="prose"></div></article>'+button(portrait?'snapshot':'question',"Wait... there's a little more."));
     $('.reading h2').textContent=birthdayContent.title;
@@ -255,7 +252,6 @@ const adventure=(()=>{
     const letter=$('.reading'),next=letter.nextElementSibling;
     if(fast){letter.getAnimations({subtree:true}).forEach(a=>a.finish());return}
     next.hidden=true;
-    jump.textContent='Skip writing';desk.append(jump);
     const strokes=[];
     let delay=860,finishedInk=false;
     for(const el of letter.querySelectorAll('h2,p')){
@@ -271,11 +267,10 @@ const adventure=(()=>{
     }
     function finishInk(){
       if(finishedInk)return;
-      finishedInk=true;letter.getAnimations().forEach(a=>a.finish());jump.remove();next.hidden=false;
+      finishedInk=true;letter.getAnimations().forEach(a=>a.finish());next.hidden=false;
       for(const a of strokes)a.cancel();
       for(const el of letter.querySelectorAll('h2,p'))el.textContent=el.textContent;
     }
-    jump.onclick=finishInk;
     strokes.at(-1).finished.then(finishInk,()=>{});
     for(const p of letter.querySelectorAll('p')){
       const first=p.firstChild.getAnimations()[0];
@@ -328,7 +323,6 @@ const adventure=(()=>{
       <figure class="snapshot19"><div class="print19"><div class="frame19"></div><span>2019</span></div>
         <figcaption>Who would've thought this little human would be turning 19 already? 😭😂
         <strong>Happy Birthday, little Nisha.</strong></figcaption></figure>
-      <button data-do="skipTime" class="skipTime19">Skip Animation</button>
     </section>`;
   }
   function finishTime(run){
@@ -338,7 +332,6 @@ const adventure=(()=>{
     root.className='time19 complete';
     const frame=root.querySelector('.frame19');
     if(!frame.contains(run.photo))frame.append(run.photo);
-    root.querySelector('.skipTime19')?.remove();
     root.insertAdjacentHTML('beforeend',button('leavePhoto','Back to the Present','return2026'));
     duck(false);music();
   }
@@ -375,7 +368,6 @@ const adventure=(()=>{
     await travelWait(run,2300);if(run.finished)return;
     finishTime(run);
   }
-  function skipTime(){if(timeTravel)finishTime(timeTravel)}
   async function leavePhoto(b){
     const run=timeTravel;if(!run||timeTravel!==run)return;
     b.disabled=true;
@@ -516,6 +508,6 @@ const adventure=(()=>{
     dispose();
     openFactory(app);
   }
-  const actions={letter,snapshot,skipTime,leavePhoto,vote,send,skip,release,question,feedback,back,restart,bake,sound:b=>{unlock();setSound(!enabled);key()}};
+  const actions={letter,snapshot,leavePhoto,vote,send,skip,release,question,feedback,back,restart,bake,sound:b=>{unlock();setSound(!enabled);key()}};
   return {court,verdict,duck,preload,toggle:actions.sound,get sound(){return enabled},set sound(v){setSound(v)},unlock,get output(){return output},get audio(){return ctx}};
 })();
