@@ -1,7 +1,9 @@
 (() => {
   const fragment = new URLSearchParams(location.hash.slice(1));
   const portrait = fragment.get("photo");
-  const shared = /^[a-f0-9]{32}$/.test(portrait) ? "#photo=" + portrait : "";
+  const album = fragment.get("album");
+  const shared = /^[a-f0-9]{32}$/.test(portrait) ? "#photo=" + portrait +
+    (/^[a-f0-9]{32}$/.test(album) ? "&album=" + album : "") : "";
   const live = "https://harshaj301.github.io/birthday-quest/" + shared;
   const mobile =
     matchMedia("(pointer:coarse)").matches ||

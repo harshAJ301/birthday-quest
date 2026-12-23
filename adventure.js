@@ -192,7 +192,23 @@ const adventure=(()=>{
   }
   const flourish='<img class="engraving" src="scenes/filigree.svg" alt="">';
   // The key travels only in the link fragment. No photo data goes to feedback.
-  let portrait;
+  let portrait,albumReady;
+  async function loadAlbum(token){
+    const controller=new AbortController();
+    const timeout=setTimeout(()=>controller.abort(),18000);
+    try{
+      const key=await crypto.subtle.importKey('raw',Uint8Array.from(token.match(/../g),s=>parseInt(s,16)),'AES-GCM',false,['decrypt']);
+      const parts=await Promise.all([0,1,2,3,4].map(async i=>{
+        const res=await fetch('scenes/finale/leaf-'+i+'.bin',{signal:controller.signal,credentials:'omit',referrerPolicy:'no-referrer'});
+        if(!res.ok)throw Error('Archive unavailable');
+        const bytes=new Uint8Array(await res.arrayBuffer());
+        const image=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.subarray(0,12),
+          additionalData:new TextEncoder().encode('chapters-'+i)},key,bytes.subarray(12));
+        return new Blob([image],{type:'image/png'});
+      }));
+      return parts;
+    }catch{controller.abort();return null}finally{clearTimeout(timeout)}
+  }
   async function loadPortrait(key){
     const controller=new AbortController();
     const timeout=setTimeout(()=>controller.abort(),8000);
@@ -212,6 +228,11 @@ const adventure=(()=>{
   async function letter(b){
     const key19=new URLSearchParams(location.hash.slice(1)).get('photo');
     portrait=/^[a-f0-9]{32}$/.test(key19)?loadPortrait(key19):null;
+    const archiveKey=new URLSearchParams(location.hash.slice(1)).get('album');
+    if(portrait&&/^[a-f0-9]{32}$/.test(archiveKey)){
+      preload('finale/chest finale/binding');
+      albumReady=loadAlbum(archiveKey);
+    }
     if(portrait){for(const asset of ['time-clock','time-camera']){const image=new Image();image.src=`scenes/finale/${asset}.webp`}}
     b.disabled=true;b.classList.add('breaking');burst(b);key();note(240,.11,'triangle',0,62);
     await wait(320);rustle();await wait(830);rustle();chime();
@@ -317,6 +338,22 @@ const adventure=(()=>{
   function skipTime(){if(timeTravel)finishTime(timeTravel)}
   async function leavePhoto(b){
     const run=timeTravel;if(!run||timeTravel!==run)return;
+    b.disabled=true;
+    const prints=albumReady && await albumReady;
+    albumReady=null;
+    if(!b.isConnected)return;
+    if(prints&&window.openEarlyChapters){
+      duck(true);
+      const photos=prints.map(blob=>URL.createObjectURL(blob));
+      try{
+        await window.openEarlyChapters({root:run.root,photos,
+          original:run.photo,ctx,output,duck,reduced,light:light(),enabled:()=>enabled});
+      }finally{photos.forEach(url=>URL.revokeObjectURL(url))}
+      if(timeTravel!==run || !run.root.isConnected)return;
+      timeTravel=null;scene.classList.remove('timeTravel19');duck(false);
+      desk.replaceChildren();question();
+      return;
+    }
     b.disabled=true;run.root.className='time19 returning19';duck(true);travelSound('forward');
     await travelWait(run,1900);
     if(timeTravel!==run)return;
