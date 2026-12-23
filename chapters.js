@@ -13,7 +13,7 @@ window.openEarlyChapters = async function({root,photos,original,ctx,output,duck,
   images.push(original);
   const ready=Promise.all(images.slice(0,5).map(img=>img.decode()));
   const life=new Set();
-  let raf, end, stage='intro', page=0, turning=false, hiddenAt=0;
+  let raf, end;
   const done=new Promise(resolve=>end=resolve);
   const $=s=>root.querySelector(s);
   const clamp=x=>Math.min(1,Math.max(0,x)), smooth=x=>clamp(x)**2*(3-2*clamp(x));
@@ -46,14 +46,21 @@ window.openEarlyChapters = async function({root,photos,original,ctx,output,duck,
   if(!still)await $('.snapshot19').animate([{opacity:1},{opacity:0,transform:'translateY(-18px) scale(.9)'}],{duration:380,fill:'forwards'}).finished;
   root.className='chapters';
   root.innerHTML=`<canvas aria-hidden="true"></canvas><div class="mechanism"></div>
-    <div class="coffer" aria-hidden="true"><div class="inside"></div><div class="hinge"><i></i><b></b></div>
-    <div class="shine"></div><div class="faceplate"></div><div class="clasp"></div></div>
-    <div class="prints"></div><div class="archiveLine" aria-live="polite"></div>
+    <div class="palace"><div class="house"><div class="stageFilm">
+      <div class="screenFilm" aria-live="polite"></div>
+      <div class="curtainFilm"></div><div class="curtainFilm second"></div>
+    </div></div><div class="machineFilm" aria-hidden="true"><i></i><i></i><i></i><b></b></div></div>
+    <div class="archiveLine"></div>
     <button class="skipTime19">Skip Animation</button>
-    <div class="reader" hidden><div class="binding"><div class="albumTitle">The Early<br>Chapters</div></div>
-    <nav aria-label="Album pages"><button class="prev" aria-label="Previous page">‹</button><span aria-live="polite"></span><button class="next" aria-label="Next page">›</button></nav></div>
-    <dialog aria-label="Enlarged photograph"><button class="dismiss">Close</button></dialog>`;
-  const reader=$('.reader'),book=$('.binding'),skip=$('.skipTime19'),line=$('.archiveLine'),box=$('.coffer'),dial=$('.mechanism'),dialog=$('dialog');
+    <button data-do="sound" class="filmSound">${enabled()?'Sound on':'Sound off'}</button>
+    <nav class="cinemaBar"  hidden aria-label="The Lost Film">
+      <button class="prev" aria-label="Previous Photograph">‹ Prev</button>
+      <button class="toggle">Pause</button><button class="next" aria-label="Next Photograph">Next ›</button>
+      <button class="replay">Replay Film</button><button class="wide">Fullscreen</button>
+      <button class="goHome">Back to the Present</button>
+    </nav>
+    <dialog aria-label="Enlarged photograph"><button>Close</button></dialog>`;
+  const skip=$('.skipTime19'),line=$('.archiveLine'),dial=$('.mechanism'),dialog=$('dialog');
   dial.append(clock);
   for(const x of [0.373,0.63]){
     const gears=document.createElement('div');
@@ -63,9 +70,6 @@ window.openEarlyChapters = async function({root,photos,original,ctx,output,duck,
     clock.append(gears);
   }
   const hand=clock.querySelector('.minute19'),hour=clock.querySelector('.hour19');
-  const cards=images.slice(0,5).map(img=>{
-    const item=document.createElement('div');item.className='archivePrint';item.append(img);$('.prints').append(item);return item;
-  });
   const canvas=$('canvas'),g=canvas.getContext('2d');
   function size(){canvas.width=root.clientWidth;canvas.height=root.clientHeight}
   size();on(window,'resize',size);
@@ -99,142 +103,193 @@ window.openEarlyChapters = async function({root,photos,original,ctx,output,duck,
     [1.28,tick],[1.42,tick],[1.61,()=>sound(720,.48,.04,124)],
     [1.68,()=>sound(190,1.47,.08,2750,true)],[2,tick],[2.21,tick],[2.38,tick],[2.52,tick],
     [3.36,()=>bell(587)],[3.65,()=>bell(880)],[4.2,()=>sound(460,1.3,.05,1500,true)],
-    [5.45,()=>{tick();sound(155,.13,.055,88)}],[5.7,()=>sound(410,.65,.046,850,true)],
-    [5.87,()=>bell(554)],[6.14,()=>bell(659)],[6.39,()=>bell(880)],
-    ...[587,740,880,1109,988].flatMap((f,i)=>[[6.68+i*1.51,()=>{paper();bell(f)}],[7.19+i*1.51,()=>bell(f*1.5)]]),
-    [14.35,()=>bell(740)],[14.72,()=>bell(880)],[15.12,()=>bell(1175)],[15.72,paper]];
-  let start=performance.now(),cue=0;
-  function frame(now){
-    if(stage!=='intro'||document.hidden)return;
-    const t=(now-start)/1000;
-    while(cue<cues.length&&t>=cues[cue][0]){if(t-cues[cue][0]<.23)cues[cue][1]();cue++}
-    const jam=t>1&&t<1.68,reverse=clamp((t-1.65)/1.7);
-    const burst=jam?(t-1)*1.4:t>3.31&&t<4.18?(t-3.31)*1.13:0;
-    dust(t,burst,Math.min(t,1)-reverse*reverse*3.5);
-    dial.style.opacity=smooth(t*3)*(1-smooth((t-3.32)*1.55));
-    dial.style.transform='translateX('+(jam?Math.sin(t*85)*4:0)+'px) scale('+(.72+.28*smooth(t*2)+.18*burst)+')';
-    rotate(580*clamp(t)-1840*reverse**2);
-    if(t<14.03)say(t<1?'Returning to the present...':t<1.65?'Wait...':t<2.58?"That's the wrong direction.":t<3.63?'OH NO. WE WENT TOO FAR. 😭':t<4.76?'Destination: The Early Years':t<6.68?"Congratulations. You've accidentally unlocked the childhood archives. 😭😂":'');
-    const enter=smooth((t-4.15)/.94),open=smooth((t-5.57)/1.02),down=smooth((t-6.49)/.7);
-    box.style.opacity=enter*(1-smooth((t-13.68)/.75));
-    box.style.transform=`perspective(1050px) translateY(${30-30*enter+down*root.clientHeight*.31}px) rotateY(${(1-enter)*-49}deg) scale(${.77+enter*.23-down*.45})`;
-    $('.hinge').style.transform='rotateX('+(118*(1-open))+'deg)';
-    $('.clasp').style.transform='rotateX('+(-146*smooth((t-5.33)/.46))+'deg)';
-    $('.shine').style.opacity=open*(1-.63*down);
-    const gather=smooth((t-14.22)/1.52);
-    cards.forEach((card,i)=>{
-      const p=(t-6.65-i*1.51)/1.51;
-      const stack=smooth((p-.74)/.26),rise=smooth(p/.38);
-      if(p<0){card.style.visibility='hidden';return}
-      card.style.visibility='visible';
-      const x=(i-2)*Math.min(9,root.clientWidth*.009)*stack;
-      const y=(1-rise)*root.clientHeight*.37-stack*root.clientHeight*.277;
-      const scale=.21+.79*rise-.74*stack;
-      card.style.opacity=clamp(p*11)*(1-smooth((t-15.43)/.43))*(1-stack*(1-gather)*.88);
-      card.style.transform=`translate(${x*(1-gather)}px,${y*(1-gather)}px) scale(${scale+gather*.39}) rotateX(${(1-rise)*58}deg) rotateZ(${([3,-4,2,-2,3][i]*(2-rise)+stack*(i-2)*9)*(1-gather)}deg)`;
-      card.style.zIndex=i+1;
-      card.firstChild.style.opacity=smooth((p-.07)/.32);
-    });
-    if(t>14.03){
-      line.innerHTML ||= '<em>Nisha — The Early Editions</em>Before 19 years of software updates. 😭😂';
-      root.classList.add('gathering');
-    }
-    if(t>=16.34)return album();
-    raf=requestAnimationFrame(frame);
+    [5,()=>sound(220,.8,.06,105,true)],[6,()=>sound(58,1.4,.025,123)],
+    [7.3,tick],[8.4,()=>sound(400,1.8,.095,1600,true)],
+    ...[10,10.72,11.44].map(t=>[t,()=>sound(820,.1,.026)]),
+    [12.16,()=>bell(440)],[24.8,()=>sound(280,.25,.046,690)],
+    [36.6,()=>sound(151,.38,.026,48)],[44.3,()=>bell(660)],[48,()=>bell(880)]];
+  const screen=$('.screenFilm'),house=$('.house'),palace=$('.palace'),machine=$('.machineFilm');
+  const reels=machine.querySelectorAll('i'),curtains=root.querySelectorAll('.curtainFilm');
+  const stage=$('.stageFilm'),bar=$('nav'),toggle=$('.toggle'),wide=$('.wide');
+  const startTimes=[14.35,18.65,22.95,28,32.3,38.1];
+  const titles=['The Beginning','The Birthday Tradition','Excuse Me?!','Birthday Girl, Again','The Little Model','Chapter 2019'];
+  const frames=[
+    [5.2,'The Lost Film','An old film has been discovered...'],
+    [7.35,'The Lost Film'],[10,'3...'],[10.72,'2...'],[11.44,'1...'],
+    [12.16,'THE EARLY YEARS','Starring Nisha.'],
+    ...startTimes.map((at,i)=>[at,i]),[36.6,'A few years later...'],
+    [42.4,'AND NOW...'],[43.5,'CHAPTER XIX','The story continues.'],
+    [45.65,'THE EARLY YEARS','Starring: Nisha\nYears in production: 19\nBirthday cakes consumed: Classified\nBirthday treat: Still pending. 😂'],
+    [49.2,'Happy Birthday, Nisha!','To be continued...\nChapter 19 begins.']
+  ].sort((a,b)=>a[0]-b[0]);
+  let t=0,prev=-1,current,paused=false,last=0,photo=-1,closing=false,exitTime=0,finished=false;
+  function enlarge(){
+    if(photo<0||closing)return;
+    setPaused(true);
+    dialog.append(images[photo]);dialog.showModal();
   }
-  on(document,'visibilitychange',()=>{
-    if(document.hidden){hiddenAt=performance.now();stopSounds();cancelAnimationFrame(raf)}
-    else if(stage==='intro'){start+=performance.now()-hiddenAt;raf=requestAnimationFrame(frame)}
-  });
-  function album(){
-    if(stage!=='intro')return;
-    stage='album';cancelAnimationFrame(raf);stopSounds();duck(false);
-    root.className='chapters readingAlbum';reader.hidden=false;
-    for(const item of [skip,box,line,$('.prints'),canvas])item.remove();
-    dial.hidden=true;
-    showPage(0);
-    $('.next').focus({preventScroll:true});
-  }
-  function enlarge(img){
-    dialog.append(img);dialog.showModal();
-    onClose=()=>{ $('.mountPhoto').append(img);$('.mountPhoto').focus({preventScroll:true}) };
-  }
-  let onClose;
-  on(dialog,'close',()=>onClose?.());
   on(dialog,'click',()=>dialog.close());
-  function showPage(n){
-    page=n;
-    book.querySelector('.leaf')?.remove();
-    book.classList.toggle('closed',!n);
-    $('.prev').disabled=n===0;
-    $('.next').disabled=n===7;
-    $('nav span').textContent=n===0?'Open album':n===7?'The End':n+'  /  6';
-    if(!n)return;
-    const leaf=document.createElement('div');leaf.className='leaf';
-    if(n===7){
-      leaf.innerHTML='<p>19 years of updates later...</p><p>And somehow, adulthood has arrived. 😭😂</p><button class="goHome">Okay, seriously. Back to the present.</button>';
-      leaf.lastChild.onclick=leave;
+  on(dialog,'close',()=>{
+    const mount=$('.stillFilm');
+    if(mount){mount.append(images[photo]);mount.focus({preventScroll:true})}
+  });
+  function display(frame){
+    screen.className='screenFilm';
+    screen.replaceChildren();
+    const [,title,sub]=frame;
+    if(typeof title==='number'){
+      photo=title;
+      screen.classList.toggle('jokeFilm',photo===2);
+      screen.classList.toggle('callbackFilm',photo===5);
+      screen.innerHTML='<button class="stillFilm" aria-label="Enlarge photograph"></button><div class="filmTitle"></div>';
+      const img=images[photo];img.style.opacity=1;
+      $('.stillFilm').append(img);$('.stillFilm').onclick=enlarge;
+      $('.filmTitle').textContent=titles[photo];
+      if(photo===2)screen.insertAdjacentHTML('beforeend',"<small>Excuse me, where's my birthday cake? 😭😂</small>");
+      if(!paused)paper();
     }else{
-      leaf.innerHTML='<small>The Early Chapters</small><button class="mountPhoto" aria-label="Enlarge photograph '+n+'"></button><i>Tap to enlarge</i>';
-      const img=images[n-1];img.style.opacity=1;
-      leaf.children[1].append(img);leaf.children[1].onclick=()=>enlarge(img);
+      photo=-1;
+      const heading=document.createElement('div');
+      heading.textContent=title;screen.append(heading);
+      if(/^\d/.test(title))heading.className='leader';
+      if(title==='CHAPTER XIX')screen.insertAdjacentHTML('beforeend','<strong>19</strong>');
+      if(sub){const s=document.createElement('small');s.textContent=sub;screen.append(s)}
     }
-    book.append(leaf);
   }
-  async function turn(to){
-    if(turning||stage!=='album'||dialog.open||to<0||to>7||to===page)return;
-    turning=true;paper();
-    const forward=to>page;
-    const old=book.cloneNode(false);
-    while(book.firstChild)old.append(book.firstChild);
-    book.append(old.querySelector('.albumTitle').cloneNode(true));
-    old.inert=true;old.setAttribute('aria-hidden','true');
-    old.classList.add('turningLeaf');reader.append(old);
-    showPage(to);
-    const moving=forward?old:book;
-    if(!forward)book.style.zIndex=3;
-    const frames=[{transform:'rotateY(0deg)',filter:'brightness(1)'},{transform:'rotateY(-47deg) skewY(2deg)',filter:'brightness(.83)',offset:.58},{transform:'rotateY(-93deg)',filter:'brightness(.55)'}];
-    if(!still)await moving.animate(frames,{duration:435,direction:forward?'normal':'reverse',easing:'ease-in-out'}).finished;
-    old.remove();book.style.zIndex='';turning=false;
+  function project(t){
+    const frame=frames.findLast(f=>f[0]<=t);
+    if(frame!==current){
+      current=frame;
+      if(frame)display(frame);else screen.replaceChildren();
+    }
+    const age=t-(frame?.[0]||0),next=frames.find(f=>f[0]>t);
+    const fade=still||paused?1:smooth(age/.26)*smooth(((next?.[0]||99)-t)/.24);
+    screen.style.opacity=fade*(still?1:.985+.015*Math.sin(t*49));
+    stage.style.setProperty('--splice',still?0:.7*(1-smooth(age/.6)));
+    stage.style.setProperty('--travel',age<.6?age*60+'px':'0px');
+    if(photo===2)$('.screenFilm small').style.opacity=paused?1:smooth((age-1.85)*3);
+    if(photo>=0&&!still){
+      const p=smooth(age/4.2),enter=1-smooth(age/.5);
+      $('.stillFilm').style.transform='translate('+[0,7,0,-6,0,0][photo]*enter+'%, '+[8,0,-6,0,5,0][photo]*enter+'%) scale('+(.955+.045*(photo%2?1-p:p))+')';
+    }
+    const leader=$('.leader');
+    if(leader)leader.style.background='conic-gradient(#dfb67144 '+age*500+'deg,transparent 0)';
+    const moving=smooth((t-7.95)/2.05);
+    house.style.transform='scale('+(still?1:1.13-.13*moving)+')';
+    machine.style.transform='scale('+(still?0:1-.81*moving)+')';
+    machine.style.opacity=(1-smooth((t-9.35)/.65))*smooth((t-4.9)/.85);
+    const travel=Math.max(0,Math.min(t,10)-5.8);
+    reels.forEach((r,i)=>r.style.rotate=(Math.min(1,travel)*travel*(i===2?-308:138))+'deg');
+    machine.lastChild.style.opacity=smooth((t-6.4)*4);
+    curtains.forEach(c=>c.style.transform='scaleX('+(1-smooth((t-8.2)/1.72))+')');
+    if(t<10){
+      say(t<5.2?'Destination: The Early Years':t<7.25?'An old film has been discovered...':t<8.98?'Previously, on Nisha...':'');
+      screen.style.opacity=t>8.55?smooth((t-8.55)*2):0;
+    }else say('');
+    bar.hidden=t<10;
+    skip.hidden=t>=49.2;
+    $('.prev').disabled=t<18.65;
+    $('.next').disabled=t>=38.1;
+    toggle.disabled=t>=51.5;
+    if(t>=51.5)setPaused(true);
   }
-  async function leave(){
-    if(stage!=='album'||turning)return;
-    stage='exit';duck(true);stopSounds();paper();
-    $('nav').hidden=true;
-    if(!still)await book.animate([{transform:'rotateY(0)'},{transform:'rotateY(-88deg)'}],{duration:350}).finished;
-    showPage(0);sound(153,.28,.067,48);
-    if(!still)await book.animate([{transform:'rotateY(-88deg)'},{transform:'rotateY(0)'},{opacity:0,transform:'translateY(-40px) scale(.7)'}],{duration:740}).finished;
-    reader.hidden=true;dial.hidden=false;root.append(canvas);size();
-    if(!still)root.classList.add('forwardFlash');
-    if(!still)await new Promise(resolve=>{
-      const t0=performance.now();
-      function forward(now){
-        const p=clamp((now-t0)/1590);
-        rotate(1660*p*p);dial.style.opacity=Math.sin(Math.PI*p);
-        dust(p*4,p,p*4);
-        if(p<1)requestAnimationFrame(forward);else resolve();
-      }
-      bell(659);tick();sound(330,1.3,.064,2100,true);requestAnimationFrame(forward);
-    });
-    stopSounds();abort.abort();end();
+  function audio(){
+    if(paused)return;
+    for(const [at,play] of cues)if(prev<at&&at<=t&&t-at<.32)play();
+    if(t>=6&&t<49.2&&!(t>=36.6&&t<38.1)&&!(t>=24.5&&t<26)){
+      if(Math.floor(t*12)!==Math.floor(prev*12))sound(980,.038,.019,390,true);
+      if(Math.floor(t*2)!==Math.floor(prev*2))sound(92,.52,.006,87);
+    }
   }
-  on($('.next'),'click',()=>turn(page+1));on($('.prev'),'click',()=>turn(page-1));
-  on(book,'click',()=>{if(!page)turn(1)});
-  let touch;
-  on(book,'touchstart',e=>touch=e.touches[0]);
-  on(book,'touchend',e=>{
-    if(!touch)return;
-    const dx=e.changedTouches[0].clientX-touch.clientX,dy=e.changedTouches[0].clientY-touch.clientY;
-    if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.25)turn(page+(dx<0?1:-1));
-    touch=null;
+  function render(){
+    audio();prev=t;
+    palace.style.opacity=smooth((t-4.6)/.86);
+    if(t<5.2){
+      canvas.style.opacity=1;bar.hidden=true;skip.hidden=false;
+      const jam=t>1&&t<1.68,reverse=clamp((t-1.65)/1.7);
+      const burst=jam?(t-1)*1.4:t>3.31&&t<4.18?(t-3.31)*1.13:0;
+      dust(t,burst,Math.min(t,1)-reverse*reverse*3.5);
+      dial.style.opacity=smooth(t*3)*(1-smooth((t-3.32)*1.55));
+      dial.style.transform='translateX('+(jam?Math.sin(t*85)*4:0)+'px) scale('+(.72+.28*smooth(t*2)+.18*burst)+')';
+      rotate(580*clamp(t)-1840*reverse**2);
+      say(t<1?'Returning to the present...':t<1.65?'Wait...':t<2.58?"That's the wrong direction.":t<3.63?'OH NO. WE WENT TOO FAR. 😭':'Destination: The Early Years');
+    }else{
+      dial.style.opacity=0;
+      dust(t,0,t*.045);canvas.style.opacity=t<10?.64:.14;
+      project(t);
+    }
+  }
+  function schedule(){
+    cancelAnimationFrame(raf);
+    if(!document.hidden&&!paused&&!finished)raf=requestAnimationFrame(frame);
+  }
+  function frame(now){
+    if(last&&now-last<(light?32:16))return schedule();
+    const dt=last?Math.min(.45,(now-last)/1000):0;last=now;
+    if(closing)leaveFrame(dt);
+    else{t=Math.min(51.5,t+dt);render()}
+    schedule();
+  }
+  function setPaused(value){
+    paused=value;last=0;
+    toggle.textContent=value?'Play':'Pause';
+    if(value){stopSounds();if(photo>=0)screen.style.opacity=1;if(photo===2&&$('.screenFilm small'))$('.screenFilm small').style.opacity=1;}
+    schedule();
+  }
+  function seek(at,hold=false){
+    if(closing)return;
+    stopSounds();prev=at-.01;t=at;setPaused(hold);render();
+  }
+  function step(direction){
+    const i=direction>0?startTimes.findIndex(at=>at>t):startTimes.findLastIndex(at=>at<(photo<0?t:startTimes[photo]));
+    if(i>=0)seek(startTimes[i]+(i===2?2.25:.54),paused);
+  }
+  function finish(){
+    if(finished)return;
+    finished=true;stopSounds();abort.abort();
+    if(document.fullscreenElement===root)document.exitFullscreen().catch(()=>{});
+    end();
+  }
+  function leaveFrame(dt){
+    const old=exitTime;exitTime+=dt;
+    const x=exitTime;
+    screen.style.opacity=1-smooth(x/.55);
+    const close=smooth(x/1.22);
+    curtains.forEach(c=>c.style.transform='scaleX('+close+')');
+    machine.style.opacity=close;
+    machine.style.transform='scale(.5)';
+    reels.forEach(r=>r.style.rotate=(360*(2*close-close*close))+'deg');
+    machine.lastChild.style.opacity=1-smooth((x-.68)*3);
+    palace.style.opacity=1-smooth((x-1)/.68);
+    canvas.style.opacity=.85;
+    const p=clamp((x-1.23)/1.59);
+    if(old<1.23&&x>=1.23){root.classList.add('forwardFlash');bell(659);tick();sound(330,1.3,.064,2100,true)}
+    rotate(1660*p*p);dial.style.opacity=Math.sin(Math.PI*p);
+    dust(x*4,clamp((x-.9)*1.4),x*4);
+    if(p>=1)finish();
+  }
+  on($('.goHome'),'click',()=>{
+    closing=true;bar.hidden=true;skip.hidden=false;stopSounds();setPaused(false);
+    if(still)return finish();
+    sound(1300,1.25,.065,250,true);sound(130,1,.024,44);
   });
+  on(toggle,'click',()=>setPaused(!paused));
+  on($('.prev'),'click',()=>step(-1));on($('.next'),'click',()=>step(1));
+  on($('.replay'),'click',()=>seek(4.82));
+  on(skip,'click',()=>closing?finish():t<14.35?seek(14.9):seek(51.5,true));
+  wide.hidden=!document.fullscreenEnabled;
+  on(wide,'click',async()=>{
+    try{if(document.fullscreenElement)await document.exitFullscreen();else await root.requestFullscreen()}
+    catch{wide.hidden=true}
+  });
+  on(document,'fullscreenchange',()=>wide.textContent=document.fullscreenElement?'Exit fullscreen':'Fullscreen');
   on(window,'keydown',e=>{
-    if(dialog.open||stage!=='album')return;
-    if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();turn(page+(e.key==='ArrowRight'?1:-1))}
+    if(dialog.open||closing||t<10)return;
+    if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();step(e.key==='ArrowRight'?1:-1)}
+    if(e.code==='Space'&&!(e.target instanceof HTMLButtonElement)&&!toggle.disabled){e.preventDefault();setPaused(!paused)}
   });
-  skip.onclick=album;
-  try{await ready}catch{stopSounds();abort.abort();return}
-  start=performance.now();
-  if(still)album();else if(stage==='intro')raf=requestAnimationFrame(frame);
+  on(document,'visibilitychange',()=>{last=0;if(document.hidden)stopSounds();schedule()});
+  try{await ready}catch{finish();return done}
+  seek(still?14.9:0,still);
   return done;
 };

@@ -129,3 +129,20 @@
 }
 @media(max-width:560px){.time19{padding-top:52px}.missing19{max-width:85vw}.found19{margin-bottom:9vh;max-width:90vw}.return2026{margin-bottom:2vh}.print19{width:min(79vw,43dvh,340px)}}
 @media(prefers-reduced-motion:reduce){.time19 *{animation:none!important}.time19 .complete{display:block}.complete .snapshot19,.complete .snapshot19 figcaption{opacity:1}}
+
+/* Letter only. The full text holds its final line breaks as the ink dries. */
+.night .desk:has(.reading){width:min(755px,100%)}
+.night .letter.reading{padding:clamp(18px,3.5vh,38px) clamp(18px,4vw,54px);border:4px double #bc9556}
+.night .reading :is(h2,.prose){animation:none}
+.night .reading .prose{font-size:clamp(16px,min(2.68dvh,4.65vw),23px);line-height:1.32;margin:.7em auto 0}
+.night .reading .prose p{margin-bottom:.56em;text-wrap:pretty}
+.night .reading .engraving{height:clamp(18px,3.2vh,32px);object-fit:contain;margin:0 auto 9px}
+.night .reading + button{animation:none;background:#16172dd9;border:1px solid #dfb772;box-shadow:0 4px 22px #04021385;border-radius:26px}
+.night .reading + button[hidden]{display:none}
+@media(prefers-reduced-motion:no-preference){
+.night [data-do=letter]:not(.breaking){animation:driftMail 1.9s ease-out both}
+.night .breaking .mail .insert{animation-duration:1.45s}
+.night .breaking .rightwax{animation:rightSeal .45s forwards}
+@keyframes rightSeal{to{transform:translate(48px,48px) rotate(25deg);opacity:0}}
+@keyframes driftMail{from{opacity:0;transform:perspective(800px) translateZ(-320px) rotateX(26deg) rotate(-7deg)}}
+}

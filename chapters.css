@@ -13,53 +13,79 @@
 .chapters>*{grid-area:1/1}
 .chapters canvas{position:absolute;inset:0;pointer-events:none;filter:drop-shadow(0 0 4px #ffb440)}
 .chapters .clock19{opacity:1;transform:none;width:min(52dvh,70vw,460px)}
-.mechanism,.coffer{opacity:0;translate:0 -5dvh}
+.mechanism{opacity:0;translate:0 -5dvh}
 .gearDisk{position:absolute;top:49%;translate:-50% -50%;width:9.6%;aspect-ratio:1;border-radius:50%;background:url(scenes/finale/time-clock.webp) no-repeat;background-size:1041.67% auto;rotate:var(--drive);box-shadow:inset 0 0 4px #64360c}
 .gearDisk:last-child{rotate:calc(0deg - var(--drive))}
 .forwardFlash:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle,#fff6cf,#ffb13238);animation:archiveFlash 1.59s both}
 @keyframes archiveFlash{0%,69%,100%{opacity:0}84%{opacity:.64}}
 .chapters .skipTime19{z-index:15}
 .archiveLine{position:absolute;top:76%;width:min(95%,650px);text-wrap:balance;text-shadow:0 2px 9px #010211,0 0 24px #000}
-.archiveLine em{display:block;color:#ffda8e;font-size:1.17em;margin-bottom:.25em}
-.coffer{width:min(83vw,76dvh,680px);aspect-ratio:1.5;position:relative;transform-style:preserve-3d;perspective:1100px}
-.coffer>*{position:absolute;inset:0}
-.inside,.hinge i,.faceplate,.clasp{background:url(scenes/finale/chest.webp) center/100% 100% no-repeat}
-.inside{clip-path:inset(45.5% 0 0);filter:drop-shadow(0 13px 12px #0009)}
-.hinge{transform-origin:50% 46%;transform-style:preserve-3d}
-.hinge i,.hinge b{position:absolute;backface-visibility:hidden}
-.hinge i{inset:0;clip-path:inset(0 0 54% 0)}
-.hinge b{inset:0 8% 54%;transform:rotateX(180deg);background:url(scenes/finale/chest.webp) center top/121% 218%;box-shadow:0 4px 0 #966331;border-radius:5%}
-.faceplate{clip-path:inset(67% 0 0)}
-.clasp{clip-path:inset(67.3% 45.5% 18.5%);transform-origin:50% 68%;filter:brightness(1.5)}
-.shine{background:radial-gradient(ellipse at 50% 64%,#fff6bd 0,#ffce6a8a 12%,transparent 56%);mix-blend-mode:screen;opacity:0}
-.prints{display:grid;place-items:center;perspective:1000px;translate:0 -6dvh;pointer-events:none}
-.archivePrint{position:relative;grid-area:1/1;visibility:hidden;padding:1.25vmin 1.25vmin 3.3vmin;background:var(--grain),#fff6dd;box-shadow:0 2px #b9996a,0 10px 30px #01041188,0 0 17px #fcd27945}
-.archivePrint img{height:50dvh;width:auto;max-width:68vw;object-fit:contain;display:block}
-.reader{position:relative;perspective:1300px;display:grid;justify-items:center;gap:18px;margin-top:32px;--book:min(87vw,calc((100dvh - 152px)*.79),510px);animation:albumIn .64s both}
-@keyframes albumIn{from{opacity:0;transform:translateY(7%) rotateY(-32deg) scale(.74)}}
-.binding{width:var(--book);aspect-ratio:.79;transform-origin:5% 50%;position:relative;background:url(scenes/finale/binding.webp) center/100% 100% no-repeat;touch-action:pan-y;filter:drop-shadow(0 20px 24px #030416b0);container-type:inline-size}
-.turningLeaf{position:absolute;inset:0 auto auto 0;z-index:2;pointer-events:none}
-.albumTitle{position:absolute;inset:40% 10% 14% 15%;display:grid;place-items:center;font:italic 10cqw/1.04 Georgia;color:#ffdd91;text-shadow:0 2px 0 #311003,0 -1px #ffe3a377;cursor:pointer}
-.leaf{position:absolute;inset:3% 4% 3% 10%;color:#57301d;background:var(--grain),linear-gradient(90deg,#a48050,#ead6aa 5%,#fff5db 15%,#fcf1d2 92%,#e3c695);box-shadow:1px 1px #92734d,3px 3px #f7ebc7,4px 5px #b49161,5px 6px #f7ebc7,0 6px 12px #160b04ac;outline:3px double #b89254;outline-offset:-2.4cqw;text-shadow:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2cqw;padding:6cqw 5cqw;font:6cqw/1.2 Kalam,LetterEmoji,serif;text-wrap:balance}
-.leaf p{margin:.3em 0}
-.leaf small{font:small-caps 5cqw Georgia;letter-spacing:.055em}
-.leaf i{font:italic max(12px,3.5cqw) Georgia;color:#77532e}
-.chapters .mountPhoto{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;border:none;background:none;box-shadow:none;padding:0;cursor:zoom-in;overflow:hidden}
-.mountPhoto img{display:block;max-height:100%;max-width:100%;width:auto;height:auto;object-fit:contain;box-shadow:0 2px 7px #37170d77}
-.reader nav{display:flex;align-items:center;justify-content:center;gap:14px;font:italic 18px Georgia}
-.chapters nav button,.chapters .dismiss,.chapters .goHome{background:#13121ef0;border:1px solid #dfb86d;color:#ffeac1;box-shadow:0 2px 9px #0005;cursor:pointer}
-.chapters nav button{border-radius:50%;font:28px Georgia;width:46px;padding:0}
-.reader nav button:disabled{opacity:.35}
-.reader nav span{min-width:104px}
-.chapters .goHome{background:#65391b;color:#fff4c7;font-size:clamp(14px,4.2cqw,20px)}
-.chapters dialog[open]{display:grid;position:fixed;inset:0;max-width:none;max-height:none;width:100%;height:100dvh;margin:0;border:0;padding:12px;grid-template-rows:48px minmax(0,1fr);gap:12px;align-items:center;justify-items:center;background:#070710f7}
-.chapters dialog img{object-fit:contain;width:100%;height:100%;min-height:0;cursor:zoom-out}
-.chapters .dismiss{justify-self:end}
-@media(max-height:540px) and (orientation:landscape){
- .reader{margin:0;--book:min(55vw,68dvh);grid-template-columns:auto auto;gap:14px}
- .reader nav{flex-direction:column}
- .archiveLine{font-size:17px;top:75%}
- .leaf{font-size:5.2cqw}
- .chapters .goHome{font-size:13px;padding:5px}
+.chapters .palace,.chapters .house,.chapters .stageFilm,.chapters .screenFilm,.chapters .screenFilm:after{position:absolute;inset:0}
+.palace{overflow:hidden;background:#090505;opacity:0}
+.house{background:url(scenes/finale/palace.webp) center/100% 100%;transform-origin:center 46%}
+.chapters .stageFilm{inset:14% 18% 21%;isolation:isolate;overflow:hidden;box-shadow:0 0 38px #000;background:#0d0807}
+.chapters .screenFilm{display:grid;place-items:center;align-content:center;gap:1.3dvh;box-shadow:inset 0 0 65px #050000;background:radial-gradient(ellipse,#53341d70,#0d0707);font:clamp(20px,4vmin,45px)/1.22 Chapter,Georgia,LetterEmoji,serif;color:#ffd892;white-space:pre-line;text-shadow:0 0 16px #ffb24560;padding:1rem}
+.chapters .screenFilm:after{content:"";background:var(--grain);pointer-events:none;opacity:.36}
+.chapters .screenFilm small{font:italic clamp(16px,2.8vmin,28px)/1.45 Georgia,LetterEmoji,serif;color:#fff2d7}
+.chapters .screenFilm strong{font-size:2em;font-weight:400;letter-spacing:.06em}
+.chapters .screenFilm .leader{width:30vmin;aspect-ratio:1;border-radius:50%;border:6px double #ffe3a7;display:grid;place-items:center;font:17vmin Georgia}
+.chapters button.stillFilm{background:none;border:none;box-shadow:none;min-height:0;padding:0;cursor:zoom-in}
+.stillFilm img{display:block;width:auto;height:auto;max-width:53vw;max-height:46dvh;border:2px solid #c08a44;outline:1px solid #ffe2a9;outline-offset:4px;box-shadow:0 0 36px #daa65c40,0 10px 15px black}
+.screenFilm.jokeFilm img{max-height:38dvh}
+.screenFilm.callbackFilm img{border:6px double #ecc781;padding:5px}
+.chapters .filmTitle{font:clamp(19px,3.7vmin,38px)/1.15 Kalam,serif;color:#ffebb9;margin-top:5px}
+.chapters .curtainFilm{position:absolute;inset:0 49.8% 0 0;background:url(scenes/finale/damask.webp) center/100% 100%;transform-origin:left;pointer-events:none;box-shadow:4px 0 18px #000}
+.chapters .curtainFilm.second{inset:0 0 0 49.8%;transform-origin:right}
+.machineFilm{position:absolute;left:5%;bottom:6%;width:min(57dvh,50vw);aspect-ratio:1;background:url(scenes/finale/projector.webp) center/contain;transform-origin:bottom left;filter:drop-shadow(0 14px 16px black);pointer-events:none}
+.machineFilm i{position:absolute;border-radius:50%;background:inherit;background-size:244%;width:41%;aspect-ratio:1;top:1.6%;left:3.1%;background-position:5.25% 2.7%;background-color:#120b09}
+.machineFilm i+i{left:54.35%;top:1%;background-position:92.12% 1.69%}
+.machineFilm i+i+i{left:35.8%;top:56.6%;width:14%;background-size:714.28%;background-position:41.63% 65.81%}
+.machineFilm b{position:absolute;top:62%;left:97%;height:75%;width:140%;transform:translateY(-50%) rotate(-14deg);transform-origin:left center;clip-path:polygon(0 44%,100% 0,100% 100%,0 56%);background:linear-gradient(90deg,#fff8d3,#fff1ae40 35%,transparent)}
+.chapters .cinemaBar{position:absolute;inset:auto 0 0;min-height:14dvh;display:flex;justify-content:center;align-content:center;align-items:center;gap:5px;flex-wrap:wrap;padding:6px 5px max(6px,env(safe-area-inset-bottom));background:#0e0505cf}
+.chapters .cinemaBar button,.chapters dialog button{border:1px solid #dec18a69;box-shadow:none;border-radius:30px;color:#ffe4b1;font:clamp(13px,1.8vmin,18px) Georgia;padding:8px 14px;background:#140a08db;min-height:40px}
+.chapters .cinemaBar button:hover{background:#552923}
+.chapters .cinemaBar button:disabled{opacity:.48}
+.chapters dialog{margin:auto;border:0;padding:0;background:none;overflow:visible;max-width:96vw;max-height:99dvh}
+.chapters dialog::backdrop{background:#080406f5}
+.chapters dialog img{display:block;max-width:94vw;max-height:86dvh;max-height:calc(97dvh - 56px);margin:auto}
+.chapters dialog button{display:block;margin:8px auto}
+.chapters .archiveLine{pointer-events:none;z-index:3}
+.chapters canvas{z-index:2}
+@media(max-aspect-ratio:1/1){
+ .chapters .stageFilm{inset:14% 10% 22%}
+ .chapters .house{left:-11%;right:-11%}
+ .stillFilm img{max-width:67vw;max-height:43dvh}
+ .screenFilm.jokeFilm img{max-height:34dvh}
+ .chapters .cinemaBar{min-height:18dvh}
+ .chapters .cinemaBar button{padding:6px 10px}
+ .machineFilm{width:min(75vw,46dvh);bottom:29%}
 }
-@media(prefers-reduced-motion:reduce){.reader{animation:none}}
+@media(max-height:520px){
+ .chapters .cinemaBar button{padding:4px 7px;min-height:32px;font-size:12px}
+ .chapters .screenFilm{font-size:17px;padding:3px;gap:3px}
+ .chapters .screenFilm small{font-size:14px}
+ .screenFilm.jokeFilm img{max-height:32dvh}
+ .chapters .filmTitle{font-size:16px}
+}
+.chapters .house{will-change:transform}
+.chapters canvas{filter:none}
+.chapters .screenFilm{will-change:opacity}
+.chapters .screenFilm:not(:has(.stillFilm,.leader)):before{content:"";width:min(42vw,260px);height:4.6dvh;background:url(scenes/filigree.svg) center/contain no-repeat;filter:brightness(1.65)}
+.chapters .screenFilm:not(:has(.stillFilm,.leader))>div{font-size:1.24em}
+.chapters .stageFilm:after{content:"";position:absolute;pointer-events:none;inset:0 2%;border-inline:7px dashed #dbb471;opacity:var(--splice,0);transform:translateY(var(--travel,0))}
+.chapters .cinemaBar button{font-size:clamp(14px,2vmin,18px)}
+.chapters:fullscreen .filmSound{display:block}
+.chapters .filmSound{display:none;position:absolute;top:10px;left:10px;background:#100909;z-index:4}
+@media(max-aspect-ratio:1/1){
+ .chapters .house{inset:0;background-image:url(scenes/finale/palace-tall.webp)}
+ .chapters .stageFilm{inset:16% 10% 29%}
+ .stillFilm img{max-height:40dvh}
+ .screenFilm.jokeFilm img{max-height:31dvh}
+ .chapters .cinemaBar{min-height:20dvh}
+ .chapters .screenFilm{padding:8px}
+ .chapters .screenFilm small{font-size:clamp(14px,4vw,20px)}
+}
+@media(max-height:520px){
+ .chapters .cinemaBar button{font-size:12px}
+ .chapters .screenFilm:not(:has(.stillFilm,.leader))>div{font-size:1em}
+}

@@ -7,6 +7,10 @@ I hope this year brings you lots of happiness and all the things you've been wis
 
 Keep smiling, take care of yourself and enjoy your dayyy!!
 
+Btw, where's my birthday treat?? 👀
+
+Don't worry, UPI is also accepted..... I'm very flexible. 😭😂
+
 And hopefully this stupid website made you laugh at least once.....😭😂
 
 Once again, Happyyyy Birthdayyyy!! :)`,
@@ -100,12 +104,12 @@ const adventure=(()=>{
     }
     beat++;musicTimer=setTimeout(music,finished?1380:1880);
   }
-  function rustle(){
+  function rustle(gain=.105){
     if(!enabled||!ctx)return;
     const n=Math.floor(ctx.sampleRate*.34),buf=ctx.createBuffer(1,n,ctx.sampleRate),data=buf.getChannelData(0);
     for(let i=0;i<n;i++)data[i]=(Math.random()-.5)*Math.sin(Math.PI*i/n)*(.5+.5*Math.sin(i*.003));
     const src=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),g=ctx.createGain();
-    filter.type='bandpass';filter.frequency.value=1650;g.gain.value=.105;src.buffer=buf;src.connect(filter).connect(g).connect(output);src.start();
+    filter.type='bandpass';filter.frequency.value=1650;g.gain.value=gain;src.buffer=buf;src.connect(filter).connect(g).connect(output);src.start();
   }
   function lake(){
     const air=$('.air'),c=document.createElement('canvas'),g=c.getContext('2d'),bg=new Image(),lamp=new Image();
@@ -230,16 +234,52 @@ const adventure=(()=>{
     portrait=/^[a-f0-9]{32}$/.test(key19)?loadPortrait(key19):null;
     const archiveKey=new URLSearchParams(location.hash.slice(1)).get('album');
     if(portrait&&/^[a-f0-9]{32}$/.test(archiveKey)){
-      preload('finale/chest finale/binding');
+      preload('finale/projector finale/damask '+(innerHeight>=innerWidth?'finale/palace-tall':'finale/palace'));
       albumReady=loadAlbum(archiveKey);
     }
     if(portrait){for(const asset of ['time-clock','time-camera']){const image=new Image();image.src=`scenes/finale/${asset}.webp`}}
     b.disabled=true;b.classList.add('breaking');burst(b);key();note(240,.11,'triangle',0,62);
-    await wait(320);rustle();await wait(830);rustle();chime();
-    show('<article class="letter reading">'+flourish+'<h2></h2><div class="prose"></div></article>'+button(portrait?'snapshot':'question','Continue'));
+    const jump=document.createElement('button');
+    jump.className='skipTime19';jump.textContent='Skip Animation';desk.append(jump);
+    let fast=reduced.matches;
+    if(!fast)await new Promise(resolve=>{
+      const fold=setTimeout(rustle,450),finish=setTimeout(resolve,1900);
+      jump.onclick=()=>{fast=true;clearTimeout(fold);clearTimeout(finish);resolve()};
+    });
+    rustle();chime();
+    show('<article class="letter reading">'+flourish+'<h2></h2><div class="prose"></div></article>'+button(portrait?'snapshot':'question',"Wait... there's a little more."));
     $('.reading h2').textContent=birthdayContent.title;
     for(const paragraph of birthdayContent.message.split(/\r?\n\s*\r?\n/)){
       const p=document.createElement('p');p.textContent=paragraph;$('.prose').append(p);
+    }
+    const letter=$('.reading'),next=letter.nextElementSibling;
+    if(fast){letter.getAnimations({subtree:true}).forEach(a=>a.finish());return}
+    next.hidden=true;
+    jump.textContent='Skip writing';desk.append(jump);
+    const strokes=[];
+    let delay=860,finishedInk=false;
+    for(const el of letter.querySelectorAll('h2,p')){
+      const text=el.textContent;
+      el.textContent='';
+      for(const ch of text){
+        const span=document.createElement('span');
+        span.textContent=ch;el.append(span);
+        strokes.push(span.animate([{opacity:0,color:'#b38346'},{opacity:1,color:'#252342'}],{delay,duration:160,fill:'both'}));
+        delay+=20;
+      }
+      delay+=165;
+    }
+    function finishInk(){
+      if(finishedInk)return;
+      finishedInk=true;letter.getAnimations().forEach(a=>a.finish());jump.remove();next.hidden=false;
+      for(const a of strokes)a.cancel();
+      for(const el of letter.querySelectorAll('h2,p'))el.textContent=el.textContent;
+    }
+    jump.onclick=finishInk;
+    strokes.at(-1).finished.then(finishInk,()=>{});
+    for(const p of letter.querySelectorAll('p')){
+      const first=p.firstChild.getAnimations()[0];
+      first.finished.then(()=>{if(!finishedInk)rustle(.021)},()=>{});
     }
   }
   let timeTravel=null;
@@ -299,7 +339,7 @@ const adventure=(()=>{
     const frame=root.querySelector('.frame19');
     if(!frame.contains(run.photo))frame.append(run.photo);
     root.querySelector('.skipTime19')?.remove();
-    root.insertAdjacentHTML('beforeend',button('leavePhoto','Back to 2026','return2026'));
+    root.insertAdjacentHTML('beforeend',button('leavePhoto','Back to the Present','return2026'));
     duck(false);music();
   }
   async function snapshot(b){
