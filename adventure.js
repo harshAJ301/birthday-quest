@@ -211,7 +211,7 @@ const adventure=(()=>{
     const timeout=setTimeout(()=>controller.abort(),18000);
     try{
       const key=await crypto.subtle.importKey('raw',Uint8Array.from(token.match(/../g),s=>parseInt(s,16)),'AES-GCM',false,['decrypt']);
-      const parts=await Promise.all([0,1,2,3,4].map(async i=>{
+      const parts=await Promise.all([0,1,5,2,6,3,7,8,4].map(async i=>{
         const res=await fetch('scenes/finale/leaf-'+i+'.bin',{signal:controller.signal,credentials:'omit',referrerPolicy:'no-referrer'});
         if(!res.ok)throw Error('Archive unavailable');
         const bytes=new Uint8Array(await res.arrayBuffer());
