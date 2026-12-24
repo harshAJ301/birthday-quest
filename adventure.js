@@ -238,7 +238,7 @@ const adventure=(()=>{
       try{await photo.decode();return photo}finally{URL.revokeObjectURL(photo.src)}
     }catch{return null}finally{clearTimeout(timeout)}
   }
-  async function letter(b){
+  function loadFilmAssets(){
     const key19=new URLSearchParams(location.hash.slice(1)).get('photo');
     portrait=/^[a-f0-9]{32}$/.test(key19)?loadPortrait(key19):null;
     const archiveKey=new URLSearchParams(location.hash.slice(1)).get('album');
@@ -249,6 +249,27 @@ const adventure=(()=>{
         .then(r=>r.arrayBuffer()).then(bytes=>ctx.decodeAudioData(bytes)).catch(()=>null);
     }
     if(portrait){for(const asset of ['time-clock','time-camera']){const image=new Image();image.src=`scenes/finale/${asset}.webp`}}
+  }
+  async function directFilm(){
+    verdict();
+    show('<h1 class="deliveryTitle" role="status">The Lost Film</h1>');
+    loadFilmAssets();
+    const [photo,prints]=await Promise.all([portrait,albumReady]);
+    portrait=null;
+    if(!photo||!prints||!window.openEarlyChapters){
+      show('<p class="deliveryTitle">Unable to open the film. Check the private link and reload.</p>');
+      return;
+    }
+    scene.classList.add('timeTravel19');
+    show(timeMarkup());
+    const root=$('.time19');
+    root.className='time19 complete';
+    root.querySelector('.snapshot19').style.visibility='hidden';
+    timeTravel={root,photo,timers:new Set(),finished:true};
+    await leavePhoto(root);
+  }
+  async function letter(b){
+    loadFilmAssets();
     b.disabled=true;b.classList.add('breaking');burst(b);key();note(240,.11,'triangle',0,62);
     const fast=reduced.matches;
     if(!fast){await wait(450);rustle();await wait(1450)}
@@ -515,5 +536,5 @@ const adventure=(()=>{
     openFactory(app);
   }
   const actions={letter,snapshot,leavePhoto,vote,send,release,question,feedback,bake,sound:b=>{unlock();setSound(!enabled);key()}};
-  return {court,verdict,duck,preload,toggle:actions.sound,get sound(){return enabled},set sound(v){setSound(v)},unlock,get output(){return output},get audio(){return ctx}};
+  return {court,verdict,directFilm,duck,preload,toggle:actions.sound,get sound(){return enabled},set sound(v){setSound(v)},unlock,get output(){return output},get audio(){return ctx}};
 })();

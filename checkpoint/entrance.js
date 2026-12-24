@@ -4,7 +4,8 @@
   const album = fragment.get("album");
   const shared = /^[a-f0-9]{32}$/.test(portrait) ? "#photo=" + portrait +
     (/^[a-f0-9]{32}$/.test(album) ? "&album=" + album : "") : "";
-  const live = "https://harshaj301.github.io/birthday-quest/" + shared;
+  const film = fragment.has("film") && shared.includes("&album=");
+  const live = "https://harshaj301.github.io/birthday-quest/" + (film ? "?v=cinema19" : "") + shared + (film ? "&film" : "");
   const mobile =
     (matchMedia("(pointer:coarse)").matches && !/Windows|CrOS/i.test(navigator.userAgent)) ||
     navigator.userAgentData?.mobile ||
@@ -215,6 +216,7 @@
       events.abort();
       document.body.classList.remove("atVault");
       app.replaceChildren();
+      if (film) return adventure.directFilm();
       if (fragment.has("after-certificate")) {
         history.replaceState(history.state, "", location.pathname + location.search + shared);
         app.inert = true;
