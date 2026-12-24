@@ -21,7 +21,7 @@ window.kitchenCoach = function(play,images,reduced){
       collect:camera?'Pinch a topping. Release over the basket.':'Slide the basket under three toppings.',
       decorate:camera?'Pinch, move onto the cake, then release.':'Drag each topping onto the cake. Drag again to move it.',
       confirm:camera?'Point at Complete Decoration for one second.':select+' Complete Decoration when ready.',
-      blow:camera?'Wave an open palm across the flames.':select+' Blow Out Candles to make a wish.',
+      blow:(touch?'Tap':'Click')+' Use Microphone, allow access, then blow gently.',
       cut:camera?'Pinch at START and swipe straight down.':'Drag straight down from START in one swipe.'
     }[key];
     panel.hidden=false;paint(start);
@@ -66,11 +66,23 @@ window.kitchenCoach = function(play,images,reduced){
       label('START',100,29,77,false);
       g.strokeStyle='#86fff3';g.save();g.setLineDash([5,4]);g.beginPath();g.moveTo(177,26);g.lineTo(177,137);g.stroke();g.restore();
       hand(177,26+102*move,camera&&t>.65&&t<2.6?1:0)
-    }else if(lesson==='blow'&&camera){
-      for(let j=0;j<3;j++){icon('candle',140+40*j,97,75);if(t<1.4+j*.22)icon('flame',140+40*j,55,31)}
-      hand(56+248*glide(1.17,1.8),13,2)
+    }else if(lesson==='blow'){
+      label('Use Microphone',98,37,154,t>.9);
+      if(t<1.55)hand(42+56*glide(.1,.9),85-42*glide(.1,.9)+125*glide(1,1.55));
+      for(let j=0;j<3;j++){
+        const x=221+44*j,wind=glide(1.8+j*.15,2.42+j*.15);
+        icon('candle',x,101,77);
+        if(wind<1)icon('flame',x+11*wind,58+7*wind,32*(1-wind))
+      }
+      if(t>1.45){
+        g.strokeStyle='#bcfff4';g.lineWidth=2;
+        for(let i=0;i<3;i++){
+          const x=56+((t-1.45)*140+i*53)%168,y=65+i*12;
+          g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+24,y-8,x+50,y-4);g.stroke()
+        }
+      }
     }else{
-      const title={shape:'Round',frosting:'Lavender',select:'Round',blow:'Blow Out Candles',confirm:'Complete Decoration'}[lesson];
+      const title={shape:'Round',frosting:'Lavender',select:'Round',confirm:'Complete Decoration'}[lesson];
       label(title,180,33,lesson==='shape'||lesson==='frosting'||lesson==='select'?112:216,t>1.97);
       hand(87+93*glide(.15,.95)+50*away,80-43*glide(.15,.95)+45*away);
       if(camera){g.strokeStyle='#c1ff66';g.lineWidth=2;arc(180,37,15,-1.57,-1.57+6.28*glide(.95,1.95))}
