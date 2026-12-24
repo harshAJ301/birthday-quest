@@ -438,18 +438,19 @@ const adventure=(()=>{
       <textarea id="complaints" rows="3" placeholder="Write a note (optional)" autocomplete="off" spellcheck="false"></textarea>
       <div class="answerLine"></div>
       <p id="sharingNotice">Your answers and submitted feedback will be shared with the developer.</p>
+      <label style="font:15px/1.4 Georgia,serif"><input type="checkbox" id="shareActions" autocomplete="off"> Also share my button and game history, including film controls.</label>
       <div role="status" class="delivery"></div>
       <button data-do="send" aria-describedby="sharingNotice">Submit Feedback</button></article>`);
     $('.answerLine').textContent=selected||'No answer selected';
   }
   async function send(){
     if(busy||accepted||finished)return;
-    const payload=responses19.payload(responses19.summary(selected),$('textarea').value);
+    const payload=responses19.payload(responses19.summary(selected),$('textarea').value,$('#shareActions').checked);
     busy=true;
     const id=++epoch,controller=request=new AbortController();
     const timer=setTimeout(()=>controller.abort(),12000);
     const status=$('.delivery'),submit=$('[data-do=send]');
-    const fields=scene.querySelectorAll('.responseForm textarea,.responseForm button');
+    const fields=scene.querySelectorAll('.responseForm textarea,.responseForm input,.responseForm button');
     fields.forEach(x=>x.disabled=true);
     status.textContent='Sending your response…';
     try{
@@ -469,6 +470,7 @@ const adventure=(()=>{
     }finally{clearTimeout(timer);if(request===controller)request=null}
     if(epoch!==id)return;
     accepted=true;busy=false;
+    responses19.submitted();
     status.textContent='Feedback submitted. Thank you!';
     await wait(1500);
     if(epoch===id)leaveReview();

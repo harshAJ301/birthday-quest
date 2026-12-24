@@ -158,6 +158,7 @@ window.openEarlyChapters = async function({root,photos,original,ctx,output,score
   }
   on(dialog,'click',()=>dialog.close());
   on(dialog,'close',()=>{
+    responses19.film('Close enlarged photograph');
     const mount=$('.stillFilm');
     if(mount){mount.append(images[photo]);mount.focus({preventScroll:true})}
   });
@@ -322,8 +323,8 @@ window.openEarlyChapters = async function({root,photos,original,ctx,output,score
   on(document,'fullscreenchange',()=>wide.textContent=document.fullscreenElement?'Exit fullscreen':'Fullscreen');
   on(window,'keydown',e=>{
     if(dialog.open||closing||t<10)return;
-    if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();step(e.key==='ArrowRight'?1:-1)}
-    if(e.code==='Space'&&!(e.target instanceof HTMLButtonElement)&&!toggle.disabled){e.preventDefault();setPaused(!paused)}
+    if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();$(e.key==='ArrowRight'?'.next':'.prev').click()}
+    if(e.code==='Space'&&!(e.target instanceof HTMLButtonElement)&&!toggle.disabled){e.preventDefault();toggle.click()}
   });
   on(document,'visibilitychange',()=>{last=0;if(document.hidden)stopSounds();schedule()});
   try{await ready}catch{finish();return done}

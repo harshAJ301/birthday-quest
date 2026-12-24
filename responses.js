@@ -1,6 +1,48 @@
-// Only these game summaries enter the report. Keep them in this page's memory.
+// Page-local only. No input values, URLs, media or pointer data in the action log.
 const responses19 = (() => {
   const answers = [], rounds = [];
+  const actions = [];
+  let recording=true;
+  function record(section,label){
+    if(!recording || !label)return;
+    const text=section+' — '+label;
+    const last=actions.at(-1);
+    if(last?.text===text)last.count++;
+    else actions.push({text,count:1});
+  }
+  function film(label){
+    const title=document.querySelector('.chapters .filmTitle')?.textContent;
+    record('The Lost Film',label+(title?' · '+title:''));
+  }
+  const areas=[
+    ['.recommend','Mobile recommendation'],['.chapter,#entrySound,.breakSeal','Invitation'],
+    ['#supervisor','Assistant'],['.court','Birthday Court'],['.front.award','Certificate'],
+    ['.factory-screen,.front','Bakery'],['.almostEnd','Fake ending'],
+    ['.time19,.return2026','2019 reveal'],['.responseForm','Feedback'],
+    ['.ballot','Birthday Verdict'],['.night','Birthday letter'],['.theatre19','Cat performance']
+  ];
+  // Capture before handlers replace the scene or build the submission.
+  document.addEventListener('click',event=>{
+    const b=event.target.closest?.('button,#supervisor summary');
+    if(!recording||!b||b.disabled||b.closest('[inert]'))return;
+    let label=b.getAttribute('aria-label')||b.textContent.trim().replace(/\s+/g,' ');
+    if(b.closest('.chapters')){
+      if(!b.closest('dialog'))film(label);
+      return;
+    }
+    const area=areas.find(([selector])=>b.closest(selector));
+    if(!area)return;
+    if(b.closest('.quip'))label='Dismiss comment';
+    if(b.dataset.do==='letter')label='Open envelope';
+    if(b.dataset.do==='vote')label=(b.ariaPressed==='true'?'Deselect ':'Select ')+label;
+    if(b.dataset.do==='bake')label="Fine. Let's Make a Cake.";
+    if(b.matches('.sound,.volume,.volume19,.endVolume,#entrySound'))label='Toggle sound (was '+label+')';
+    record(area[1],label);
+  },true);
+  document.addEventListener('change',({target})=>{
+    if(target.matches('#supervisor input[type=checkbox]'))
+      record('Assistant',target.parentElement.textContent.trim()+' '+(target.checked?'on':'off'));
+  });
   let result = 'Pending';
   function round() {
     const game = { controls:new Set(), stages:new Set(), lighting:new Set(),
@@ -28,17 +70,22 @@ const responses19 = (() => {
     });
     return report.concat('', 'Birthday Verdict','Selected answer: '+(verdict || 'Skipped')).join('\n');
   }
-  function payload(answer, note) {
+  function payload(answer, note, shareActions=false) {
     const written = note.length > 0;
     const time = new Date().toLocaleString('en-IN',{timeZone:'Asia/Kolkata',dateStyle:'long',timeStyle:'medium'});
     return {
       subject:'Birthday Adventure — New Response',
-      message:[answer,'','Written Feedback',written?note:'(Skipped)','','Experience Status',
+      message:[answer,...(shareActions?['','Buttons and game actions in order',
+        ...actions.map(({text,count},i)=>(i+1)+'. '+text+(count>1?' × '+count:''))]:[]),
+        '','Written Feedback',written?note:'(Skipped)','','Experience Status',
         'Written feedback skipped: '+yes(!written),
         'Submission date and time: '+time+' IST'].join('\n')
     };
   }
   return {
+    film,
+    bakery(label){record('Bakery',label)},
+    submitted(){recording=false;actions.length=0},
     courtAnswer(index,answer){answers[index]=answer},
     courtComplete(){result='Completed'},
     replay(){game=round()},
@@ -47,7 +94,7 @@ const responses19 = (() => {
     design(shape,icing,toppings){Object.assign(game,{shape,icing,toppings})},
     lit(){game.lighting.add('Automatic')},
     skipCake(){game.skipped=true},
-    blown(method){game.blowing=method},
+    blown(method){game.blowing=method;record('Bakery','Candles extinguished · '+method)},
     cake(){game.completed=true},
     certificate(){game.certificate=true},
     summary,payload
