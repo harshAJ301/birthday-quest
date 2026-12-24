@@ -3,6 +3,10 @@ const birthdayContent = {
   title:'Happyyyy Birthday Nisha.....!!!!',
   message:`Finally 19 huhh?? 😂
 
+Time flies so fast yrrr.....😭
+
+Can't believe how quickly another year went by.....
+
 I hope this year brings you lots of happiness and all the things you've been wishing for.....!!
 
 Keep smiling, take care of yourself and enjoy your dayyy!!
@@ -166,14 +170,17 @@ const adventure=(()=>{
         const u=Math.min(1,(age-l.delay)/(4+l.z*4));if(u<=0)continue;
         const target=Math.abs(l.x-.5)<(w<h?.42:.24)&&l.y>.31?l.y*.4:l.y;
         const x=w*(l.x+.016*Math.sin(t*.39+l.phase)),y=h*(.68+(target-.68)*(1-(1-u)**2)+.009*Math.sin(t*.52+l.phase));
-        const size=Math.max(6,Math.min(w,h)*.086*l.z);
-        draw(x,y,size,Math.min(1,u*4)*(.88+.07*Math.sin(t*3+l.phase)));
+        const size=Math.max(2,Math.min(w,h)*.013*l.z);
+        g.globalAlpha=Math.min(1,u*4)*(.68+.22*Math.sin(t*2+l.phase));
+        g.drawImage(halo,x-size*2,y-size*2,size*4,size*4);
+        g.fillStyle="#ffe5a1";g.beginPath();g.arc(x,y,size*.24,0,Math.PI*2);g.fill();g.globalAlpha=1;
         if(l.z>.47)reflection(x,y,size,.39,t,'#ffbd60');
       }
       const u=Math.min(1,age/5.7),ease=u*u*(3-2*u);
       const x=w*(origin.x+.13*ease+.025*Math.sin(u*6)),y=h*(origin.y+(.095-origin.y)*(1-(1-u)**2));
       const size=h*origin.size*(1-.87*ease);
-      draw(x,y,size,.96+.04*Math.sin(t*11));reflection(x,y,size*.6,.87,t,'#ffbe46');
+      const fade=Math.min(1,(1-u)*5);
+      draw(x,y,size,fade*(.96+.04*Math.sin(t*11)));reflection(x,y,size*.6,.87*fade,t,'#ffbe46');
     }
     function loop(now){if(closed)return;if(now-last>(light()?65:32)){paint(now);last=now}frame=requestAnimationFrame(loop)}
     function schedule(){cancelAnimationFrame(frame);if(document.hidden||closed)return;if(reduced.matches)paint(performance.now());else frame=requestAnimationFrame(loop)}
@@ -484,18 +491,17 @@ const adventure=(()=>{
   async function lantern(){
     desk.inert=true;fx(desk,[{opacity:1},{opacity:0,transform:'translateY(25px)'}],550);await wait(540);
     desk.inert=false;music();
-    show('<h1 class="wish">Make one last wish.</h1>'+button('release','<span class="wick19"><img src="scenes/finale/lantern.webp" alt=""></span><span>Click or tap the lantern to release it.</span>','object lantern'));
+    show('<h1 class="wish">Make a wish.....</h1>'+button('release','<span class="wick19"><img src="scenes/finale/lantern.webp" alt=""></span><span>Click to release it.</span>','object lantern'));
   }
   async function release(b){
     supervisor.zone('quiet');
     b.disabled=true;const img=b.querySelector('img');burst(b);launch(img.getBoundingClientRect());img.parentElement.style.visibility='hidden';scene.classList.add('lanternFlight');
     desk.classList.add('lifting');note(440,1.5);note(659,1.8,'sine',.34);note(880,2,'sine',.78);
-    clearTimeout(musicTimer);if(bus&&ctx)bus.gain.setTargetAtTime(0,ctx.currentTime,4.8);
-    await wait(5200);desk.classList.remove('lifting');
-    show('<div class="farewell"><h1>Happy Birthday, Nisha!</h1><p>Enjoy your day.</p></div>');
-    await wait(3600);desk.insertAdjacentHTML('beforeend',button('restart','Replay Adventure','quiet'));
+    await wait(reduced.matches?450:5900);
+    if(!scene?.classList.contains('lanternFlight'))return;
+    show('<div class="farewell" role="status"><h1>Happyyyy Birthday Nishaaaa once again!! :)</h1></div>');
+    desk.classList.remove('lifting');
   }
-  function restart(){epoch++;request?.abort();selected='';stopLake();location.reload()}
   window.addEventListener('pagehide',()=>{if(scene?.matches('.night')){epoch++;request?.abort();stopLake();selected='';const t=$('textarea');if(t)t.value=''}});
   window.addEventListener('pageshow',e=>{if(e.persisted&&scene?.matches('.night')){scene.remove();scene=null;verdict()}});
   async function bake(button){
@@ -508,6 +514,6 @@ const adventure=(()=>{
     dispose();
     openFactory(app);
   }
-  const actions={letter,snapshot,leavePhoto,vote,send,release,question,feedback,restart,bake,sound:b=>{unlock();setSound(!enabled);key()}};
+  const actions={letter,snapshot,leavePhoto,vote,send,release,question,feedback,bake,sound:b=>{unlock();setSound(!enabled);key()}};
   return {court,verdict,duck,preload,toggle:actions.sound,get sound(){return enabled},set sound(v){setSound(v)},unlock,get output(){return output},get audio(){return ctx}};
 })();

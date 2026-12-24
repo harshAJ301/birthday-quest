@@ -39,7 +39,7 @@
 .story.night{background:#071126 url(scenes/finale/lake.webp) center/cover fixed}
 .story.night:before{background:#071126 url(scenes/finale/lake.webp) center/cover}
 .night .moonlight{display:none}.night .atmosphere{position:absolute;inset:0;overflow:hidden;pointer-events:none}.night .cloud{position:absolute;width:50vw;height:8vw;border-radius:50%;background:#c8c7e512;filter:blur(18px);animation:cloudDrift 32s linear infinite}.night .cloud.a{top:18%;left:-45vw}.night .cloud.b{top:31%;left:-20vw;animation-duration:45s;animation-delay:-19s;opacity:.55}
-.night .lake{transition:transform 5.6s cubic-bezier(.2,.8,.3,1);transform-origin:50% 28%}.night.lanternFlight .lake{transform:translateY(11%) scale(1.13)}
+.night .lake,.story.night:before{transition:transform 5.7s ease-in-out;transform-origin:50% 0}.night.lanternFlight .lake,.story.night.lanternFlight:before{transform:scale(1.16)}
 .night .letter{background:var(--grain),linear-gradient(105deg,#d9bc8d,#fff8e7 22%,#fffdf2 58%,#e6c89d);border:1px solid #d1a95f;box-shadow:inset 0 0 55px #b0782c35,0 25px 75px #020615c7}
 .night .reading{max-height:calc(100dvh - 152px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
 .night .reading .prose{line-height:1.42}
@@ -75,7 +75,7 @@
  .theatre19 .credits{padding-top:15vh;font-size:clamp(14px,2.2vh,18px)}.creditRoll dl{margin-top:4vh}
  .story.night:has(.reading){padding:54px 8px 8px}.night .letter.reading{max-height:calc(100dvh - 130px);padding:22px 22px 14px}.night .reading .prose{font-size:clamp(16px,4.35vw,20px);line-height:1.32;margin:.72em auto}.night .reading .prose p{margin-bottom:.68em}.night .reading h2{font-size:clamp(20px,6vw,28px)}
 }
-@media(prefers-reduced-motion:reduce){.creditRoll{animation:none}.theatre19.ending .drape,.night .lake{transition:none}.night .cloud{display:none}.diplomaStage{animation:none}}
+@media(prefers-reduced-motion:reduce){.creditRoll{animation:none}.theatre19.ending .drape,.night .lake,.story.night:before{transition:none}.night .cloud{display:none}.diplomaStage{animation:none}}
 
 /* Link-gated 2019 time-travel insert, between the letter and the review. */
 .story.night.timeTravel19:after{content:"";position:fixed;inset:0;background:radial-gradient(circle at 50% 45%,#24142333,#020613bf 76%);z-index:-.5;animation:timeDark19 1.2s both;pointer-events:none}
@@ -168,3 +168,11 @@
 .theatre19.ending.openStage .drape{display:none!important}
 @media(max-width:580px){.almostEnd article{width:100%;padding:58px 16px 18px}.almostEnd{font-size:clamp(18px,min(5.6vw,2.72dvh),25px)}.almostEnd h1{font-size:1.32em}}
 @media(max-height:520px){.almostEnd{font-size:clamp(16px,4.7dvh,21px)}.almostEnd article{padding:46px 12px 7px}.almostEnd p{margin:.5em auto}}
+
+.story.night.lanternFlight .desk.lifting{transition:opacity 1.35s ease-out}
+.story.night.lanternFlight .farewell h1{
+  font:400 clamp(32px,7vmin,78px)/1.32 Kalam,"Segoe Print",cursive;
+  color:#fff1cf;text-shadow:0 3px 9px #03071e,0 0 22px #ffce7888,0 0 50px #ffb65055;
+  text-transform:none;letter-spacing:normal;text-wrap:balance;margin:auto;max-width:22ch;
+}
+.story.night.lanternFlight .volume:not(:focus){opacity:0;pointer-events:none;transition:opacity 1s}
