@@ -437,7 +437,7 @@ const adventure=(()=>{
       <p class="question">How much brain damage did this website cause?</p>
       <div class="votes">${votes.map(v=>button('vote',v)).join('')}</div>
       <div class="response" role="status"></div><div class="exhibit" aria-hidden="true"></div>
-      ${button('feedback','Continue')}<small class="optional">Optional. You can continue without voting.</small></article>`);
+      ${button('feedback','Continue')}<small class="optional">Voting is optional. Submit Feedback shares your answers, note and button history (including film controls) with the developer.</small></article>`);
     $('.votes').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.textContent===selected));
     if(selected)catchup(votes.indexOf(selected),false);
   }
@@ -462,13 +462,9 @@ const adventure=(()=>{
     supervisor.zone('quiet');
     rustle();
     show(`<article class="letter notepaper responseForm">
-      <label for="complaints">Any complaints, compliments or suggestions for the developer?</label>
-      <textarea id="complaints" rows="3" placeholder="Write a note (optional)" autocomplete="off" spellcheck="false"></textarea>
-      <div class="answerLine"></div>
-      <p id="sharingNotice">Submitting shares your answers, optional note and button history, including game and film controls, with the developer.</p>
+      <textarea id="complaints" aria-label="Optional feedback" rows="3" placeholder="Write a note (optional)" autocomplete="off" spellcheck="false"></textarea>
       <div role="status" class="delivery"></div>
-      <button data-do="send" aria-describedby="sharingNotice">Submit Feedback</button></article>`);
-    $('.answerLine').textContent=selected||'No answer selected';
+      <button data-do="send">Submit Feedback</button></article>`);
   }
   async function send(){
     if(busy||accepted||finished)return;
