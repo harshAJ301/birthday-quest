@@ -108,21 +108,39 @@
 
 /* Move in on the screen once the leader clears. Leave the control strip outside it. */
 .chapters .house .stageFilm{transition:inset 1.25s cubic-bezier(.22,.68,.26,1)}
-.chapters .closeView .stageFilm{inset:4% 6% 11%}
+/* The palace backgrounds stretch with .house. Use the credits aperture for
+   photos too, allowing for the inward edge of the portrait curtains. */
+.chapters .stageFilm:has(.photoStory),.chapters .screenFilm.photoStory{
+ background:transparent;box-shadow:none;overflow:hidden
+}
+.chapters .screenFilm.photoStory{
+ grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);
+ grid-template-rows:minmax(0,1fr) minmax(0,1fr);
+ gap:2dvh 1vw;padding:2dvh 2%
+}
+.chapters .photoStory .stillFilm{
+ grid-area:1/1/3/2;place-self:stretch;display:grid;place-items:center;
+ min-width:0;container-type:size;grid-template:100% / 100%
+}
+/* Measure the available cell after text wrapping. Leave room for the
+   animated 2% translation and the four-pixel outer gold rule. */
+.chapters .photoStory .stillFilm img{
+ width:min(calc(96cqw - 10px),calc((96cqh - 10px) * var(--ratio)));
+ height:auto;max-height:none;max-width:none;box-sizing:content-box;
+ border:2px solid #e4bd75;outline-offset:3px;padding:0
+}
 .chapters .cinemaBar{min-height:10dvh}
-.chapters .photoStory img{max-width:44vw;max-height:79dvh;border:2px solid #e4bd75;outline-offset:3px;padding:0;box-sizing:border-box}
-.chapters .screenFilm.photoStory{grid-template-columns:auto minmax(0,30vw);grid-template-rows:1fr 1fr;justify-content:center;gap:2dvh 4vw}
-.chapters .photoStory .stillFilm{grid-area:1/1/3/2}
 .chapters .photoStory .filmTitle{align-self:end;font-size:clamp(24px,4.8vmin,54px);text-wrap:balance}
 .chapters .photoStory small{align-self:start;line-height:1.42;font-size:clamp(16px,2.85vmin,32px)}
 .chapters .photoStory small span+span{margin-top:.75em}
 .chapters dialog img{max-width:98vw;max-height:calc(99dvh - 53px)}
 .chapters dialog{max-width:100vw}
 @media(max-aspect-ratio:1/1){
- .chapters .closeView .stageFilm{inset:6.8% 1.5% 15.5%}
- .chapters .screenFilm.photoStory{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:1dvh;padding:3px 9px}
- .chapters .photoStory .stillFilm{flex:0 1 auto;display:flex;justify-content:center;min-height:0;max-width:100%}
- .chapters .photoStory img{max-width:90vw;max-height:59dvh;object-fit:contain}
+ .chapters .screenFilm.photoStory{
+  grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto auto;
+  padding:1dvh 3vw;gap:.7dvh
+ }
+ .chapters .photoStory .stillFilm{grid-area:1/1}
  .chapters .photoStory .filmTitle{align-self:center;font-size:clamp(19px,5.2vw,34px);margin-top:4px}
  .chapters .photoStory small{align-self:center;font-size:clamp(14px,3.9vw,24px);line-height:1.23}
  .chapters .photoStory small span+span{margin-top:.25em}
@@ -130,28 +148,12 @@
  .chapters .cinemaBar button{min-height:36px;padding:6px 9px}
 }
 @media(max-height:690px) and (orientation:portrait){
- .chapters .closeView .stageFilm{inset:9% 1.5% 18%}
- .chapters .photoStory img{max-height:49dvh}
  .chapters .cinemaBar button{font-size:13px;padding:4px 7px}
 }
 @media(max-height:520px) and (orientation:landscape){
- .chapters .closeView .stageFilm{inset:3% 4% 14%}
  .chapters .cinemaBar button{min-height:30px;font-size:12px}
- .chapters .photoStory img{max-height:74dvh}
  .chapters .photoStory .filmTitle{font-size:21px}
  .chapters .photoStory small{font-size:14px}
 }
 @media(prefers-reduced-motion:reduce){.chapters .house .stageFilm{transition:none}}
-.chapters .photoStory .stillFilm img{
- width:min(44vw,calc(79dvh * var(--ratio)));height:auto;max-height:none
-}
-@media(max-aspect-ratio:1/1){
- .chapters .photoStory .stillFilm img{width:min(90vw,calc(58dvh * var(--ratio)))}
-}
-@media(max-height:690px) and (orientation:portrait){
- .chapters .photoStory .stillFilm img{width:min(89vw,calc(49dvh * var(--ratio)))}
-}
-@media(max-height:520px) and (orientation:landscape){
- .chapters .photoStory .stillFilm img{width:min(43vw,calc(74dvh * var(--ratio)))}
-}
 .chapters dialog img{width:min(97vw,calc((99dvh - 56px) * var(--ratio)));height:auto}
