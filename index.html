@@ -29,7 +29,7 @@ body.factory>header{display:none}main.factory-main{max-width:1780px;margin:auto;
 .top-tools{display:flex;gap:6px}.book-tools button{background:#f6e0b9;border:1px solid #ad895b;color:#563e2c;border-radius:4px;padding:5px 8px;font-size:13px}.tally{animation:tally .7s ease-out}@keyframes tally{from{background:#f4c775}}@media(max-width:800px) and (orientation:portrait){.book-tools{grid-column:2}.book-tools button{font-size:11px;padding:1px 5px}.top-tools button{font-size:11px;padding:5px}.factory-head h1{font-size:clamp(18px,5vw,26px)}}@media(prefers-reduced-motion:reduce){.tally{animation:none}}
 .factory-play canvas.hand-light{pointer-events:none;position:absolute;inset:0;width:100%;height:100%}.top-tools button[hidden]{display:none}
 .factory-play .pastry-plane,.factory-play .looking-glass{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.looking-glass{display:none;z-index:4}.factory-play.uses-camera video{inset:0;width:100%;height:100%;clip-path:inset(4% 4% 10% round 18px)}.factory-play.uses-camera .counter{clip-path:inset(90% 0 0 0)}.room-name{position:absolute;bottom:1%;left:2%;background:#392823de;color:#fff1c7;border:1px solid #be9662;padding:3px 9px;font:italic 14px Georgia;pointer-events:none}.confectioner{position:absolute;z-index:5;top:1%;left:3%;width:94%;color:#543d2a;background:#f9eacfef;border:3px double #ab8251;border-radius:7px;box-shadow:0 3px 12px #281a1940;padding:3px}.confectioner[hidden]{display:none}.confectioner nav,.confectioner .options{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:3px}.confectioner nav{margin:0 0 2px}.confectioner button{font:600 clamp(11px,1vw,14px)/1.2 Georgia;color:#513829;border:1px solid #be9c71;background:#fff5df;padding:4px 7px;border-radius:3px}.confectioner button[aria-pressed=true]{background:#753e45;color:#fff6db}.confectioner button img{width:clamp(18px,2.1vw,34px);height:clamp(18px,2.1vw,34px);pointer-events:none}.confectioner button[data-topping]{padding:1px 3px;touch-action:none}.confectioner button:disabled{opacity:.42}.factory-main[data-stage="2"][data-state="active"] .factory-feedback{top:30%}.mirror-controls{position:absolute;left:50%;transform:translateX(-50%);bottom:8%;z-index:6;display:flex;gap:5px}.mirror-controls button{border:1px solid #c6a06b;background:#fff0ce;color:#573c2d;border-radius:5px;padding:7px 10px}.factory-main[data-state="calibration"] .factory-feedback{top:12%}.factory-play canvas{touch-action:none}.top-tools{flex-wrap:wrap;justify-content:flex-end}.factory-main[data-state="calibration"] .factory-hand{opacity:.85}@media(max-width:610px){.confectioner button{padding:3px 4px}.top-tools{gap:2px}.room-name{font-size:11px}.mirror-controls{width:94%;justify-content:center}.mirror-controls button{font-size:11px;padding:5px}.confectioner button img{width:20px;height:21px}}
-</style><script src="patisserie-rooms.js"></script><script defer src="https://cdn.jsdelivr.net/npm/pixi.js-legacy@7.4.3/dist/pixi-legacy.min.js"></script><link rel="stylesheet" href="adventure.css?v=finale"><script src="responses.js?v=quick19"></script><script src="adventure.js?v=reel19"></script><link rel="stylesheet" href="checkpoint/entrance.css?v=velvet19"><link rel="stylesheet" href="holograms.css?v=atelier"><script src="atelier/pastry.js"></script><script src="holograms.js?v=atelier"></script><style>
+</style><script src="patisserie-rooms.js"></script><script defer src="https://cdn.jsdelivr.net/npm/pixi.js-legacy@7.4.3/dist/pixi-legacy.min.js"></script><link rel="stylesheet" href="adventure.css?v=finale"><script src="responses.js?v=quick19"></script><script src="adventure.js?v=reel19"></script><link rel="stylesheet" href="checkpoint/entrance.css?v=velvet19"><link rel="stylesheet" href="holograms.css?v=atelier"><link rel="stylesheet" href="atelier/coach.css"><script src="atelier/coach.js"></script><script src="atelier/pastry.js"></script><script src="holograms.js?v=atelier"></script><style>
 #app .top-tools{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap}
 #app .skipCake{order:9;color:#ffe9b2;border:1px solid #f7d693;background:#24171ce8;white-space:nowrap;font:600 14px Georgia;padding:8px 12px}
 #app .skipCake[hidden]{display:none}
@@ -477,8 +477,8 @@ window.openFactory = async function openFactory(root) {
   const actions=find('.factory-actions'),book=find('.factory-side'),ticket=find('.factory-ticket'),head=find('.factory-head');
   const dialog=document.createElement('section');dialog.className='front';root.append(dialog);dialog.style.setProperty('--bakery','url('+window.bakeryURL+')');
   const guide=find('.factory-hand'),gesture=find('.gesture'),hint=find('.direction'),recognition=find('.factory-help'),objective=find('.objective'),ingredients=find('.ingredients'),progress=find('progress');
-  const names=['Collect toppings','Shape & frosting','Candle magic','Blow out the candles','Cut the cake','Grand celebration'];
-  const steps=[['Catch any three with your palm or pinch and drop.','Slide the basket to catch any three toppings.'],['Point and hold or pinch to choose.','Choose a shape, then a frosting.'],['Watch the candles glow.','Watch the candles glow.'],['Wave across the flames or use the button.','Press Blow Out Candles or use the microphone.'],['Pinch at START and swipe down once.','Swipe down once from START.'],['Enjoy the celebration!','Enjoy the celebration!']];
+  const names=['Collect toppings','Shape & frosting','Decorate the cake','Blow out the candles','Cut the cake','Grand celebration'];
+  const steps=[['Catch any three with your palm or pinch and drop.','Slide the basket to catch any three toppings.'],['Point and hold or pinch to choose.','Choose a shape, then a frosting.'],['Pinch and release each topping on the cake. Point and hold to finish.','Drag toppings onto the cake. Move them until you’re happy.'],['Wave across the flames or use the button.','Press Blow Out Candles or use the microphone.'],['Pinch at START and swipe down once.','Swipe down once from START.'],['Enjoy the celebration!','Enjoy the celebration!']];
   const route=[1,0,2,3,4];
 
   const sweet=['strawberry','cherry','chocolate'],tray=['creamvanilla','creamstrawberry','creamchocolate',...sweet,'sprinkles','star'],labels=['Vanilla','Berry cream','Cocoa cream','Strawberry','Cherries','Chocolate','Sprinkles','Gold star'];
@@ -606,7 +606,7 @@ window.openFactory = async function openFactory(root) {
   function qualityText(){txt(qualityButton,autoLow?'Quality · Auto low':'Quality · '+qualityNames[quality]);qualityButton.title='Change visual quality. Camera tracking is independent.'}
   qualityButton.onclick=()=>{quality=(quality+1)%3;pressure=0;autoLow=false;supervisor.quality(quality===0);qualityText()};qualityText();
   function changeRoom(){
-    const n=['permission','calibration','welcome','choice','error'].includes(state)?6:stage;
+    const n=['permission','calibration','welcome','choice','error'].includes(state)?6:stage===2&&state!=='magic'?1:stage;
     if(n!==room){room=n;roomBorn=time;roomLabel.textContent=roomNames[n];play.dataset.room=n;
       const img=roomImages[n];if(img){play.style.backgroundImage='url('+img+')';find('.counter').style.backgroundImage=play.style.backgroundImage}
       if(!reduced&&play.animate)play.animate(n%2?[{opacity:.35,transform:'translateY(3px)'},{opacity:1,transform:'none'}]:[{opacity:.28},{opacity:1}],{duration:550,easing:'ease-out'})}
@@ -651,7 +651,7 @@ window.openFactory = async function openFactory(root) {
     editor.setAttribute('aria-label',instruction);
     for(const value of shape?['Round','Square','Flower']:Object.keys(icings)){
       const b=btn(choices,value,()=>{
-        if(state!=='active'||stage!==1||!b.isConnected)return;
+        if(state!=='active'||stage!==1||!b.isConnected)return;coach.stop();
         tone(620,.1);burst(.5,.55,9);
         if(shape){
           model.shape=value;tab='Icing';assembledAt=time;
@@ -662,6 +662,56 @@ window.openFactory = async function openFactory(root) {
       });
       if(shape){const preview=holograms.preview(value);preview.className='shape-preview';b.prepend(preview)}
       else b.style.borderBottom='5px solid '+icings[value][0];
+    }
+  }
+  const coach=kitchenCoach(play,images,reduced);
+  const lesson=()=>['collect','select',model.decor.length===3?'confirm':'decorate','blow','cut'][stage];
+  const help=btn(play,'?',()=>{
+    if(!held&&!carried){heldButton=null;wave=[];coach.show(lesson(),mode==='camera',true)}
+  });
+  help.className='lessonHelp';help.title='Replay demonstration';help.setAttribute('aria-label',help.title);
+  const sealCake=btn(play,'Complete Decoration',()=>{
+    if(stage!==2||!isPlay()||held||model.decor.length!==3)return;
+    responses19.stage(names[2]);enter('magic')
+  });
+  sealCake.className='sealCake';
+  const slot=i=>({x:.33+.17*i,y:.365});
+  function available(i){return !model.decor.some(d=>d.slot===i)}
+  function releaseTop(){
+    held=moving=rejoin=null;wasPressed=false;
+    sealCake.disabled=model.decor.length!==3;
+  }
+  function arrange(p){
+    if(p.pressed&&!wasPressed&&!held){
+      // Each catch has its own identity, even for three identical ingredients.
+      const items=model.picks.map((name,i)=>model.decor.find(d=>d.slot===i)||{name,slot:i,...slot(i)});
+      const near=items.filter(d=>distance(d,p)<(d.surface ? .058 : .077));
+      moving=near.sort((a,b)=>distance(a,p)-distance(b,p))[0];
+      if(moving){held=moving.name;sealCake.disabled=true;tone(490)}
+    }
+    if(held&&!p.pressed){
+      const hit=surfaceAt(p);
+      if(hit){
+        if(!moving.surface)model.decor.push(moving);
+        Object.assign(moving,hit,{scale:1.12,rotation:(moving.slot-1)*.18,born:time});
+        burst(hit.x,hit.y,8);tone(720);
+      }else note('Drop on the cake to place it.');
+      releaseTop();hud();
+      if(model.decor.length===3)coach.show('confirm',mode==='camera');
+    }
+  }
+  function decorationArt(){
+    model.picks.forEach((name,i)=>{
+      if(!available(i)||moving?.slot===i)return;
+      const {x,y}=slot(i);
+      pastry.save();pastry.fillStyle='#032435bd';pastry.beginPath();pastry.arc(x*W,y*H,52,0,Math.PI*2);pastry.fill();pastry.restore();
+      holograms.target(ink,x*W,y*H,47,aim.active&&distance(aim,{x,y})<.077);
+      draw(name,x,y,.082);
+    });
+    if(held&&moving){
+      ink.save();ink.strokeStyle=inside(aim)?'#bdff84':'#74ffed';ink.lineWidth=2;
+      ink.setLineDash([8,6]);for(const layer of tierGeometry(model)){ink.stroke(layer.top);ink.stroke(layer.face)}
+      ink.restore();draw(held,aim.x,aim.y,.076);
     }
   }
   function addTop(name,i){
@@ -686,9 +736,9 @@ window.openFactory = async function openFactory(root) {
   skipCakeButton.className='skipCake';
 
   function cameraTools(p,pressed,now){
-    const box=surface.getBoundingClientRect(),node=document.elementFromPoint(box.left+p.x*box.width,box.top+p.y*box.height)?.closest('.confectioner button,.mirror-controls button');
+    const box=surface.getBoundingClientRect(),node=document.elementFromPoint(box.left+p.x*box.width,box.top+p.y*box.height)?.closest('.confectioner button,.mirror-controls button,.sealCake');
     if(!node){heldButton=null;handMenuAt=0;editorPress=pressed;return false}
-    if(node.disabled)return true;
+    if(node.disabled){heldButton=null;return true}
     const targetKey=node.dataset.topping||node.textContent.split(' · ')[0].replace(/Tier [0-9]+ of [0-9]+/,'Tier');
     if(targetKey!==heldButton){heldButton=targetKey;handMenuAt=now}
     if(!held&&((pressed&&!editorPress)||(!pressed&&now-handMenuAt>1000))){handMenuAt=Infinity;
@@ -699,6 +749,9 @@ window.openFactory = async function openFactory(root) {
 
   function stageControls(){
     mirrorControls.replaceChildren();showEditor();changeRoom();
+    help.hidden=!isPlay();sealCake.hidden=!isPlay()||stage!==2;
+    sealCake.disabled=!!held||model.decor.length!==3;
+    heldButton=null;handMenuAt=0;
     glowButton.hidden=mode!=='camera'||['welcome','choice','certificate','finished'].includes(state);
     toolsBook.replaceChildren();toolsTop.querySelector('.pause-control')?.remove();
     actions.replaceChildren();readyBtn=null;micBtn=null;
@@ -713,13 +766,16 @@ window.openFactory = async function openFactory(root) {
     if(mode==='camera'&&!['welcome','choice','certificate','finished','celebration'].includes(state))btn(actions,state==='calibration'?'Play Without Camera':'Use mouse / touch',manual);
   }
   function enter(s,preserve=false){
+    coach.stop();
+    if(stage===2&&s!=='active')releaseTop();
     supervisor.phase(s,stage,age,preserve);stopMic();state=s;if(s==='calibration')resetMirror();else mirrorHands.clear();root.dataset.state=s;root.dataset.stage=stage+1;age=0;lastList='';cue('');stageControls();
     find('.factory-banner').hidden=true;
     const order=route.indexOf(stage);
     txt(find('.stage'),stage===5?names[stage]:'STAGE '+(order+1)+' / 5 · '+names[stage]);
     find('.steps').innerHTML=route.map((_,i)=>'<i class="'+(stage===5||i<=order?'on':'')+'"></i>').join('');
     txt(gesture,names[stage]);txt(hint,steps[stage][mode==='camera'?0:1]);guide.dataset.mode=[1,2,3,1,5,4][stage];guide.querySelector('img').src=urls[(['hand','pinch','point','hand','pinch','hand'])[stage]];guide.querySelector('.second-hand').src=urls.hand;
-    if(s==='magic')cue('');
+    if(s==='magic'){txt(gesture,'Candle magic');txt(hint,'Watch the candles glow.')}
+    if(isPlay())coach.show(lesson(),mode==='camera');
 
     if(s==='active'&&stage===0&&mode==='camera')txt(hint,'Point and pinch a treat. Release it into the basket, or slide your open palm to catch it.');
     if(s==='active'&&!preserve){model=saved;cleanInput();spawn=.2;drops=[];flights=[]}
@@ -740,7 +796,7 @@ window.openFactory = async function openFactory(root) {
 
   }
   function resume(){if(!restore)return;const [s,t]=restore;restore=null;enter(s,true);age=t}
-  function manual(){responses19.control('pointer');stopCamera();mode='pointer';aim.active=false;if(restore){recal=false;resume()}else if(['choice','calibration','permission','error'].includes(state))enter('active');else{stageControls();txt(hint,steps[stage][1])}txt(status,'Mouse / touch · Camera off')}
+  function manual(){coach.stop();cleanInput();releaseTop();responses19.control('pointer');stopCamera();mode='pointer';aim.active=false;if(restore){recal=false;resume()}else if(['choice','calibration','permission','error'].includes(state))enter('active');else{stageControls();txt(hint,steps[stage][1])}txt(status,'Mouse / touch · Camera off')}
   async function camera(){
     responses19.control('camera');stopCamera();mode='camera';enter('permission');video.hidden=false;
     const session=createFactoryTracker(video,observation=>{
@@ -768,18 +824,19 @@ window.openFactory = async function openFactory(root) {
       const now=performance.now();if(state==='calibration'){mirrorResults(f,now);if(f.hands[0])cameraTools(f.hands[0].points[8],f.hands[0].pinch,now);if(state!=='calibration')return}
       let primary=f.hands.find(t=>t.id===activeId);
       if(!primary&&(activeId===null||now-lastSeen>800))primary=f.hands[0];
-      if(!primary){carried=null;if(held&&!rejoin)rejoin={x:aim.x,y:aim.y};hand=null;aim.active=false;heldTime=0;return}
+      if(!primary){heldButton=null;carried=null;if(held&&!rejoin)rejoin={x:aim.x,y:aim.y};hand=null;aim.active=false;heldTime=0;return}
       if(held&&activeId!==primary.id&&!rejoin)rejoin={x:aim.x,y:aim.y};
       activeId=primary.id;hand=primary;
       lastSeen=now;
       let pos=hand.points[8];
       if(state==='calibration'||stage===3||(stage===0&&hand.open&&!carried))pos=hand.palm;
-      if([1,4].includes(stage)||stage===0&&(hand.pinch||carried))pos=hand.pinchCenter;
+      if([1,2,4].includes(stage)||stage===0&&(hand.pinch||carried))pos=hand.pinchCenter;
       if(rejoin&&held&&isPlay()){if(!hand.pinch||distance(pos,rejoin)>.11){aim.active=false;txt(hint,'Pinch again beside the held object to continue.');return}rejoin=null;wasPressed=true;txt(hint,steps[stage][0])}
       if(!held)rejoin=null;
       if((state==='lost'||state==='paused')&&held)return;
       if(wasPressed&&!hand.pinch&&isPlay()&&[1,4].includes(stage))burst(pos.x,pos.y,5);
-      if(stage===1&&state==='active'&&cameraTools(hand.pinch?pos:hand.points[8],hand.pinch,now))return;
+      if(coach.active)return;
+      if([1,2].includes(stage)&&!held&&state==='active'&&cameraTools(hand.pinch?pos:hand.points[8],hand.pinch,now))return;
       input({...pos,pressed:hand.pinch,active:true,open:hand.open,pointing:hand.pointing});
       if(stage===5&&f.clap&&isPlay()){const [a,b]=f.hands;burst((a.palm.x+b.palm.x)/2,(a.palm.y+b.palm.y)/2,17);complete()}
     },s=>{if(tracker!==session)return;txt(status,video.srcObject?'Camera on · '+s:s);if(/unavailable|disconnected/i.test(s)&&!['celebration','certificate'].includes(state)){if(isPlay())restore=[state,age];enter('error');cue(s)}},()=>state==='calibration'?5:stage);
@@ -792,14 +849,15 @@ window.openFactory = async function openFactory(root) {
       function poll(t){if(!alive)return;an.getByteTimeDomainData(samples);an.getByteFrequencyData(freq);const rms=Math.sqrt(samples.reduce((a,b)=>a+((b-128)/128)**2,0)/512);const ref=Math.max(.018,baseline*2.3+.006);level=range(rms/ref);if(t-t0<850){baseline+=(rms-baseline)/++n;micText='Microphone on · measuring room noise'}else{micText='Microphone on · blow strength '+Math.round(level*100)+'%';const broadband=freq.slice(14,160).reduce((a,b)=>a+b,0)>freq.reduce((a,b)=>a+b,0)*.12;if(state==="active"&&sustain>160&&!(rms>ref&&broadband))supervisor.fault(3);sustain=rms>ref&&broadband?sustain+Math.min(80,t-previous):0;if(sustain>450){blow('Microphone');return}}previous=t;frame=requestAnimationFrame(poll)}frame=requestAnimationFrame(poll);
     }catch{if(alive){stopMic();note('Microphone unavailable. Wave or press Blow Out Candles.',5);stageControls()}}
   }
-  function blow(method){if(!isPlay()||stage!==3)return;if(state==='active')responses19.blown(method);blownAt=time;model.blown=true;model.lit.fill(false);stopMic();tone(230,.22);complete()}
+  function blow(method){if(!isPlay()||stage!==3)return;coach.stop();if(state==='active')responses19.blown(method);blownAt=time;model.blown=true;model.lit.fill(false);stopMic();tone(230,.22);complete()}
   function inside(p){return !!surfaceAt(p)}
   const trayX=i=>.08+i*.12;
   function closestDrop(p){
     return drops.reduce((best,d)=>distance(d,p)<(best?distance(best,p):.075)?d:best,null);
   }
   function input(p){
-    aim=p;if(!isPlay())return;
+    aim=p;if(!isPlay()||coach.active)return;
+    if(stage===2)arrange(p);
     if(stage===0&&state==='active'&&mode==='camera'){
       if(p.pressed&&!wasPressed)carried=closestDrop(p);
       if(carried){
@@ -827,6 +885,7 @@ window.openFactory = async function openFactory(root) {
   function pos(e){const r=surface.getBoundingClientRect();return {x:range((e.clientX-r.left)/r.width),y:range((e.clientY-r.top)/r.height)}}
   for(const type of ['pointermove','pointerdown','pointerup','pointercancel','pointerleave'])surface.addEventListener(type,e=>{
     if(mode!=='pointer'||(pointer!==null&&pointer!==e.pointerId))return;
+    if(type==='pointercancel'&&stage===2){pointer=null;releaseTop();return}
     if(type==='pointerdown'){pointer=e.pointerId;surface.setPointerCapture(pointer)}
     if(type==='pointerup'||type==='pointercancel')pointer=null;
     input({...pos(e),pressed:pointer!==null,open:true,pointing:true,active:type!=='pointerleave'&&(e.pointerType!=='touch'||pointer!==null)});
@@ -840,24 +899,25 @@ window.openFactory = async function openFactory(root) {
       ingredients.replaceChildren();progress.value=[magic.detected,magic.open,magic.pinched,magic.released].filter(Boolean).length/4;
       return;
     }
-    const lines=[['Toppings · '+model.picks.length+'/3'],[tab==='Design'?'Choose the shape':'Choose the frosting'],[model.lit.filter(Boolean).length+' candles lit'],[model.blown?'Wish made':'Extinguish the flames'],['One downward swipe'],['Birthday order assembled']][stage];
+    const lines=[['Toppings · '+model.picks.length+'/3'],[tab==='Design'?'Choose the shape':'Choose the frosting'],[isPlay()?'Placed · '+model.decor.length+'/3':model.lit.filter(Boolean).length+' candles lit'],[model.blown?'Wish made':'Extinguish the flames'],['One downward swipe'],['Birthday order assembled']][stage];
     const serial=lines.join('|');if(lastList!==serial){const old=lastList.split('|');lastList=serial;ingredients.replaceChildren(...lines.map((t,i)=>{const li=document.createElement('li');li.textContent=t;if(old[i]&&old[i]!==t)li.className='tally';return li}))}
-    progress.value=stage===5?1:(route.indexOf(stage)+[model.picks.length/3,tab==='Design'?0:.5,model.lit.filter(Boolean).length/3,+model.blown,model.cut][stage])/5;
+    progress.value=stage===5?1:(route.indexOf(stage)+[model.picks.length/3,tab==='Design'?0:.5,model.decor.length/3,+model.blown,model.cut][stage])/5;
 
-    txt(recognition,micText||(mode==='pointer'?(aim.pressed?'Holding · drag to move':'Mouse / touch ready'):(hand?(held&&hand.pinch&&stage===1&&inside(aim)?'Perfect! Release your fingers':hand.pinch?'Pinch recognized':hand.open?'Open palm recognized':'Hand detected'):'Waiting for your hand')));
-    if(time>noticeUntil)txt(objective,['Any combination works.',model.shape+' · '+model.tiers+' tiers','Decorating automatically','Make a wish.','Serve one slice.','Ready to serve.'][stage]);
+    txt(recognition,micText||(mode==='pointer'?(aim.pressed?'Holding · drag to move':'Mouse / touch ready'):(hand?(held&&hand.pinch&&stage===2&&inside(aim)?'Perfect! Release your fingers':hand.pinch?'Pinch recognized':hand.open?'Open palm recognized':'Hand detected'):'Waiting for your hand')));
+    if(time>noticeUntil)txt(objective,['Any combination works.',model.shape+' · '+model.tiers+' tiers',state==='magic'?'Lighting candles':model.decor.length===3?'Move toppings or finish.':'Place all three toppings.','Make a wish.','Serve one slice.','Ready to serve.'][stage]);
   }
   let wickAttempt=false;function update(dt,now){
+    coach.paint(now);if(coach.active)return;
     age+=dt;
     if(state==='calibration'){mirrorUpdate(dt,now);return}
     if(state==='lost'){if(hand&&now-lastSeen<300){heldTime+=dt;if(heldTime>.42)resume()}else heldTime=0;return}
     if(mode==='camera'&&isPlay()&&!mic&&now-lastSeen>1250&&stage!==3){restore=[state,age];enter('lost');return}
     if(state==='complete'&&age>(stage===0?.48:.92)){
-      stage=stage===1?0:stage===0?2:4;noticeUntil=0;enter(stage===2?'magic':'active');
+      stage=stage===1?0:stage===0?2:4;noticeUntil=0;enter('active');
     }
     if(state==='magic'){
       const pace=skipped?.13:.28;
-      while(model.decor.length<3&&age>pace*model.decor.length)addTop(model.picks[model.decor.length],model.decor.length);
+      while(skipped&&model.decor.length<3&&age>pace*model.decor.length)addTop(model.picks[model.decor.length],model.decor.length);
       wicks.forEach((w,i)=>{if(!model.lit[i]&&age>pace*(3+i)){model.lit[i]=true;litAt[i]=time;burst(w.x,w.y,12);tone(780+i*90,.14)}});
       if(age>pace*6+.48){
         if(skipped){responses19.lit();certificate();return}
@@ -1028,7 +1088,7 @@ window.openFactory = async function openFactory(root) {
         }
         ;[x,y]=studio.project(d.x*W,d.y*H,z,shift,slide,turn)
       }
-      if(state==='magic'&&time-d.born<.48){
+      if(stage===2&&time-d.born<.48){
         const phase=range((time-d.born)/.48);
         ink.save();ink.globalAlpha=1-phase;ink.strokeStyle='#9dffb0';ink.lineWidth=2;
         ink.beginPath();ink.ellipse(x*W,y*H,9+phase*32,5+phase*14,0,0,Math.PI*2);ink.stroke();ink.restore();
@@ -1071,7 +1131,8 @@ window.openFactory = async function openFactory(root) {
       drops.forEach(d=>studio.drop?.(pastry,d,time,d===carried,!detail())||draw(d.name,d.x,d.y,.074,undefined,Math.sin(time+d.x)*.13));flights.forEach(f=>draw(f.name,f.x+(basket-f.x)*f.t,f.y+(.87-f.y)*f.t,.072*(1-f.t)));return}
     cake();
 
-    if(stage>=2)wicks.forEach((p,i)=>{
+    if(stage===2&&isPlay())decorationArt();
+    if(stage>2||state==='magic')wicks.forEach((p,i)=>{
       if(state==='magic'&&age<(skipped?.13:.28)*(2.6+i))return;
 
       const split=model.cuts===2&&i===1;
@@ -1119,7 +1180,7 @@ window.openFactory = async function openFactory(root) {
     if(!['welcome','choice','finished','certificate','permission','error','calibration'].includes(state))stationArt();
     if(state==='calibration')mirrorDraw(now);
 
-    if(aim.active&&((mode==='camera'&&(!showHands||state==='calibration'))||(mode==='pointer'&&isPlay()))){if(stage===2&&isPlay()){draw('wand',aim.x-.027,aim.y+.045,.087);if(!reduced&&Math.random()<.08)burst(aim.x,aim.y,1)}ring(aim.x,aim.y,aim.pressed?8:11)}
+    if(aim.active&&((mode==='camera'&&(!showHands||state==='calibration'))||(mode==='pointer'&&isPlay()))){ring(aim.x,aim.y,aim.pressed?8:11)}
     if(!['paused','lost'].includes(state)){for(const f of flights)f.t+=dt*3;flights=flights.filter(f=>f.t<1);for(const p of sparks){p.life-=dt*.74;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=dt*.22;p.angle+=dt*2}sparks=sparks.filter(p=>p.life>0)}
     for(const p of sparks)draw(p.kind,p.x,p.y,.015,undefined,p.angle,range(p.life),0xffdc93);
     if(renderer){for(let i=used;i<pool.length;i++)pool[i].visible=false;renderer.render(container)}
@@ -1210,7 +1271,7 @@ window.openFactory = async function openFactory(root) {
       supervisor.sign(host,()=>{signed=true;redraw();next.disabled=false})
     })
   }
-  function replay(){recordDesign();responses19.replay();supervisor.reset();tab='Design';chosen='strawberry';activeTier=0;undoStack=[];redoStack=[];selected=moving=null;askClear=false;stopCamera();ended=false;skipped=false;stage=1;saved=fresh();model=saved;cleanInput();face=hand=null;restore=null;mode='pointer';aim.active=false;basket=.5;pointer=null;splitTime=0;serial=miss=0;drops=[];flights=[];sparks=[];dialog.classList.remove('award','royalAward');prev=0;welcome();cancelAnimationFrame(raf);raf=requestAnimationFrame(frame)}
+  function replay(){coach.reset();recordDesign();responses19.replay();supervisor.reset();tab='Design';chosen='strawberry';activeTier=0;undoStack=[];redoStack=[];selected=moving=null;askClear=false;stopCamera();ended=false;skipped=false;stage=1;saved=fresh();model=saved;cleanInput();face=hand=null;restore=null;mode='pointer';aim.active=false;basket=.5;pointer=null;splitTime=0;serial=miss=0;drops=[];flights=[];sparks=[];dialog.classList.remove('award','royalAward');prev=0;welcome();cancelAnimationFrame(raf);raf=requestAnimationFrame(frame)}
   function finish(){stopCamera();ended=true;cancelAnimationFrame(raf);enter('finished');dialog.classList.remove('award');const row=card('Kitchen closed.','<p>The cake has left the building.</p>');btn(row,'Bake Again',replay);btn(row,'One Last Thing...',toVerdict).classList.add('to-verdict')}
   function recordDesign(){
     if(skipped)return;

@@ -1,0 +1,33 @@
+#app .gestureLesson{
+ position:absolute;z-index:9;top:50%;left:50%;transform:translate(-50%,-50%);
+ width:min(92%,410px,81dvh);padding:0 8px 10px;text-align:center;
+ color:#e6ffff;font:600 clamp(13px,2.1dvh,16px)/1.35 system-ui;
+ background:linear-gradient(125deg,#05171cf7,#0a3840f7);
+ border-block:1px solid #81ebde;box-shadow:0 9px 34px #0006;
+ clip-path:polygon(0 0,calc(100% - 15px) 0,100% 15px,100% 100%,15px 100%,0 calc(100% - 15px));
+ pointer-events:none
+}
+#app .gestureLesson[hidden],#app .lessonHelp[hidden],#app .sealCake[hidden]{display:none}
+#app .factory-screen .factory-play .gestureLesson canvas:first-child{
+ position:static;display:block;transform:none;inset:auto;width:100%;height:auto;
+ max-height:34dvh;object-fit:contain;margin:0 auto 8px
+}
+#app .factory-play .lessonHelp,#app .factory-play .sealCake{
+ position:absolute;z-index:7;top:2%;color:#dffff7;background:#04282ef5;border:1px solid #92e2d4;
+ box-shadow:0 3px 10px #00171e70;font:600 14px/1.2 system-ui;min-height:36px;padding:8px 12px;border-radius:6px
+}
+#app .factory-play .lessonHelp{right:1%;border-radius:50%;width:36px;padding:0;font-size:19px}
+#app .factory-play .sealCake{left:50%;transform:translateX(-50%);white-space:nowrap;top:7%;color:#142916;background:#c6fa95}
+#app .factory-play .sealCake:disabled{color:#d1dfdd;background:#163139;opacity:1;cursor:default}
+#app:not(.ar) .factory-play:has(.lessonHelp:not([hidden])) .confectioner{width:calc(94% - 41px)}
+#app.ar .factory-play .lessonHelp{top:19%;right:2%}
+#app.ar .factory-play .sealCake{top:17%}
+@media(orientation:portrait){
+ #app.ar .factory-play .lessonHelp{top:48%}
+ #app.ar .factory-play .sealCake{top:72%}
+}
+@media(max-height:500px){
+ #app .factory-play .sealCake{top:2%;font-size:12px;min-height:30px}
+ #app.ar .factory-play .sealCake{top:18%}
+ #app.ar .factory-play .lessonHelp{top:80%}
+}
