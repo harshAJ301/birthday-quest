@@ -465,20 +465,19 @@ const adventure=(()=>{
       <label for="complaints">Any complaints, compliments or suggestions for the developer?</label>
       <textarea id="complaints" rows="3" placeholder="Write a note (optional)" autocomplete="off" spellcheck="false"></textarea>
       <div class="answerLine"></div>
-      <p id="sharingNotice">Your answers and submitted feedback will be shared with the developer.</p>
-      <label style="font:15px/1.4 Georgia,serif"><input type="checkbox" id="shareActions" autocomplete="off"> Also share my button and game history, including film controls.</label>
+      <p id="sharingNotice">Submitting shares your answers, optional note and button history, including game and film controls, with the developer.</p>
       <div role="status" class="delivery"></div>
       <button data-do="send" aria-describedby="sharingNotice">Submit Feedback</button></article>`);
     $('.answerLine').textContent=selected||'No answer selected';
   }
   async function send(){
     if(busy||accepted||finished)return;
-    const payload=responses19.payload(responses19.summary(selected),$('textarea').value,$('#shareActions').checked);
+    const payload=responses19.payload(responses19.summary(selected),$('textarea').value,true);
     busy=true;
     const id=++epoch,controller=request=new AbortController();
     const timer=setTimeout(()=>controller.abort(),12000);
     const status=$('.delivery'),submit=$('[data-do=send]');
-    const fields=scene.querySelectorAll('.responseForm textarea,.responseForm input,.responseForm button');
+    const fields=scene.querySelectorAll('.responseForm textarea,.responseForm button');
     fields.forEach(x=>x.disabled=true);
     status.textContent='Sending your response…';
     try{
