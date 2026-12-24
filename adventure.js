@@ -86,7 +86,7 @@ const adventure=(()=>{
   const votes=['Surprisingly entertaining','Certified nonsense','I want my time back','The developer needs supervision'];
   const responses=['Unexpected positive feedback. Investigation reopened.','Officially certified. Certificate not included.','Refund request rejected. Time is non-refundable.','Unfortunately, the developer is operating without supervision.'];
   // Only mounted after the bakery has released its media tracks.
-  let draft='',busy=false,finished=false,stopLake=()=>{},musicTimer,bus,beat=0;
+  let busy=false,finished=false,stopLake=()=>{},musicTimer,bus,beat=0;
   let speaking=false,filmPlaying=false,scoreReady;
   function duck(value){speaking=value;if(bus&&ctx&&enabled)bus.gain.setTargetAtTime(value?.012:finished?.085:.055,ctx.currentTime,.15)}
   function music(){
@@ -191,7 +191,7 @@ const adventure=(()=>{
     unlock();mount('night');
     const layer=scene;
     setTimeout(()=>{if(scene===layer)layer.classList.add('settled')},reduced.matches?0:1300);
-    selected=draft='';busy=finished=false;
+    selected='';busy=finished=accepted=false;
     $('.air').insertAdjacentHTML('beforeend','<div class="atmosphere"><i class="cloud a"></i><i class="cloud b"></i></div>');
     launch=lake();music();
     show('<p class="deliveryTitle">You\'ve got one last delivery.</p>'+button('letter','<span class="mail" aria-hidden="true"><i></i><i></i><i class="wax leftwax"></i><i class="wax rightwax"></i><b class="insert"></b></span><span>Open the letter</span>','object'));
@@ -436,15 +436,12 @@ const adventure=(()=>{
     show(`<article class="letter notepaper responseForm">
       <label for="complaints">Any complaints, compliments or suggestions for the developer?</label>
       <textarea id="complaints" rows="3" placeholder="Write a note (optional)" autocomplete="off" spellcheck="false"></textarea>
-      <div class="answerLine"><span></span> ${button('back','Change answer','plain')}</div>
+      <div class="answerLine"></div>
       <p id="sharingNotice">Your answers and submitted feedback will be shared with the developer.</p>
       <div role="status" class="delivery"></div>
-      <button data-do="send" aria-describedby="sharingNotice">Submit Feedback</button>
-      <button data-do="skip" class="plain feedbackContinue" type="button">Continue</button></article>`);
-    $('textarea').value=draft;
-    $('.answerLine span').textContent=selected||'No answer selected';
+      <button data-do="send" aria-describedby="sharingNotice">Submit Feedback</button></article>`);
+    $('.answerLine').textContent=selected||'No answer selected';
   }
-  function back(){if(!busy&&!accepted){draft=$('textarea').value;question()}}
   async function send(){
     if(busy||accepted||finished)return;
     const payload=responses19.payload(responses19.summary(selected),$('textarea').value);
@@ -467,22 +464,20 @@ const adventure=(()=>{
       if(epoch!==id)return;
       busy=false;
       fields.forEach(x=>x.disabled=false);
-      submit.textContent='Retry';
-      status.textContent='Submission could not be confirmed. Your note is still here. You can retry or skip.';
+      status.textContent='Submission could not be confirmed. Your note is still here. Press Submit Feedback to retry.';
       return;
     }finally{clearTimeout(timer);if(request===controller)request=null}
     if(epoch!==id)return;
     accepted=true;busy=false;
     status.textContent='Feedback submitted. Thank you!';
     await wait(1500);
-    if(epoch===id)leaveReview(false);
+    if(epoch===id)leaveReview();
   }
-  function skip(){if(!busy&&!accepted)leaveReview(true)}
-  function leaveReview(declined){
+  function leaveReview(){
     if(finished)return;
-    epoch++;selected=draft='';finished=true;
+    epoch++;selected='';finished=true;
     const input=$('textarea');if(input)input.value='';
-    supervisor.goodbye(lantern,declined);
+    supervisor.goodbye(lantern,false);
   }
   async function lantern(){
     desk.inert=true;fx(desk,[{opacity:1},{opacity:0,transform:'translateY(25px)'}],550);await wait(540);
@@ -498,8 +493,8 @@ const adventure=(()=>{
     show('<div class="farewell"><h1>Happy Birthday, Nisha!</h1><p>Enjoy your day.</p></div>');
     await wait(3600);desk.insertAdjacentHTML('beforeend',button('restart','Replay Adventure','quiet'));
   }
-  function restart(){epoch++;request?.abort();selected=draft='';stopLake();location.reload()}
-  window.addEventListener('pagehide',()=>{if(scene?.matches('.night')){epoch++;request?.abort();stopLake();selected=draft='';const t=$('textarea');if(t)t.value=''}});
+  function restart(){epoch++;request?.abort();selected='';stopLake();location.reload()}
+  window.addEventListener('pagehide',()=>{if(scene?.matches('.night')){epoch++;request?.abort();stopLake();selected='';const t=$('textarea');if(t)t.value=''}});
   window.addEventListener('pageshow',e=>{if(e.persisted&&scene?.matches('.night')){scene.remove();scene=null;verdict()}});
   async function bake(button){
     button.disabled=true;
@@ -511,6 +506,6 @@ const adventure=(()=>{
     dispose();
     openFactory(app);
   }
-  const actions={letter,snapshot,leavePhoto,vote,send,skip,release,question,feedback,back,restart,bake,sound:b=>{unlock();setSound(!enabled);key()}};
+  const actions={letter,snapshot,leavePhoto,vote,send,release,question,feedback,restart,bake,sound:b=>{unlock();setSound(!enabled);key()}};
   return {court,verdict,duck,preload,toggle:actions.sound,get sound(){return enabled},set sound(v){setSound(v)},unlock,get output(){return output},get audio(){return ctx}};
 })();
