@@ -6,7 +6,7 @@
     (/^[a-f0-9]{32}$/.test(album) ? "&album=" + album : "") : "";
   const live = "https://harshaj301.github.io/birthday-quest/" + shared;
   const mobile =
-    matchMedia("(pointer:coarse)").matches ||
+    (matchMedia("(pointer:coarse)").matches && !/Windows|CrOS/i.test(navigator.userAgent)) ||
     navigator.userAgentData?.mobile ||
     /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) ||
     (navigator.maxTouchPoints > 1 && navigator.platform === "MacIntel");
@@ -44,15 +44,14 @@
     </div>
   </section>
 <dialog class="recommend" aria-labelledby="bigTitle"><div class="recommendBody">
-<div class="advisory">Bureau advisory &nbsp; / &nbsp; 019</div>
-<img src="checkpoint/laptop.webp" alt="" class="laptop">
-<h2 id="bigTitle">A Bigger Screen.<br>A Better Disaster.</h2>
-<p>For the best experience, we recommend opening this website on a laptop or desktop computer.</p>
-<p class="asideCopy">An unreasonable amount of effort went into this. At least give it a bigger screen.</p>
-<button class="copyLink" autofocus>Copy Website Link</button>
+<img width="640" height="428" alt="" class="laptop">
+<h2 id="bigTitle" autofocus tabindex="-1">A Bigger Screen.<br>A Better Experience.</h2>
+<p>An unreasonable amount of effort went into this website. At least give it a reasonably sized screen. 😂</p>
+<p class="asideCopy">A laptop is highly recommended, but the choice is yours.</p>
+<button class="copyLink">Copy Website Link</button>
 <input hidden readonly aria-label="Website link" value="${live}">
 <p class="copyStatus" role="status"></p>
-<button class="continueMobile">Continue on Mobile Anyway</button></div></dialog>`;
+<button class="continueMobile">Continue on Mobile</button></div></dialog>`;
   const room = $(".chapter"), popup = $(".recommend"), reply = $(".reply");
   const fields = [...app.querySelectorAll(".secretDigits input")];
   const seal = $(".breakSeal");
@@ -99,11 +98,17 @@
     }
     field.hidden = copied;
     $(".copyStatus").textContent = copied
-      ? "Link copied. Please transfer this masterpiece responsibly."
+      ? "Link copied successfully."
       : "Select and copy the link above, or continue here.";
   }
   on($(".copyLink"), "click", copy);
-  function proceed() {
+  async function proceed() {
+    if (started || popup.classList.contains("closing")) return;
+    if (popup.open && !reduced && popup.animate) {
+      popup.classList.add("closing");
+      await popup.animate([{opacity:0,transform:"translateY(-8px) scale(.98)"}],
+        {duration:240,easing:"ease-in",fill:"forwards"}).finished.catch(()=>{});
+    }
     if (popup.open) popup.close();
     start();
     $(".breakSeal").focus({ preventScroll: true });
@@ -280,6 +285,7 @@
   } catch {}
   if (recommend && popup.showModal) {
     try {
+      $(".laptop").src = "checkpoint/moonbook.webp";
       popup.showModal();
       try {
         sessionStorage.setItem("bureauLaptop", "seen");
