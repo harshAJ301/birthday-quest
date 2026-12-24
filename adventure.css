@@ -170,7 +170,7 @@ body.story-open:has(.night.settled)>main{display:none}
 .night .responseForm textarea{display:block;width:100%;height:clamp(84px,15dvh,140px);margin:8px auto;resize:vertical;font-size:17px}
 .night .answerLine{font:15px/1.35 Georgia,serif}
 .night .responseForm .plain{border:0;background:none;box-shadow:none;text-decoration:underline;text-underline-offset:3px;padding:4px 8px;min-height:36px;font:15px Georgia,serif}
-.night .responseForm [data-do=skip]{display:block;margin:3px auto 0;min-height:40px;padding-inline:20px}
+.night .responseForm .feedbackContinue{display:block;margin:4px auto 0;min-height:34px;padding:4px 10px;color:#54446e;border:0;background:transparent;box-shadow:none;text-decoration:underline;text-underline-offset:4px;font:15px Georgia,serif}
 .night #sharingNotice{max-width:42ch;margin:6px auto 14px;font:15px/1.4 Georgia,serif}
 .night .responseForm .delivery:empty{display:none}
 @media(max-width:600px){

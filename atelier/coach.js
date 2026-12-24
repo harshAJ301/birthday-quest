@@ -16,7 +16,8 @@ window.kitchenCoach = function(play,images,reduced){
     const touch=matchMedia('(pointer: coarse)').matches;
     const select=camera?'Point and hold for one second':touch?'Tap':'Click';
     caption.textContent={
-      select:camera?select+' to choose.':select+' a shape, then a frosting.',
+      shape:select+' a cake shape.',
+      frosting:select+' a frosting colour.',
       collect:camera?'Pinch a topping. Release over the basket.':'Slide the basket under three toppings.',
       decorate:camera?'Pinch, move onto the cake, then release.':'Drag each topping onto the cake. Drag again to move it.',
       confirm:camera?'Point at Complete Decoration for one second.':select+' Complete Decoration when ready.',
@@ -69,8 +70,8 @@ window.kitchenCoach = function(play,images,reduced){
       for(let j=0;j<3;j++){icon('candle',140+40*j,97,75);if(t<1.4+j*.22)icon('flame',140+40*j,55,31)}
       hand(56+248*glide(1.17,1.8),13,2)
     }else{
-      const title={select:'Round',blow:'Blow Out Candles',confirm:'Complete Decoration'}[lesson];
-      label(title,180,33,lesson==='select'?112:216,t>1.97);
+      const title={shape:'Round',frosting:'Lavender',select:'Round',blow:'Blow Out Candles',confirm:'Complete Decoration'}[lesson];
+      label(title,180,33,lesson==='shape'||lesson==='frosting'||lesson==='select'?112:216,t>1.97);
       hand(87+93*glide(.15,.95)+50*away,80-43*glide(.15,.95)+45*away);
       if(camera){g.strokeStyle='#c1ff66';g.lineWidth=2;arc(180,37,15,-1.57,-1.57+6.28*glide(.95,1.95))}
     }

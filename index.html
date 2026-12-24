@@ -655,7 +655,7 @@ window.openFactory = async function openFactory(root) {
         tone(620,.1);burst(.5,.55,9);
         if(shape){
           model.shape=value;tab='Icing';assembledAt=time;
-          handMenuAt=0;heldButton=null;showEditor();hud();
+          handMenuAt=0;heldButton=null;showEditor();hud();coach.show('frosting',mode==='camera');
         }else{
           model.icings.fill(value);coatAt=time;coatTier=0;complete();
         }
@@ -665,7 +665,7 @@ window.openFactory = async function openFactory(root) {
     }
   }
   const coach=kitchenCoach(play,images,reduced);
-  const lesson=()=>['collect','select',model.decor.length===3?'confirm':'decorate','blow','cut'][stage];
+  const lesson=()=>stage===1?(tab==='Design'?'shape':'frosting'):['collect',null,model.decor.length===3?'confirm':'decorate','blow','cut'][stage];
   const help=btn(play,'?',()=>{
     if(!held&&!carried){heldButton=null;wave=[];coach.show(lesson(),mode==='camera',true)}
   });
@@ -772,12 +772,15 @@ window.openFactory = async function openFactory(root) {
     find('.factory-banner').hidden=true;
     const order=route.indexOf(stage);
     txt(find('.stage'),stage===5?names[stage]:'STAGE '+(order+1)+' / 5 · '+names[stage]);
-    find('.steps').innerHTML=route.map((_,i)=>'<i class="'+(stage===5||i<=order?'on':'')+'"></i>').join('');
-    txt(gesture,names[stage]);txt(hint,steps[stage][mode==='camera'?0:1]);guide.dataset.mode=[1,2,3,1,5,4][stage];guide.querySelector('img').src=urls[(['hand','pinch','point','hand','pinch','hand'])[stage]];guide.querySelector('.second-hand').src=urls.hand;
-    if(s==='magic'){txt(gesture,'Candle magic');txt(hint,'Watch the candles glow.')}
+    const currentStep=stage===1?(tab==='Design'?1:2):stage===0?3:stage===2?4:stage===3?5:stage===4?6:0;
+    find('.steps').innerHTML=Array.from({length:6},(_,i)=>'<i class="'+(i<currentStep?'on':'')+'"></i>').join('');
+    const labels={1:(tab==='Design'?'Step 1 of 6 · Cake Shape':'Step 2 of 6 · Frosting'),0:'Step 3 of 6 · Collect Toppings',2:'Step 4 of 6 · Decorate Your Cake',3:'Step 5 of 6 · Birthday Candles',4:'Step 6 of 6 · Cut Your Cake'};
+    const directions={1:'Choose your cake shape.',0:'Collect any three toppings.',2:'Grab and place your toppings on the cake.',3:'Make a wish and extinguish the candles!',4:'Swipe across the cake to cut it.'};
+    txt(gesture,labels[stage]||names[stage]);txt(hint,directions[stage]||steps[stage][mode==='camera'?0:1]);guide.dataset.mode=[1,2,3,1,5,4][stage];guide.querySelector('img').src=urls[(['hand','pinch','point','hand','pinch','hand'])[stage]];guide.querySelector('.second-hand').src=urls.hand;
+    if(s==='magic'){txt(gesture,'Step 5 of 6 · Birthday Candles');txt(hint,'Make a wish and extinguish the candles.')}
     if(isPlay())coach.show(lesson(),mode==='camera');
 
-    if(s==='active'&&stage===0&&mode==='camera')txt(hint,'Point and pinch a treat. Release it into the basket, or slide your open palm to catch it.');
+    if(s==='active'&&stage===0)txt(hint,mode==='camera'?'Pinch a topping and release it over the basket.':'Slide the basket under a topping.');
     if(s==='active'&&!preserve){model=saved;cleanInput();spawn=.2;drops=[];flights=[]}
     if(s==='paused')cue('Kitchen paused');
     if(s==='lost'){if(held&&!rejoin)rejoin={x:aim.x,y:aim.y};cue('Show your hand to continue.');heldTime=0}
@@ -899,12 +902,12 @@ window.openFactory = async function openFactory(root) {
       ingredients.replaceChildren();progress.value=[magic.detected,magic.open,magic.pinched,magic.released].filter(Boolean).length/4;
       return;
     }
-    const lines=[['Toppings · '+model.picks.length+'/3'],[tab==='Design'?'Choose the shape':'Choose the frosting'],[isPlay()?'Placed · '+model.decor.length+'/3':model.lit.filter(Boolean).length+' candles lit'],[model.blown?'Wish made':'Extinguish the flames'],['One downward swipe'],['Birthday order assembled']][stage];
+    const lines=[['Step 3 · Toppings '+model.picks.length+'/3'],[tab==='Design'?'Step 1 · Choose your cake shape':'Step 2 · Choose a frosting colour'],[isPlay()?'Step 4 · Placed '+model.decor.length+'/3':'Step 5 · Birthday candles'],[model.blown?'Wish made':'Step 5 · Extinguish the candles'],['Step 6 · One downward swipe'],['Birthday order assembled']][stage];
     const serial=lines.join('|');if(lastList!==serial){const old=lastList.split('|');lastList=serial;ingredients.replaceChildren(...lines.map((t,i)=>{const li=document.createElement('li');li.textContent=t;if(old[i]&&old[i]!==t)li.className='tally';return li}))}
     progress.value=stage===5?1:(route.indexOf(stage)+[model.picks.length/3,tab==='Design'?0:.5,model.decor.length/3,+model.blown,model.cut][stage])/5;
 
     txt(recognition,micText||(mode==='pointer'?(aim.pressed?'Holding · drag to move':'Mouse / touch ready'):(hand?(held&&hand.pinch&&stage===2&&inside(aim)?'Perfect! Release your fingers':hand.pinch?'Pinch recognized':hand.open?'Open palm recognized':'Hand detected'):'Waiting for your hand')));
-    if(time>noticeUntil)txt(objective,['Any combination works.',model.shape+' · '+model.tiers+' tiers',state==='magic'?'Lighting candles':model.decor.length===3?'Move toppings or finish.':'Place all three toppings.','Make a wish.','Serve one slice.','Ready to serve.'][stage]);
+    txt(objective,'');
   }
   let wickAttempt=false;function update(dt,now){
     coach.paint(now);if(coach.active)return;

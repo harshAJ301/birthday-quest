@@ -440,7 +440,7 @@ const adventure=(()=>{
       <p id="sharingNotice">Your answers and submitted feedback will be shared with the developer.</p>
       <div role="status" class="delivery"></div>
       <button data-do="send" aria-describedby="sharingNotice">Submit Feedback</button>
-      ${button('skip','Skip','plain')}</article>`);
+      <button data-do="skip" class="plain feedbackContinue" type="button">Continue</button></article>`);
     $('textarea').value=draft;
     $('.answerLine span').textContent=selected||'No answer selected';
   }
