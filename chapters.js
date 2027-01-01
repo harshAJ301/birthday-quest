@@ -261,7 +261,55 @@ window.openEarlyChapters = async function({root,photos,original,ctx,output,score
       if(Math.floor(t*2)!==Math.floor(prev*2))sound(92,.52,.002,87);
     }
   }
+  // Stop the film clock before the first projector cue. Replay stays in the cinema.
+  let admitted=false;
+  const ticketFonts=Promise.allSettled(['Chapter','Ink','LetterEmoji'].map(face=>
+    document.fonts.load('32px '+face,face==='LetterEmoji'?'😂':'Nisha')));
+  async function admit(){
+    setPaused(true);stopSounds();say('');dial.style.opacity=0;
+    await ticketFonts;
+    if(abort.signal.aborted)return;
+    const gate=document.createElement('section');
+    gate.className='royalPass';
+    gate.setAttribute('aria-label','The Royal Cinema');
+    gate.innerHTML=`<div class="ticketStock"></div><div class="ticketActions">
+      <button class="admitFilm">Enter Cinema</button>
+      <button class="savePass">Download Ticket</button></div>`;
+    root.append(gate);
+    const stock=$('.ticketStock'),enter=$('.admitFilm'),save=$('.savePass');
+    let print,portrait,punching=false;
+    function fit(){
+      const tall=root.clientWidth<root.clientHeight*.95;
+      if(tall===portrait||punching)return;
+      portrait=tall;print=royalTicket(tall);
+      print.paper.setAttribute('role','img');
+      print.paper.setAttribute('aria-label',"The Royal Cinema. Admit One. The Lost Film. A very exclusive screening. Guest Nisha. Seat A-19. Ticket price: One birthday treat. Payment status: Still pending. 😂 Valid for one unnecessarily dramatic childhood documentary.");
+      stock.replaceChildren(print.paper);
+      gate.classList.toggle('tallPass',tall);
+    }
+    fit();window.addEventListener('resize',fit,opts);
+    paper();bell(660);enter.focus({preventScroll:true});
+    on(save,'click',()=>{
+      print.paper.toBlob(blob=>{
+        if(!blob)return;
+        const link=document.createElement('a');link.href=URL.createObjectURL(blob);
+        link.download='Nisha-The-Lost-Film-A19.png';link.click();
+        setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+      });
+    });
+    on(enter,'click',async()=>{
+      if(punching)return;
+      punching=true;enter.disabled=save.disabled=true;
+      window.removeEventListener('resize',fit);
+      if(!still)await stock.animate([{transform:'none'},{transform:'scale(.96) rotate(-1deg)'}],{duration:185,fill:'forwards'}).finished;
+      print.punch();tick();sound(178,.14,.07,74,true);
+      if(!still)await gate.animate([{opacity:1},{offset:.45,opacity:1,transform:'translateY(-1%)'},{opacity:0,transform:'translateY(15%) scale(.91)'}],{duration:880,easing:'ease-in'}).finished;
+      gate.remove();print=null;admitted=true;
+      if(!abort.signal.aborted)seek(still?12.5:4.82,still);
+    });
+  }
   function render(){
+    if(!admitted&&t>=4.6){admit();return}
     audio();prev=t;
     palace.style.opacity=smooth((t-4.6)/.86);
     if(t<5.2){
@@ -344,7 +392,7 @@ window.openEarlyChapters = async function({root,photos,original,ctx,output,score
   });
   on(document,'fullscreenchange',()=>wide.textContent=document.fullscreenElement?'Exit fullscreen':'Fullscreen');
   on(window,'keydown',e=>{
-    if(dialog.open||closing||t<10)return;
+    if(!admitted||dialog.open||closing||t<10)return;
     if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();$(e.key==='ArrowRight'?'.next':'.prev').click()}
     if(e.code==='Space'&&!(e.target instanceof HTMLButtonElement)&&!toggle.disabled){e.preventDefault();toggle.click()}
   });
@@ -353,3 +401,123 @@ window.openEarlyChapters = async function({root,photos,original,ctx,output,score
   seek(still?12.5:0,still);
   return done;
 };
+
+// Print the same artwork on screen and in the downloadable, transparent PNG.
+function royalTicket(portrait){
+  const w=portrait?640:1120,h=portrait?870:524;
+  const paper=document.createElement('canvas');
+  paper.width=w*2;paper.height=h*2;
+  const c=paper.getContext('2d');c.scale(2,2);
+  const tau=2*Math.PI;
+  const gold=c.createLinearGradient(0,0,w,h*.65);
+  ['#ad6c30','#ffe9aa','#d29649','#fff1bb','#e1ad5b','#ffefba','#a76931'].forEach((v,i)=>gold.addColorStop(i/6,v));
+  const cream='#fff0ca';
+  function line(x,y,u,v,width=1,color=gold){
+    c.strokeStyle=color;c.lineWidth=width;c.beginPath();c.moveTo(x,y);c.lineTo(u,v);c.stroke();
+  }
+  function ring(x,y,r,width=1){
+    c.lineWidth=width;c.strokeStyle=gold;c.beginPath();c.arc(x,y,r,0,tau);c.stroke();
+  }
+  function star(x,y,r){
+    c.fillStyle=gold;c.beginPath();
+    for(let i=0;i<16;i++){
+      const a=tau*i/16,d=i%2?.24*r:i%4?.56*r:r;
+      c.lineTo(x+d*Math.cos(a),y+d*Math.sin(a));
+    }
+    c.fill();
+  }
+  function type(str,x,y,size,max,spacing=0,face='Chapter',ink=gold){
+    c.save();c.textAlign='center';c.font=size+'px '+face+',Georgia,LetterEmoji,serif';
+    c.letterSpacing=spacing+'px';c.shadowColor='#17000a';c.shadowOffsetY=2;
+    c.fillStyle=ink;c.fillText(str,x,y,max);c.restore();
+  }
+  function frame(x,y,W,H){
+    c.save();c.translate(x,y);
+    for(const [d,r,l] of [[12,29,2],[18,29,.9],[25,28,1.3]]){
+      c.beginPath();c.moveTo(d+r,d);
+      c.arc(W-d,d,r,Math.PI,Math.PI/2,true);c.arc(W-d,H-d,r,-Math.PI/2,-Math.PI,true);
+      c.arc(d,H-d,r,0,-Math.PI/2,true);c.arc(d,d,r,Math.PI/2,0,true);
+      c.closePath();c.strokeStyle=gold;c.lineWidth=l;c.stroke();
+    }
+    for(const sx of [1,-1])for(const sy of [1,-1]){
+      c.save();c.translate(sx===1?0:W,sy===1?0:H);c.scale(sx,sy);
+      star(25,25,12);
+      for(let i=0;i<9;i++){
+        c.beginPath();c.moveTo(44,44);c.quadraticCurveTo(40+i*5,34,110-i*8,33+i*8);c.stroke();
+      }
+      c.restore();
+    }
+    c.restore();
+  }
+  const bg=c.createRadialGradient(w*.38,h*.16,0,w*.48,h*.42,w*.8);
+  bg.addColorStop(0,'#86233d');bg.addColorStop(.52,'#531127');bg.addColorStop(1,'#20091a');
+  c.fillStyle=bg;c.fillRect(0,0,w,h);
+  const W=portrait?w:860,H=portrait?680:h,m=W/2;
+  c.fillStyle='#26091c95';c.fillRect(portrait?0:W,portrait?H:0,w,h);
+  c.globalAlpha=.072;
+  for(let j=0;j<80;j++){
+    c.beginPath();
+    for(let i=0;i<=720;i++){
+      const a=tau*i/720,r=1+.07*Math.sin(23*a+j*.14);
+      c.lineTo(m+(m-100+j*2)*Math.cos(a)*r,H*.5+(H*.5-70+j*1.4)*Math.sin(a)*r);
+    }
+    c.strokeStyle=gold;c.lineWidth=.7;c.stroke();
+  }
+  c.globalAlpha=1;frame(0,0,W,H);
+  const rule=(y,d)=>{for(const k of [-1,1])line(m+k*16,y,m+k*d,y);star(m,y,10)};
+  rule(portrait?65:52,m*.48);
+  type('THE ROYAL CINEMA',m,portrait?113:87,portrait?32:25,W*.76,5);
+  type('The Lost Film',m,portrait?209:182,portrait?75:93,W-78,0,'Chapter',cream);
+  type('A very exclusive screening.',m,portrait?272:229,portrait?48:43,W-90,0,'Ink');
+  rule(portrait?310:258,m*.78);
+  const y=portrait?365:300;
+  const field=(x,y,label,value,face='Georgia',size=32)=>{
+    type(label,x,y,portrait?24:18,W*.38,2);
+    type(value,x,y+(portrait?58:47),size,W*.41,0,face,cream);
+  };
+  line(m,y-14,m,y+(portrait?74:56));
+  field(m*.55,y,'GUEST','Nisha','Ink',portrait?69:58);
+  field(m*1.45,y,'SEAT','A-19','Chapter',portrait?47:39);
+  field(m*.55,y+(portrait?122:88),'TICKET PRICE','One birthday treat','Georgia',portrait?29:30);
+  field(m*1.45,y+(portrait?122:88),'PAYMENT STATUS','Still pending. 😂','Georgia',portrait?29:30);
+  rule(portrait?574:457,m*.7);
+  if(portrait){
+    type('Valid for one unnecessarily dramatic',m,611,24,W-120,0,'Georgia',cream);
+    type('childhood documentary.',m,642,24,W-110,0,'Georgia',cream);
+  }else type('Valid for one unnecessarily dramatic childhood documentary.',m,485,20,W-120,0,'Georgia',cream);
+  // Fluted cinema reel with five apertures and an engraved sunburst.
+  function reel(x,y,r){
+    c.save();c.translate(x,y);c.scale(r/70,r/70);
+    for(let i=0;i<72;i++){c.rotate(tau/72);line(0,53,0,i%3?60:69,i%3?1:2)}
+    ring(0,0,49);ring(0,0,45,3);ring(0,0,8,2);
+    for(let i=0;i<5;i++){c.rotate(tau/5);ring(0,-26,12,3);ring(0,-26,8)}
+    c.restore();
+  }
+  if(portrait){
+    frame(0,H,w,h-H);reel(132,775,61);
+    type('ADMIT ONE',321,760,28,240,3);type('A-19',321,820,54,200);
+  }else{
+    frame(W,0,w-W,h);reel(990,129,78);
+    type('ADMIT ONE',990,253,24,194,3);type('A-19',990,328,56,186);
+  }
+  const px=portrait?510:990,py=portrait?775:416;
+  ring(px,py,38);ring(px,py,34);star(px,py,23);
+  // Fine paper tooth, deterministic for repeat downloads.
+  const pixels=c.getImageData(0,0,paper.width,paper.height),data=pixels.data;
+  let seed=19;
+  for(let i=0;i<data.length;i+=4){
+    seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+    const n=(seed>>>28)-7;
+    data[i]+=n;data[i+1]+=n;data[i+2]+=n;
+  }
+  c.putImageData(pixels,0,0);
+  c.globalCompositeOperation='destination-out';
+  function hole(x,y,r){c.beginPath();c.arc(x,y,r,0,tau);c.fill()}
+  for(let i=0;i<=(portrait?w:h);i+=10)hole(portrait?i:W,portrait?H:i,1.8);
+  for(const edge of [0,1]){
+    hole(portrait?w*edge:W,portrait?H:h*edge,14);
+    for(let i=0;i<=(portrait?w:h);i+=13)hole(portrait?i:w*edge,portrait?h*edge:i,4.1);
+  }
+  c.globalCompositeOperation='source-over';
+  return {paper,punch:()=>{c.globalCompositeOperation='destination-out';hole(px,py,28)}};
+}
