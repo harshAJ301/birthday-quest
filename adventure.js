@@ -95,7 +95,7 @@ const adventure=(()=>{
   function duck(value){speaking=value;if(bus&&ctx&&enabled)bus.gain.setTargetAtTime(value?.012:finished?.085:.055,ctx.currentTime,.15)}
   function music(){
     clearTimeout(musicTimer);
-    if(filmPlaying||!ctx||!enabled||!scene?.matches('.night')||document.hidden){
+    if(scene?.matches(".endCard19")||filmPlaying||!ctx||!enabled||!scene?.matches('.night')||document.hidden){
       if(bus&&ctx)bus.gain.setTargetAtTime(0,ctx.currentTime,.12);
       return;
     }
@@ -464,7 +464,26 @@ const adventure=(()=>{
     show(`<article class="letter notepaper responseForm">
       <textarea id="complaints" aria-label="Optional feedback" rows="3" placeholder="Write a note (optional)" autocomplete="off" spellcheck="false"></textarea>
       <div role="status" class="delivery"></div>
-      <button data-do="send">Submit Feedback</button></article>`);
+      <button data-do="send">Submit Feedback</button>
+      <button data-do="skipFeedback" class="skipNote">Skip</button>
+      <dialog class="discard19" aria-labelledby="discardTitle" aria-describedby="discardText">
+        <h2 id="discardTitle">Leaving something behind? 🐾</h2>
+        <p id="discardText">Your feedback hasn't been sent yet.</p>
+        <button data-do="keep" autofocus>Go Back</button>
+        <button data-do="discard">Discard &amp; Skip</button>
+      </dialog></article>`);
+  }
+  function skipFeedback(){
+    if(busy||accepted||finished)return;
+    if(!selected&&!$('#complaints').value)return discardFeedback();
+    const prompt=$('.discard19');
+    if(!prompt.open)prompt.showModal();
+  }
+  function discardFeedback(){
+    if(busy||accepted||finished)return;
+    $('.discard19').close();
+    responses19.submitted();
+    leaveReview(true);
   }
   async function send(){
     if(busy||accepted||finished)return;
@@ -498,11 +517,11 @@ const adventure=(()=>{
     await wait(1500);
     if(epoch===id)leaveReview();
   }
-  function leaveReview(){
+  function leaveReview(declined=false){
     if(finished)return;
     epoch++;selected='';finished=true;
     const input=$('textarea');if(input)input.value='';
-    supervisor.goodbye(lantern,false);
+    supervisor.goodbye(lantern,declined);
   }
   async function lantern(){
     desk.inert=true;fx(desk,[{opacity:1},{opacity:0,transform:'translateY(25px)'}],550);await wait(540);
@@ -517,6 +536,56 @@ const adventure=(()=>{
     if(!scene?.classList.contains('lanternFlight'))return;
     show('<div class="farewell" role="status"><h1>Happyyyy Birthday Nishaaaa once again!! :)</h1></div>');
     desk.classList.remove('lifting');
+    rollCredits();
+  }
+  const credits=[
+    ['Starring','Nisha'],
+    ['Directed By','Someone With Questionable Time Management'],
+    ['Executive Producer','An Unpaid Cat'],
+    ['Legal Department','The Honourable Justice Meow'],
+    ['Catering Department','The Birthday Cake Factory'],
+    ['Childhood Archives','The Lost Film'],
+    ['Production Budget','₹0 and Several Sleepless Nights'],
+    ['Special Thanks','To the Birthday Girl for Being Born']
+  ];
+  async function rollCredits(){
+    const layer=scene;
+    const current=()=>layer===scene&&layer.isConnected;
+    await new Promise(resolve=>setTimeout(resolve,6500));
+    if(!current())return;
+    layer.classList.add('showCredits');
+    const last=$('.farewell');
+    if(!reduced.matches)await last.animate([{opacity:1},{opacity:0}],{duration:950,fill:'forwards'}).finished;
+    if(!current())return;
+    show(`<section class="credits19" aria-label="End credits"><div class="roll19">
+      <h1>THE NINETEENTH CHAPTER</h1>
+      ${credits.map(([role,name])=>`<p><small>${role}</small>${name}</p>`).join('')}
+      <p class="footnote19">No cats were paid during the making of this website.</p>
+      </div></section><button class="skipRoll">Skip Credits</button>`);
+    const roll=$('.roll19'),skip=$('.skipRoll');
+    const motion=reduced.matches?null:roll.animate([{transform:'translateY(100dvh)'},{transform:'translateY(-100%)'}],{duration:39000,fill:'both'});
+    if(!motion)roll.parentElement.tabIndex=0;
+    const sync=()=>{if(motion?.playState==='running'&&document.hidden)motion.pause();else if(motion?.playState==='paused'&&!document.hidden)motion.play()};
+    document.addEventListener('visibilitychange',sync);
+    await new Promise(resolve=>{
+      skip.onclick=()=>resolve();
+      if(motion)motion.onfinish=resolve;
+    });
+    document.removeEventListener('visibilitychange',sync);
+    if(!current())return;
+    skip.disabled=true;
+    layer.classList.add('blackout19');
+    duck(true);
+    await wait(950);motion?.cancel();desk.replaceChildren();
+    if(!current())return;
+    supervisor.encore(()=>{
+      if(!current())return;
+      layer.classList.remove('blackout19');
+      layer.classList.add('endCard19');
+      show('<div class="farewell"><h1>THE END</h1><p>Or until the next birthday...</p></div>');
+      clearTimeout(musicTimer);
+      if(bus&&ctx)bus.gain.setTargetAtTime(0,ctx.currentTime,2);
+    });
   }
   window.addEventListener('pagehide',()=>{if(scene?.matches('.night')){epoch++;request?.abort();stopLake();selected='';const t=$('textarea');if(t)t.value=''}});
   window.addEventListener('pageshow',e=>{if(e.persisted&&scene?.matches('.night')){scene.remove();scene=null;verdict()}});
@@ -530,6 +599,6 @@ const adventure=(()=>{
     dispose();
     openFactory(app);
   }
-  const actions={letter,snapshot,leavePhoto,vote,send,release,question,feedback,bake,sound:b=>{unlock();setSound(!enabled);key()}};
+  const actions={letter,snapshot,leavePhoto,vote,send,skipFeedback,keep:()=>$('.discard19').close(),discard:discardFeedback,release,question,feedback,bake,sound:b=>{unlock();setSound(!enabled);key()}};
   return {court,verdict,directFilm,duck,preload,toggle:actions.sound,get sound(){return enabled},set sound(v){setSound(v)},unlock,get output(){return output},get audio(){return ctx}};
 })();

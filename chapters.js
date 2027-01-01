@@ -272,41 +272,81 @@ window.openEarlyChapters = async function({root,photos,original,ctx,output,score
     const gate=document.createElement('section');
     gate.className='royalPass';
     gate.setAttribute('aria-label','The Royal Cinema');
-    gate.innerHTML=`<div class="ticketStock"></div><div class="ticketActions">
-      <button class="admitFilm">Enter Cinema</button>
+    gate.innerHTML=`<div class="ticketMachine">
+      <div class="brassSlot" aria-hidden="true"><i></i></div>
+      <div class="ticketStock"><div class="printBody"></div>
+        <button class="tearStub" aria-label="Tear stub to enter the cinema"></button>
+        <span class="admitSeal" hidden>ADMITTED</span>
+      </div></div>
+      <div class="ticketActions"><button class="admitFilm">Tap or drag the stub to enter</button>
       <button class="savePass">Download Ticket</button></div>`;
     root.append(gate);
-    const stock=$('.ticketStock'),enter=$('.admitFilm'),save=$('.savePass');
-    let print,portrait,punching=false;
-    function fit(){
-      const tall=root.clientWidth<root.clientHeight*.95;
-      if(tall===portrait||punching)return;
-      portrait=tall;print=royalTicket(tall);
-      print.paper.setAttribute('role','img');
-      print.paper.setAttribute('aria-label',"The Royal Cinema. Admit One. The Lost Film. A very exclusive screening. Guest Nisha. Seat A-19. Ticket price: One birthday treat. Payment status: Still pending. 😂 Valid for one unnecessarily dramatic childhood documentary.");
-      stock.replaceChildren(print.paper);
-      gate.classList.toggle('tallPass',tall);
+    const stock=$('.ticketStock'),enter=$('.admitFilm'),save=$('.savePass'),stub=$('.tearStub');
+    const print=royalTicket();
+    const local=new AbortController(),options={signal:local.signal};
+    abort.signal.addEventListener('abort',()=>local.abort(),{once:true});
+    let torn=false,start=null;
+    function crop(left,width){
+      const part=document.createElement('canvas');
+      part.width=width;part.height=print.height;
+      part.getContext('2d').drawImage(print,-left,0);
+      return part;
     }
-    fit();window.addEventListener('resize',fit,opts);
-    paper();bell(660);enter.focus({preventScroll:true});
-    on(save,'click',()=>{
-      print.paper.toBlob(blob=>{
+    const body=crop(0,2160);
+    body.setAttribute('role','img');
+    body.setAttribute('aria-label','The Lost Film. A Private Screening. Guest Nisha. Screen 01. Seat 19. Class Royal Premiere. Admission Admit One. Ticket No. XIX-0019. Price Priceless.');
+    $('.printBody').append(body);
+    stub.append(crop(2160,540));
+    if(!still){
+      sound(95,1.12,.035,156);
+      for(let i=0;i<14;i++)sound(610+i%3*115,.073,.03,260,true,i*.075);
+      sound(340,.13,.04,125,true,1.1);
+      const shine=x=>stock.style.setProperty('--foil',clamp(x)*130-15+'%');
+      gate.addEventListener('pointermove',e=>shine(e.clientX/root.clientWidth),options);
+      window.addEventListener('deviceorientation',e=>{if(e.gamma!=null)shine(.5+e.gamma/65)},options);
+    }
+    save.addEventListener('click',()=>{
+      print.toBlob(blob=>{
         if(!blob)return;
         const link=document.createElement('a');link.href=URL.createObjectURL(blob);
-        link.download='Nisha-The-Lost-Film-A19.png';link.click();
+        link.download='The-Lost-Film-XIX-0019.png';link.click();
         setTimeout(()=>URL.revokeObjectURL(link.href),30000);
       });
-    });
-    on(enter,'click',async()=>{
-      if(punching)return;
-      punching=true;enter.disabled=save.disabled=true;
-      window.removeEventListener('resize',fit);
-      if(!still)await stock.animate([{transform:'none'},{transform:'scale(.96) rotate(-1deg)'}],{duration:185,fill:'forwards'}).finished;
-      print.punch();tick();sound(178,.14,.07,74,true);
-      if(!still)await gate.animate([{opacity:1},{offset:.45,opacity:1,transform:'translateY(-1%)'},{opacity:0,transform:'translateY(15%) scale(.91)'}],{duration:880,easing:'ease-in'}).finished;
-      gate.remove();print=null;admitted=true;
+    },options);
+    stub.addEventListener('pointerdown',e=>{
+      if(!e.isPrimary||e.button!==0||torn)return;
+      start=e;stub.setPointerCapture(e.pointerId);
+    },options);
+    function distance(e){return Math.hypot(e.clientX-start.clientX,e.clientY-start.clientY)}
+    stub.addEventListener('pointermove',e=>{
+      if(start?.pointerId!==e.pointerId||still)return;
+      const p=clamp(distance(e)/70);
+      stub.style.transform='translateX('+p*10+'%) rotate('+p*15+'deg)';
+    },options);
+    function cancel(){start=null;stub.style.transform=''}
+    stub.addEventListener('pointercancel',cancel,options);
+    stub.addEventListener('pointerup',e=>{
+      if(start?.pointerId!==e.pointerId)return;
+      const d=distance(e);cancel();
+      if(d>=18)tear();
+    },options);
+    stub.addEventListener('click',tear,options);
+    enter.addEventListener('click',tear,options);
+    async function tear(){
+      if(torn)return;
+      torn=true;stub.disabled=enter.disabled=save.disabled=true;
+      if(!still)stock.getAnimations().forEach(a=>a.finish());
+      for(let i=0;i<20;i++)sound(920+600*Math.random(),.05,.045,3100,true,i*.016);
+      if(!still)await stub.animate([{transform:'rotate(0)'},{transform:'translate(12%,4%) rotate(18deg)',offset:.45},{transform:'translate(70%,78%) rotate(38deg)',opacity:0}],{duration:500,fill:'forwards'}).finished;
+      stub.hidden=true;
+      const seal=$('.admitSeal');seal.hidden=false;
+      if(!still)await seal.animate([{scale:2.3,opacity:0},{scale:.94,opacity:1},{scale:1}],{duration:230}).finished;
+      sound(135,.22,.09,48);sound(540,.1,.085,170,true);
+      if(!still)await gate.animate([{opacity:1},{offset:.54,opacity:1},{opacity:0,transform:'translateY(9%)'}],{duration:1200}).finished;
+      else await new Promise(r=>setTimeout(r,600));
+      local.abort();gate.remove();admitted=true;
       if(!abort.signal.aborted)seek(still?12.5:4.82,still);
-    });
+    }
   }
   function render(){
     if(!admitted&&t>=4.6){admit();return}
@@ -403,8 +443,8 @@ window.openEarlyChapters = async function({root,photos,original,ctx,output,score
 };
 
 // Print the same artwork on screen and in the downloadable, transparent PNG.
-function royalTicket(portrait){
-  const w=portrait?640:1120,h=portrait?870:524;
+function royalTicket(){
+  const w=1350,h=500;
   const paper=document.createElement('canvas');
   paper.width=w*2;paper.height=h*2;
   const c=paper.getContext('2d');c.scale(2,2);
@@ -450,10 +490,10 @@ function royalTicket(portrait){
     c.restore();
   }
   const bg=c.createRadialGradient(w*.38,h*.16,0,w*.48,h*.42,w*.8);
-  bg.addColorStop(0,'#86233d');bg.addColorStop(.52,'#531127');bg.addColorStop(1,'#20091a');
+  bg.addColorStop(0,'#601530');bg.addColorStop(.52,'#370d22');bg.addColorStop(1,'#20091a');
   c.fillStyle=bg;c.fillRect(0,0,w,h);
-  const W=portrait?w:860,H=portrait?680:h,m=W/2;
-  c.fillStyle='#26091c95';c.fillRect(portrait?0:W,portrait?H:0,w,h);
+  const W=1080,H=h,m=W/2;
+  c.fillStyle='#26091c95';c.fillRect(W,0,w,h);
   c.globalAlpha=.072;
   for(let j=0;j<80;j++){
     c.beginPath();
@@ -465,26 +505,21 @@ function royalTicket(portrait){
   }
   c.globalAlpha=1;frame(0,0,W,H);
   const rule=(y,d)=>{for(const k of [-1,1])line(m+k*16,y,m+k*d,y);star(m,y,10)};
-  rule(portrait?65:52,m*.48);
-  type('THE ROYAL CINEMA',m,portrait?113:87,portrait?32:25,W*.76,5);
-  type('The Lost Film',m,portrait?209:182,portrait?75:93,W-78,0,'Chapter',cream);
-  type('A very exclusive screening.',m,portrait?272:229,portrait?48:43,W-90,0,'Ink');
-  rule(portrait?310:258,m*.78);
-  const y=portrait?365:300;
-  const field=(x,y,label,value,face='Georgia',size=32)=>{
-    type(label,x,y,portrait?24:18,W*.38,2);
-    type(value,x,y+(portrait?58:47),size,W*.41,0,face,cream);
-  };
-  line(m,y-14,m,y+(portrait?74:56));
-  field(m*.55,y,'GUEST','Nisha','Ink',portrait?69:58);
-  field(m*1.45,y,'SEAT','A-19','Chapter',portrait?47:39);
-  field(m*.55,y+(portrait?122:88),'TICKET PRICE','One birthday treat','Georgia',portrait?29:30);
-  field(m*1.45,y+(portrait?122:88),'PAYMENT STATUS','Still pending. 😂','Georgia',portrait?29:30);
-  rule(portrait?574:457,m*.7);
-  if(portrait){
-    type('Valid for one unnecessarily dramatic',m,611,24,W-120,0,'Georgia',cream);
-    type('childhood documentary.',m,642,24,W-110,0,'Georgia',cream);
-  }else type('Valid for one unnecessarily dramatic childhood documentary.',m,485,20,W-120,0,'Georgia',cream);
+  rule(56,254);
+  type('THE LOST FILM',m,169,119,902,5,'Chapter',cream);
+  type('A Private Screening',m,237,66,700,0,'Ink');
+  rule(266,416);
+  function field(x,y,label,value,size=42,face='Chapter'){
+    type(label,x,y,23,286,3);
+    type(value,x,y+51,size,284,0,face,cream);
+  }
+  field(224,312,'GUEST','Nisha',57,'Ink');
+  field(540,312,'SCREEN','01');
+  field(856,312,'SEAT','19');
+  field(224,407,'CLASS','Royal Premiere');
+  field(540,407,'ADMISSION','Admit One');
+  field(856,407,'PRICE','Priceless');
+  for(const x of [382,698]){line(x,304,x,451);star(x,377,10)}
   // Fluted cinema reel with five apertures and an engraved sunburst.
   function reel(x,y,r){
     c.save();c.translate(x,y);c.scale(r/70,r/70);
@@ -493,15 +528,21 @@ function royalTicket(portrait){
     for(let i=0;i<5;i++){c.rotate(tau/5);ring(0,-26,12,3);ring(0,-26,8)}
     c.restore();
   }
-  if(portrait){
-    frame(0,H,w,h-H);reel(132,775,61);
-    type('ADMIT ONE',321,760,28,240,3);type('A-19',321,820,54,200);
-  }else{
-    frame(W,0,w-W,h);reel(990,129,78);
-    type('ADMIT ONE',990,253,24,194,3);type('A-19',990,328,56,186);
+  frame(W,0,w-W,h);
+  reel(1215,120,65);
+  type('ADMIT ONE',1215,228,30,205,3);
+  // Code 128 B/C, XIX-0019 with checksum 60. Keep quiet zones on both sides.
+  const bars='BaAbAdCcAaBaBcAcAaCcAaBaAbBaCbAaCaDaBaBbBbBbAaCbCaDaAaBcCaAaB';
+  c.fillStyle=cream;c.fillRect(1108,253,214,85);
+  c.fillStyle='#1f0a16';
+  let pos=0;
+  for(const char of bars){
+    const n=char.toUpperCase().charCodeAt(0)-64;
+    if(char===char.toUpperCase())c.fillRect(1131+Math.round(pos*1.5),263,Math.round((pos+n)*1.5)-Math.round(pos*1.5),65);
+    pos+=n;
   }
-  const px=portrait?510:990,py=portrait?775:416;
-  ring(px,py,38);ring(px,py,34);star(px,py,23);
+  type('TICKET NO.',1215,376,22,203,3);
+  type('XIX-0019',1215,421,38,188,1,'Chapter',cream);
   // Fine paper tooth, deterministic for repeat downloads.
   const pixels=c.getImageData(0,0,paper.width,paper.height),data=pixels.data;
   let seed=19;
@@ -513,11 +554,12 @@ function royalTicket(portrait){
   c.putImageData(pixels,0,0);
   c.globalCompositeOperation='destination-out';
   function hole(x,y,r){c.beginPath();c.arc(x,y,r,0,tau);c.fill()}
-  for(let i=0;i<=(portrait?w:h);i+=10)hole(portrait?i:W,portrait?H:i,1.8);
+  for(let i=0;i<=h;i+=10)hole(W,i,2.6);
   for(const edge of [0,1]){
-    hole(portrait?w*edge:W,portrait?H:h*edge,14);
-    for(let i=0;i<=(portrait?w:h);i+=13)hole(portrait?i:w*edge,portrait?h*edge:i,4.1);
+    hole(W,h*edge,22);
+    hole(w*edge,h/2,17);
   }
-  c.globalCompositeOperation='source-over';
-  return {paper,punch:()=>{c.globalCompositeOperation='destination-out';hole(px,py,28)}};
+  c.globalCompositeOperation='destination-in';
+  c.beginPath();c.roundRect(0,0,w,h,32);c.fill();
+  return paper;
 }

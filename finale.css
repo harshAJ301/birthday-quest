@@ -176,3 +176,33 @@
   text-transform:none;letter-spacing:normal;text-wrap:balance;margin:auto;max-width:22ch;
 }
 .story.night.lanternFlight .volume:not(:focus){opacity:0;pointer-events:none;transition:opacity 1s}
+.night .responseForm .skipNote{display:block;background:none;border:0;box-shadow:none;color:#57392b;text-decoration:underline;text-underline-offset:4px;margin:3px auto 0}
+.story .discard19{margin:auto;width:min(92vw,460px);padding:clamp(18px,4vw,34px);background:radial-gradient(ellipse,#fff8e5,#f3d8a4);color:#371527;border:4px double #b18547;box-shadow:0 20px 70px #080313bb;text-shadow:none}
+.discard19::backdrop{background:#060416bd;backdrop-filter:blur(5px)}
+.story .discard19 h2{font:600 clamp(24px,5vw,32px)/1.14 Chapter,serif;text-transform:none;letter-spacing:normal;margin:0;color:#481327}
+.story .discard19 p{margin:18px auto;font:17px Georgia}
+.story .discard19 button{margin:4px;padding:10px 14px}
+.story .discard19 [data-do=discard]{background:#5b1932;box-shadow:none}
+.story.showCredits{padding:0;overflow:hidden}
+.story.showCredits:after{content:"";position:fixed;inset:0;z-index:0;background:linear-gradient(#01031075,#06061690 49%,#010311ee);transition:background-color .85s}
+.story.showCredits.blackout19:after{background-color:#000}
+.story.showCredits .desk{position:static;z-index:1}
+.story.showCredits.blackout19 .desk{opacity:0;transition:opacity .6s}
+.story.showCredits .credits19{position:fixed;inset:0;overflow:hidden;mask-image:linear-gradient(transparent,#000 13%,#000 81%,transparent 95%);pointer-events:none}
+.story .roll19{width:min(92%,820px);margin:auto;padding:6vh 0;color:#ffedc2;font:500 clamp(27px,5vmin,53px)/1.15 Chapter,Georgia;text-wrap:balance}
+.story.night .roll19 h1,.story.night.endCard19 .farewell h1{font:500 clamp(32px,6vmin,68px)/1.2 Chapter,Georgia;letter-spacing:.09em;color:#ffd98b;text-shadow:0 0 28px #ffbe5d4d}
+.roll19 p{margin:12dvh auto;font:inherit}
+.roll19 small{display:block;text-transform:uppercase;letter-spacing:.23em;color:#e7b96f;font:normal clamp(12px,2vmin,19px)/1.7 Georgia;margin-bottom:12px}
+.roll19 .footnote19{font:italic clamp(20px,3.4vmin,36px)/1.45 Georgia;padding:8dvh 0}
+.story.showCredits .skipRoll{position:fixed;right:14px;bottom:max(10px,env(safe-area-inset-bottom));background:#080616b8;color:#ffe7af;border:1px solid #e9bb6755;border-radius:30px;font:15px Georgia;box-shadow:none}
+.story.night.showCredits:not(.blackout19,.endCard19) .volume{opacity:1;pointer-events:auto;z-index:5}
+.theatre19.encore19{background:#02020a radial-gradient(ellipse at 50% 60%,#22192b,transparent 60%)}
+.theatre19.encore19 .player{animation:none}
+.encore19 .subtitle{white-space:pre-line}
+.encore19 .paper{width:30%;left:55%;top:56%;animation:none}
+.encore19 .fallen19{top:auto;bottom:21%;left:52%;width:min(20vw,14.4dvh,117px)}
+.encore19 .company{position:relative}
+@media(prefers-reduced-motion:reduce){
+ .story.showCredits .credits19{overflow:auto;pointer-events:auto;mask-image:none;padding:40px 0 60px}
+ .story.showCredits .skipRoll{z-index:2}
+}

@@ -439,7 +439,8 @@ supervisor = (() => {
       return;
     if (
       ["early", "decor", "finish"].includes(slot) &&
-      ["early", "decor", "finish"].filter((k) => used.has(k)).length >= 2
+      // Leave room for certificate, interruption, review and post-credits.
+      used.size >= 3
     )
       return;
     if (!claim(slot)) return;
@@ -1062,7 +1063,43 @@ supervisor = (() => {
       declined ? [...window.performances.decline, ...window.performances.bye] : window.performances.bye,
     );
   }
+  // Reuse the same rig, prop and mouth analyser as the earlier performances.
+  async function encore(done){
+    if(!claim('encore'))return done();
+    const line="Website khatam ho gayi...\nMeri salary kab milegi?";
+    const take=bank('encore');
+    scene=stage;stage.className='theatre19 encore19';stage.dataset.scene='encore';
+    caption.textContent='';document.body.append(stage);refreshVolume();
+    gesture('walk','resign');
+    const sheet=prop('sheet','paper','I resign');
+    const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+    const move=async(el,a,b,ms)=>{
+      if(!reduced.matches)await el.animate([{transform:a},{transform:b}],{duration:ms,fill:'forwards',easing:'ease-in-out'}).finished;
+    };
+    try{
+      await move(player,'translateX(-72vw)','translateX(0)',1450);
+      act(puppet,'neutral');
+      await take;
+      caption.textContent=line;
+      const pose=setTimeout(()=>act(puppet,'fold'),1820);
+      await Promise.all([pause(3980),speak(line,['encore',0,3.8])]);
+      clearTimeout(pose);
+      caption.textContent='';
+      stage.querySelector('.company').append(sheet);
+      sheet.classList.add('fallen19');
+      await move(sheet,'translateY(-95%) rotate(-6deg)','translateY(0) rotate(15deg)',510);
+      stageEffect('resignation');
+      act(puppet,'walk');
+      await move(player,'translateX(0)','translateX(72vw)',1570);
+      await pause(450);
+    }finally{
+      sheet.remove();
+      player.getAnimations().forEach(a=>a.cancel());
+      stopSound();scene=null;dismiss();done();
+    }
+  }
   return {
+    encore,
     judge() {
       zone("court");
       return { visible: claim("court"), show, act, speak, bank, stopSound, audible };

@@ -163,19 +163,29 @@
  justify-content:center;gap:clamp(12px,3dvh,32px);background:#05041457;
  padding:44px 0 10px;backdrop-filter:blur(3px);perspective:1200px
 }
-.royalPass .ticketStock{position:relative;width:min(91vw,1100px,calc((100dvh - 148px)*2.1374));filter:drop-shadow(0 18px 28px #040008aa)}
-.royalPass.tallPass .ticketStock{width:min(94vw,580px,calc((100dvh - 158px)*.7356))}
+.ticketMachine{position:relative;width:min(96vw,1170px,calc((100dvh - 204px)*2.7));filter:drop-shadow(0 18px 25px #040008bb)}
+.brassSlot{position:relative;z-index:1;height:clamp(33px,6vh,64px);border-radius:10px 10px 5px 5px;
+ background:linear-gradient(90deg,#15070063,transparent 4%,#fff3bf59 17%,transparent 36%,#21090055 65%,transparent 85%,#17040070),linear-gradient(#543419,#ffe9ae 5%,#a76731 12%,#392018 17%,#201516 24%,#513326 61%,#ffe1a1 65%,#85562d 76%,#301608 94%,#ad793a);
+ box-shadow:0 3px 6px #0009,inset 0 0 0 1px #efca85}
+.brassSlot i{position:absolute;inset:21% 5% 40%;background:repeating-linear-gradient(90deg,#150904 0 1px,#a57c4c 2px,#342014 3px 5px);border-radius:20px;box-shadow:inset 0 2px 4px #120502,0 1px 1px #ffe9b3}
+.brassSlot:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 2.7% 40%,#fff9bf 1px,#b57d42 3px,#230c05 4px,transparent 5px),radial-gradient(circle at 97.3% 40%,#fff9bf 1px,#b57d42 3px,#230c05 4px,transparent 5px)}
+.brassSlot:after{content:"";position:absolute;inset:80% 1% -1%;background:#0e0506;border-radius:10px;box-shadow:0 -1px 1px #ffda99}
+.ticketStock{position:relative;width:96%;margin:0 auto;aspect-ratio:2.7;display:flex;isolation:isolate}
+.printBody{width:80%}
+.chapters .ticketStock .tearStub{appearance:none;min-width:0;min-height:0;height:100%;width:20%;padding:0;margin:0;border:0;border-radius:0;background:none;box-shadow:none;touch-action:none;cursor:grab;transform-origin:top left}
+.chapters .tearStub:focus-visible{outline:2px solid #ffe8a6}
 .chapters .royalPass canvas{position:static;width:100%;height:auto;display:block;filter:none}
-.ticketActions{display:flex;gap:clamp(8px,2vw,24px);align-items:center;justify-content:center}
-.chapters .ticketActions button{margin:0;font:clamp(15px,2.4vmin,21px)/1.2 Georgia,serif;min-height:44px;padding:.72em 1.15em;border-radius:40px;
- border:1px solid #ffe0a2;background:#160e22cd;color:#ffe4ad;box-shadow:0 5px 18px #07021766}
+.ticketStock:after{content:"";position:absolute;inset:1%;pointer-events:none;mix-blend-mode:screen;background:linear-gradient(110deg,transparent calc(var(--foil,30%) - 15%),#ffdea22e var(--foil,30%),transparent calc(var(--foil,30%) + 15%))}
+.ticketStock:has(:disabled):after{display:none}
+.admitSeal{position:absolute;left:38%;top:46%;transform:translate(-50%,-50%) rotate(-14deg);font:bold min(5vw,6vh,62px) Georgia;letter-spacing:.07em;color:#401125;background:linear-gradient(120deg,#ca8633,#ffefaf,#e5b95b);padding:.08em .24em;border:.1em double;outline:2px solid #efc986;box-shadow:0 3px 14px #16021288}
+.ticketActions{display:flex;gap:clamp(8px,2vw,24px);align-items:center;justify-content:center;flex-wrap:wrap}
+.chapters .ticketActions button{margin:0;font:clamp(15px,2.4vmin,21px)/1.2 Georgia,serif;min-height:44px;padding:.72em 1.15em;border-radius:40px;border:1px solid #ffe0a2;background:#160e22cd;color:#ffe4ad;box-shadow:0 5px 18px #07021766}
 .chapters .ticketActions .admitFilm{background:linear-gradient(128deg,#cc934b,#ffedbc 44%,#ddb46b);color:#32101a;text-shadow:none}
 .chapters .ticketActions button:is(:hover,:focus-visible){box-shadow:0 0 21px #cc975961;filter:brightness(1.12)}
 @media(prefers-reduced-motion:no-preference){
- .ticketStock canvas{animation:royalArrival 1.05s cubic-bezier(.19,.82,.18,1) both}
- .ticketActions{animation:passIn .5s .6s both}
- @keyframes royalArrival{from{opacity:0;transform:translateY(18%) rotateX(35deg) rotateZ(-8deg) scale(.58)}}
+ .ticketStock{animation:printPass 1.14s cubic-bezier(.38,.22,.38,1) backwards}
+ .ticketActions{animation:passIn .5s .85s backwards}
+ @keyframes printPass{from{clip-path:inset(100% 0 0);transform:translateY(-100%)}55%{clip-path:inset(28% 0 0);transform:translateY(-28%) rotateX(9deg)}to{clip-path:inset(0);transform:none}}
  @keyframes passIn{from{opacity:0;translate:0 8px}}
 }
-@media(max-width:360px){.chapters .ticketActions button{padding:.7em .74em;font-size:14px}}
-.chapters .ticketActions button:focus-visible{outline:2px solid #ffe8a6;outline-offset:4px}
+@media(max-width:460px){.ticketActions{flex-direction:column}}
