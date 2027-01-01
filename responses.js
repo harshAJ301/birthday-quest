@@ -24,7 +24,7 @@ const responses19 = (() => {
   // Capture before handlers replace the scene or build the submission.
   document.addEventListener('click',event=>{
     const b=event.target.closest?.('button,#supervisor summary');
-    if(!recording||!b||b.disabled||b.closest('[inert]'))return;
+    if(!recording||!b||b.closest('.voiceOption')||b.disabled||b.closest('[inert]'))return;
     let label=b.getAttribute('aria-label')||b.textContent.trim().replace(/\s+/g,' ');
     if(b.closest('.chapters')){
       if(!b.closest('dialog'))film(label);

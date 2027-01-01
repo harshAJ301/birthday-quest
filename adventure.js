@@ -71,7 +71,7 @@ const adventure=(()=>{
   }
   function preload(which){for(const name of which.split(' ')){const img=new Image();img.src='scenes/'+name+'.webp'}}
   function dispose(){
-    epoch++;request?.abort();request=null;scene?.remove();scene=desk=null;
+    voiceDraft?.dispose();voiceDraft=null;epoch++;request?.abort();request=null;scene?.remove();scene=desk=null;
     document.body.classList.remove('story-open');app.inert=false;
   }
   function mount(kind){
@@ -457,12 +457,92 @@ const adventure=(()=>{
     else{$('.response').textContent='';$('.exhibit').replaceChildren()}
   }
   function feedback(){supervisor.form(renderFeedback)}
+  // Enable only for a form with file upload storage.
+  const voiceUploads=false;
+  let voiceDraft=null;
+  function optionalNote(host){
+    if(!voiceUploads||!window.MediaRecorder||!navigator.mediaDevices?.getUserMedia)return null;
+    host.innerHTML=`<button class="recordNote">Add voice note (optional)</button>
+      <small role="status"></small><audio controls hidden></audio>
+      <button class="removeNote" hidden>Remove recording</button>`;
+    const record=host.querySelector('.recordNote'),remove=host.querySelector('.removeNote'),
+      info=host.querySelector('small'),preview=host.querySelector('audio'),submit=$('[data-do=send]');
+    let stream,rec,blob,timer,deadline,waiting=false,disposed=false;
+    const stopMic=()=>{
+      clearInterval(timer);clearTimeout(deadline);
+      stream?.getTracks().forEach(t=>t.stop());stream=null;
+    };
+    const reset=()=>{
+      preview.pause();if(preview.src)URL.revokeObjectURL(preview.src);
+      preview.removeAttribute('src');preview.load();
+      preview.hidden=remove.hidden=true;record.hidden=false;
+      record.textContent='Add voice note (optional)';info.textContent='';
+      blob=null;
+    };
+    const stop=()=>{
+      if(rec?.state==='recording'){record.disabled=true;rec.stop();stopMic()}
+    };
+    const fail=()=>{
+      stopMic();rec=null;waiting=false;
+      if(disposed)return;
+      duck(false);reset();record.disabled=submit.disabled=false;
+      info.textContent='Recording unavailable. You can still send a written note.';
+    };
+    record.onclick=async()=>{
+      if(rec)return stop();
+      if(waiting||disposed||busy)return;
+      waiting=record.disabled=submit.disabled=true;
+      info.textContent='Waiting for microphone permission…';
+      try{
+        stream=await navigator.mediaDevices.getUserMedia({audio:true});
+        if(disposed){stopMic();return}
+        const chunks=[];
+        const session=rec=new MediaRecorder(stream,{audioBitsPerSecond:48000});
+        session.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+        session.onerror=fail;
+        session.onstop=()=>{
+          if(disposed||session!==rec)return;
+          stopMic();duck(false);
+          if(!chunks.length)return fail();
+          blob=new Blob(chunks,{type:chunks[0].type||session.mimeType});
+          rec=null;record.disabled=submit.disabled=false;
+          record.hidden=true;preview.hidden=remove.hidden=false;
+          preview.src=URL.createObjectURL(blob);
+          info.textContent='Submit Feedback shares this recording with the developer.';
+        };
+        session.start();duck(true);
+        waiting=record.disabled=false;
+        record.textContent='Stop recording';
+        const began=performance.now();
+        const tick=()=>info.textContent='Recording · '+Math.floor((performance.now()-began)/1000)+' / 30 s';
+        tick();timer=setInterval(tick,500);deadline=setTimeout(stop,30000);
+      }catch{fail()}
+    };
+    remove.onclick=reset;
+    const background=()=>{if(document.hidden)stop()};
+    document.addEventListener('visibilitychange',background);
+    return {
+      get recording(){return waiting||!!rec},
+      get attached(){return !!blob},
+      attach(body){
+        preview.pause();
+        const ext=blob.type.includes('mp4')?'m4a':blob.type.includes('ogg')?'ogg':'webm';
+        body.append('attachment',blob,'voice-note.'+ext);
+      },
+      stop,
+      dispose(){
+        disposed=true;document.removeEventListener('visibilitychange',background);
+        stop();stopMic();reset();duck(false);
+      }
+    };
+  }
   let accepted=false;
   function renderFeedback(){
     supervisor.zone('quiet');
     rustle();
     show(`<article class="letter notepaper responseForm">
       <textarea id="complaints" aria-label="Optional feedback" rows="3" placeholder="Write a note (optional)" autocomplete="off" spellcheck="false"></textarea>
+      <div class="voiceOption"></div>
       <div role="status" class="delivery"></div>
       <button data-do="send">Submit Feedback</button>
       <button data-do="skipFeedback" class="skipNote">Skip</button>
@@ -472,10 +552,12 @@ const adventure=(()=>{
         <button data-do="keep" autofocus>Go Back</button>
         <button data-do="discard">Discard &amp; Skip</button>
       </dialog></article>`);
+    voiceDraft=optionalNote($(".voiceOption"));
   }
   function skipFeedback(){
     if(busy||accepted||finished)return;
-    if(!selected&&!$('#complaints').value)return discardFeedback();
+    voiceDraft?.stop();
+    if(!voiceDraft?.recording&&!voiceDraft?.attached&&!selected&&!$('#complaints').value)return discardFeedback();
     const prompt=$('.discard19');
     if(!prompt.open)prompt.showModal();
   }
@@ -487,7 +569,11 @@ const adventure=(()=>{
   }
   async function send(){
     if(busy||accepted||finished)return;
+    if(voiceDraft?.recording)return;
     const payload=responses19.payload(responses19.summary(selected),$('textarea').value,true);
+    const body=voiceDraft?.attached?new FormData():new URLSearchParams();
+    for(const [k,v] of Object.entries(payload))body.append(k,v);
+    if(voiceDraft?.attached)voiceDraft.attach(body);
     busy=true;
     const id=++epoch,controller=request=new AbortController();
     const timer=setTimeout(()=>controller.abort(),12000);
@@ -499,7 +585,7 @@ const adventure=(()=>{
       const res=await fetch(birthdayContent.feedbackURL,{
         method:'POST',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',
         headers:{Accept:'application/json'},
-        body:new URLSearchParams(payload),signal:controller.signal
+        body,signal:controller.signal
       });
       const data=await res.json();
       if(!res.ok||data.ok!==true||data.errors?.length)throw Error('Unconfirmed submission');
@@ -519,7 +605,7 @@ const adventure=(()=>{
   }
   function leaveReview(declined=false){
     if(finished)return;
-    epoch++;selected='';finished=true;
+    voiceDraft?.dispose();voiceDraft=null;epoch++;selected='';finished=true;
     const input=$('textarea');if(input)input.value='';
     supervisor.goodbye(lantern,declined);
   }
@@ -534,7 +620,7 @@ const adventure=(()=>{
     desk.classList.add('lifting');note(440,1.5);note(659,1.8,'sine',.34);note(880,2,'sine',.78);
     await wait(reduced.matches?450:5900);
     if(!scene?.classList.contains('lanternFlight'))return;
-    show('<div class="farewell" role="status"><h1>Happyyyy Birthday Nishaaaa once again!! :)</h1></div>');
+    show('<div class="farewell" role="status"><h1>Happyyyy Birthday Nishaaaa once again!! :)</h1><div class="coming19">Up next · Credits &amp; a bonus scene</div></div>');
     desk.classList.remove('lifting');
     rollCredits();
   }
@@ -551,7 +637,7 @@ const adventure=(()=>{
   async function rollCredits(){
     const layer=scene;
     const current=()=>layer===scene&&layer.isConnected;
-    await new Promise(resolve=>setTimeout(resolve,6500));
+    await new Promise(resolve=>setTimeout(resolve,4800));
     if(!current())return;
     layer.classList.add('showCredits');
     const last=$('.farewell');
@@ -561,9 +647,9 @@ const adventure=(()=>{
       <h1>THE NINETEENTH CHAPTER</h1>
       ${credits.map(([role,name])=>`<p><small>${role}</small>${name}</p>`).join('')}
       <p class="footnote19">No cats were paid during the making of this website.</p>
-      </div></section><button class="skipRoll">Skip Credits</button>`);
+      </div></section><button class="skipRoll">Skip Credits</button><span class="bonus19">Bonus scene after credits</span>`);
     const roll=$('.roll19'),skip=$('.skipRoll');
-    const motion=reduced.matches?null:roll.animate([{transform:'translateY(100dvh)'},{transform:'translateY(-100%)'}],{duration:39000,fill:'both'});
+    const motion=reduced.matches?null:roll.animate([{transform:'translateY(70dvh)'},{transform:'translateY(-100%)'}],{duration:39000,fill:'both'});
     if(!motion)roll.parentElement.tabIndex=0;
     const sync=()=>{if(motion?.playState==='running'&&document.hidden)motion.pause();else if(motion?.playState==='paused'&&!document.hidden)motion.play()};
     document.addEventListener('visibilitychange',sync);
@@ -587,7 +673,7 @@ const adventure=(()=>{
       if(bus&&ctx)bus.gain.setTargetAtTime(0,ctx.currentTime,2);
     });
   }
-  window.addEventListener('pagehide',()=>{if(scene?.matches('.night')){epoch++;request?.abort();stopLake();selected='';const t=$('textarea');if(t)t.value=''}});
+  window.addEventListener('pagehide',()=>{if(scene?.matches('.night')){voiceDraft?.dispose();voiceDraft=null;epoch++;request?.abort();stopLake();selected='';const t=$('textarea');if(t)t.value=''}});
   window.addEventListener('pageshow',e=>{if(e.persisted&&scene?.matches('.night')){scene.remove();scene=null;verdict()}});
   async function bake(button){
     button.disabled=true;

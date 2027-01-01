@@ -176,7 +176,7 @@
   text-transform:none;letter-spacing:normal;text-wrap:balance;margin:auto;max-width:22ch;
 }
 .story.night.lanternFlight .volume:not(:focus){opacity:0;pointer-events:none;transition:opacity 1s}
-.night .responseForm .skipNote{display:block;background:none;border:0;box-shadow:none;color:#57392b;text-decoration:underline;text-underline-offset:4px;margin:3px auto 0}
+.story.night .letter.responseForm .skipNote{display:block;background:none;border:0;box-shadow:none;color:#57392b;text-decoration:underline;text-underline-offset:4px;margin:3px auto 0}
 .story .discard19{margin:auto;width:min(92vw,460px);padding:clamp(18px,4vw,34px);background:radial-gradient(ellipse,#fff8e5,#f3d8a4);color:#371527;border:4px double #b18547;box-shadow:0 20px 70px #080313bb;text-shadow:none}
 .discard19::backdrop{background:#060416bd;backdrop-filter:blur(5px)}
 .story .discard19 h2{font:600 clamp(24px,5vw,32px)/1.14 Chapter,serif;text-transform:none;letter-spacing:normal;margin:0;color:#481327}
@@ -206,3 +206,14 @@
  .story.showCredits .credits19{overflow:auto;pointer-events:auto;mask-image:none;padding:40px 0 60px}
  .story.showCredits .skipRoll{z-index:2}
 }
+.coming19,.bonus19{font:normal clamp(16px,2.4vmin,23px)/1.45 Georgia;color:#ffe2a6;text-shadow:0 2px 7px #070415}
+.coming19{margin:4dvh auto 0;letter-spacing:.025em}
+.coming19:after{content:"";display:block;background:#ffe0a0;width:min(70vw,275px);height:2px;box-shadow:0 0 9px #ffd072;margin:12px auto;transform-origin:left}
+@media(prefers-reduced-motion:no-preference){.coming19:after{animation:creditCue 4.8s linear both}}
+@keyframes creditCue{from{transform:scaleX(0)}}
+.bonus19{position:fixed;left:14px;bottom:max(21px,calc(env(safe-area-inset-bottom) + 11px));font:italic clamp(13px,3.5vw,16px) Georgia;max-width:calc(100vw - 165px);text-align:left}
+.story.night .letter.responseForm .voiceOption button{background:none;box-shadow:none;border:0;color:#713448;font:16px Georgia;padding:9px;margin:0 auto;text-decoration:underline;text-underline-offset:3px;text-shadow:none}
+.voiceOption small:not(:empty){display:block;font:15px/1.3 Georgia;color:#562533;margin:4px auto}
+.voiceOption audio{width:min(100%,320px);height:42px;margin:5px auto}
+.voiceOption audio:not([hidden]){display:block}
+.voiceOption [hidden]{display:none!important}
