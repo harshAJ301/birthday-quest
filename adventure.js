@@ -1,4 +1,4 @@
-// Only the public Formspree form URL belongs here. Configure the recipient in Formspree.
+// Public submission endpoints only. No account credentials.
 const birthdayContent = {
   title:'Happyyyy Birthday Nisha.....!!!!',
   message:`Finally 19 huhh?? 😂
@@ -20,6 +20,7 @@ And hopefully this stupid website made you laugh at least once.....😭😂
 If not, please pretend it did. 😂
 
 Once again, Happyyyy Birthdayyyy!! :)`,
+  voiceURL:'https://forminit.com/f/926370e94yk',
   feedbackURL:'https://formspree.io/f/xoewqlzv'
 };
 const adventure=(()=>{
@@ -457,11 +458,9 @@ const adventure=(()=>{
     else{$('.response').textContent='';$('.exhibit').replaceChildren()}
   }
   function feedback(){supervisor.form(renderFeedback)}
-  // Enable only for a form with file upload storage.
-  const voiceUploads=false;
   let voiceDraft=null;
   function optionalNote(host){
-    if(!voiceUploads||!window.MediaRecorder||!navigator.mediaDevices?.getUserMedia)return null;
+    if(!birthdayContent.voiceURL||!window.MediaRecorder||!navigator.mediaDevices?.getUserMedia)return null;
     host.innerHTML=`<button class="recordNote">Add voice note (optional)</button>
       <small role="status"></small><audio controls hidden></audio>
       <button class="removeNote" hidden>Remove recording</button>`;
@@ -495,7 +494,7 @@ const adventure=(()=>{
       info.textContent='Waiting for microphone permission…';
       try{
         stream=await navigator.mediaDevices.getUserMedia({audio:true});
-        if(disposed){stopMic();return}
+        if(disposed||document.hidden){fail();return}
         const chunks=[];
         const session=rec=new MediaRecorder(stream,{audioBitsPerSecond:48000});
         session.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
@@ -508,7 +507,7 @@ const adventure=(()=>{
           rec=null;record.disabled=submit.disabled=false;
           record.hidden=true;preview.hidden=remove.hidden=false;
           preview.src=URL.createObjectURL(blob);
-          info.textContent='Submit Feedback shares this recording with the developer.';
+          info.textContent='Submit sends the developer your answers, button history, note and recording. Anyone with the audio link can listen. Forminit also logs IP and approximate city.';
         };
         session.start();duck(true);
         waiting=record.disabled=false;
@@ -527,7 +526,8 @@ const adventure=(()=>{
       attach(body){
         preview.pause();
         const ext=blob.type.includes('mp4')?'m4a':blob.type.includes('ogg')?'ogg':'webm';
-        body.append('attachment',blob,'voice-note.'+ext);
+        const id=Array.from(crypto.getRandomValues(new Uint8Array(20)),n=>n.toString(16).padStart(2,'0')).join('');
+        body.append('fi-file-voice',blob,'voice-'+id+'.'+ext);
       },
       stop,
       dispose(){
@@ -571,24 +571,28 @@ const adventure=(()=>{
     if(busy||accepted||finished)return;
     if(voiceDraft?.recording)return;
     const payload=responses19.payload(responses19.summary(selected),$('textarea').value,true);
-    const body=voiceDraft?.attached?new FormData():new URLSearchParams();
-    for(const [k,v] of Object.entries(payload))body.append(k,v);
-    if(voiceDraft?.attached)voiceDraft.attach(body);
+    const withVoice=!!voiceDraft?.attached;
+    const body=withVoice?new FormData():new URLSearchParams(payload);
+    if(withVoice){
+      body.append('fi-text-message',payload.message);
+      voiceDraft.attach(body);
+    }
     busy=true;
     const id=++epoch,controller=request=new AbortController();
-    const timer=setTimeout(()=>controller.abort(),12000);
+    const timer=setTimeout(()=>controller.abort(),withVoice?35000:12000);
     const status=$('.delivery'),submit=$('[data-do=send]');
     const fields=scene.querySelectorAll('.responseForm textarea,.responseForm button');
     fields.forEach(x=>x.disabled=true);
     status.textContent='Sending your response…';
     try{
-      const res=await fetch(birthdayContent.feedbackURL,{
+      const res=await fetch(withVoice?birthdayContent.voiceURL:birthdayContent.feedbackURL,{
         method:'POST',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',
         headers:{Accept:'application/json'},
         body,signal:controller.signal
       });
       const data=await res.json();
-      if(!res.ok||data.ok!==true||data.errors?.length)throw Error('Unconfirmed submission');
+      const confirmed=withVoice?data.success===true&&data.submission?.hashId:data.ok===true;
+      if(!res.ok||!confirmed||data.errors?.length)throw Error('Unconfirmed submission');
     }catch{
       if(epoch!==id)return;
       busy=false;
