@@ -686,5 +686,5 @@ const adventure=(()=>{
     openFactory(app);
   }
   const actions={letter,snapshot,leavePhoto,vote,send,skipFeedback,keep:()=>$('.discard19').close(),discard:discardFeedback,release,question,feedback,bake,sound:b=>{unlock();setSound(!enabled);key()}};
-  return {court,verdict,directFilm,duck,preload,toggle:actions.sound,get sound(){return enabled},set sound(v){setSound(v)},unlock,get output(){return output},get audio(){return ctx}};
+  return {court,verdict,directFeedback(){verdict();renderFeedback()},directFilm,duck,preload,toggle:actions.sound,get sound(){return enabled},set sound(v){setSound(v)},unlock,get output(){return output},get audio(){return ctx}};
 })();

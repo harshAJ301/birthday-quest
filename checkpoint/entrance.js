@@ -216,6 +216,7 @@
       events.abort();
       document.body.classList.remove("atVault");
       app.replaceChildren();
+      if (fragment.has("feedback")) return adventure.directFeedback();
       if (film) return adventure.directFilm();
       if (fragment.has("after-certificate")) {
         history.replaceState(history.state, "", location.pathname + location.search + shared);
