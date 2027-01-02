@@ -461,9 +461,14 @@ const adventure=(()=>{
   let voiceDraft=null;
   function optionalNote(host){
     if(!birthdayContent.voiceURL||!window.MediaRecorder||!navigator.mediaDevices?.getUserMedia)return null;
-    host.innerHTML=`<button class="recordNote">Add voice note (optional)</button>
+    host.innerHTML=`<button class="recordNote">
+      <svg aria-hidden="true" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+        <g><rect x="8" y="2" width="8" height="13" rx="4"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4m-4 0h8M8 7h2m-2 3h2m4-3h2m-2 3h2"/></g>
+        <rect class="stopGlyph" x="5" y="5" width="14" height="14" rx="2" fill="currentColor"/>
+      </svg><span>Add voice note (optional)</span></button>
       <small role="status"></small><audio controls hidden></audio>
-      <button class="removeNote" hidden>Remove recording</button>`;
+      <button class="removeNote" hidden>Remove recording</button>
+      <details><summary>Privacy details</summary>Submit Feedback shares your answers, button history, note and any recording with the developer. Anyone with the audio link can listen. For voice submissions, Forminit logs your IP and approximate city.</details>`;
     const record=host.querySelector('.recordNote'),remove=host.querySelector('.removeNote'),
       info=host.querySelector('small'),preview=host.querySelector('audio'),submit=$('[data-do=send]');
     let stream,rec,blob,timer,deadline,waiting=false,disposed=false;
@@ -475,7 +480,7 @@ const adventure=(()=>{
       preview.pause();if(preview.src)URL.revokeObjectURL(preview.src);
       preview.removeAttribute('src');preview.load();
       preview.hidden=remove.hidden=true;record.hidden=false;
-      record.textContent='Add voice note (optional)';info.textContent='';
+      record.classList.remove('recording');record.querySelector('span').textContent='Add voice note (optional)';info.textContent='';
       blob=null;
     };
     const stop=()=>{
@@ -507,11 +512,11 @@ const adventure=(()=>{
           rec=null;record.disabled=submit.disabled=false;
           record.hidden=true;preview.hidden=remove.hidden=false;
           preview.src=URL.createObjectURL(blob);
-          info.textContent='Submit sends the developer your answers, button history, note and recording. Anyone with the audio link can listen. Forminit also logs IP and approximate city.';
+          info.textContent='';
         };
         session.start();duck(true);
         waiting=record.disabled=false;
-        record.textContent='Stop recording';
+        record.classList.add('recording');record.querySelector('span').textContent='Stop recording';
         const began=performance.now();
         const tick=()=>info.textContent='Recording · '+Math.floor((performance.now()-began)/1000)+' / 30 s';
         tick();timer=setInterval(tick,500);deadline=setTimeout(stop,30000);
