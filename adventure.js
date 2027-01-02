@@ -438,7 +438,7 @@ const adventure=(()=>{
       <p class="question">How much brain damage did this website cause?</p>
       <div class="votes">${votes.map(v=>button('vote',v)).join('')}</div>
       <div class="response" role="status"></div><div class="exhibit" aria-hidden="true"></div>
-      ${button('feedback','Continue')}<small class="optional">Voting is optional. Submit Feedback shares your answers, note and button history (including film controls) with the developer.</small></article>`);
+      ${button('feedback','Continue')}<small class="optional">Voting is optional. Submitting shares your answers, button history, note and any voice link with the developer. Anyone with the link can listen.</small></article>`);
     $('.votes').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.textContent===selected));
     if(selected)catchup(votes.indexOf(selected),false);
   }
@@ -467,8 +467,7 @@ const adventure=(()=>{
         <rect class="stopGlyph" x="5" y="5" width="14" height="14" rx="2" fill="currentColor"/>
       </svg><span>Add voice note (optional)</span></button>
       <small role="status"></small><audio controls hidden></audio>
-      <button class="removeNote" hidden>Remove recording</button>
-      <details><summary>Privacy details</summary>Submit Feedback shares your answers, button history, note and any recording with the developer. Anyone with the audio link can listen. For voice submissions, Forminit logs your IP and approximate city.</details>`;
+      <button class="removeNote" hidden>Remove recording</button>`;
     const record=host.querySelector('.recordNote'),remove=host.querySelector('.removeNote'),
       info=host.querySelector('small'),preview=host.querySelector('audio'),submit=$('[data-do=send]');
     let stream,rec,blob,timer,deadline,waiting=false,disposed=false;
@@ -480,6 +479,7 @@ const adventure=(()=>{
       preview.pause();if(preview.src)URL.revokeObjectURL(preview.src);
       preview.removeAttribute('src');preview.load();
       preview.hidden=remove.hidden=true;record.hidden=false;
+      submit.textContent='Submit Feedback';
       record.classList.remove('recording');record.querySelector('span').textContent='Add voice note (optional)';info.textContent='';
       blob=null;
     };
@@ -512,6 +512,7 @@ const adventure=(()=>{
           rec=null;record.disabled=submit.disabled=false;
           record.hidden=true;preview.hidden=remove.hidden=false;
           preview.src=URL.createObjectURL(blob);
+          submit.textContent='Submit Feedback + Voice Note';
           info.textContent='';
         };
         session.start();duck(true);

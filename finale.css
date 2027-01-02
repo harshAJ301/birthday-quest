@@ -227,5 +227,4 @@
 .voiceOption .recordNote svg{flex:none}
 .voiceOption .recordNote:not(.recording) .stopGlyph,.voiceOption .recordNote.recording g{display:none}
 .story.night .letter.responseForm .voiceOption .recordNote.recording{background:#741f36;color:#fff3cf}
-.voiceOption details{max-width:42ch;margin:0 auto 6px;color:#633a2b;font:14px/1.35 Georgia,serif}
-.voiceOption summary{cursor:pointer;padding:6px}
+.responseForm .voiceOption:not(:empty){margin-bottom:10px}
